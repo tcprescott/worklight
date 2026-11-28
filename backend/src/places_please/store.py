@@ -20,6 +20,7 @@ from places_please.models import (
     CheckIn,
     CostumeNeeds,
     DateConflict,
+    DeptNote,
     Invite,
     Keeper,
     LineNote,
@@ -35,8 +36,10 @@ from places_please.models import (
     OAuthCode,
     OAuthToken,
     PushDevice,
+    Report,
     Scene,
     Show,
+    ShowDepartments,
     ShowItem,
     StockItem,
     StrikeTask,
@@ -747,6 +750,31 @@ class DynamoStore:
         ]
         self._batch_delete(doomed)
         self._delete(keys.line_note_set(show_id, set_id))
+
+    # ---- departments and reports --------------------------------------------------------------
+
+    def put_show_departments(self, record: ShowDepartments) -> None:
+        self._put_item(keys.show_departments(record.show_id), "showDepartments", record)
+
+    def get_dept_note(self, show_id: str, note_id: str) -> DeptNote | None:
+        item = self._get(keys.dept_note(show_id, note_id))
+        return DeptNote.model_validate(item) if item else None
+
+    def put_dept_notes(self, notes: list[DeptNote]) -> None:
+        self._batch_put([(keys.dept_note(n.show_id, n.note_id), "deptNote", n) for n in notes])
+
+    def delete_dept_notes(self, show_id: str, note_ids: list[str]) -> None:
+        self._batch_delete([keys.dept_note(show_id, i) for i in note_ids])
+
+    def get_report(self, show_id: str, report_id: str) -> Report | None:
+        item = self._get(keys.report(show_id, report_id))
+        return Report.model_validate(item) if item else None
+
+    def put_report(self, report: Report) -> None:
+        self._put_item(keys.report(report.show_id, report.report_id), "report", report)
+
+    def delete_report(self, show_id: str, report_id: str) -> None:
+        self._delete(keys.report(show_id, report_id))
 
     # ---- strike -------------------------------------------------------------------------------
 

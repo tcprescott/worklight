@@ -133,6 +133,9 @@ class NotifyPrefs(Model):
     push_reminders: bool = True
     push_changes: bool = True
     push_notices: bool = True
+    # Rehearsal and performance reports (staff and crew only).
+    report_emails: bool = True
+    push_reports: bool = True
 
 
 # webpush = a browser subscription. A native app later adds its own kind (and a sender for it).
@@ -276,7 +279,16 @@ class MyConflicts(Model):
 # ---- Scheduling ----------------------------------------------------------------------------------
 
 CallType = Literal[
-    "rehearsal", "music", "choreography", "run", "tech", "dress", "performance", "strike", "fitting"
+    "rehearsal",
+    "music",
+    "choreography",
+    "run",
+    "tech",
+    "dress",
+    "performance",
+    "strike",
+    "fitting",
+    "meeting",
 ]
 CallStatus = Literal["draft", "published"]
 # Who a call covers besides the people in its scenes.
@@ -455,6 +467,118 @@ class LineNoteRead(Model):
     set_id: str
     user_id: str
     at: str
+
+
+# ---- Departments and rehearsal reports ----------------------------------------------------------
+
+DeptNoteStatus = Literal["open", "done"]
+# What a department note came from: a stage manager's report, or a production meeting.
+DeptNoteSource = Literal["report", "meeting"]
+ReportKind = Literal["rehearsal", "performance"]
+ReportAttendance = Literal["absent", "late", "left_early"]
+
+
+class Department(Model):
+    """One department of the production team, e.g. Props. Notes are filed under its key."""
+
+    key: str
+    name: str
+    # The people in it: their notes are pinned for them, and they can mark them done.
+    user_ids: list[str] = []
+
+
+class ShowDepartments(Model):
+    """The show's departments in report order. Until staff save a list, a default one is used."""
+
+    SHOW_PREFIX = "DEPTS"
+
+    show_id: str
+    departments: list[Department]
+    updated_at: str
+
+
+class DeptNote(Model):
+    """One note for one department: one line, one thing to close. Open notes carry forward."""
+
+    SHOW_PREFIX = "DEPTNOTE#"
+
+    note_id: str
+    show_id: str
+    department: str
+    text: str
+    status: DeptNoteStatus = "open"
+    # Optionally, the person who'll deal with it.
+    owner_id: str | None = None
+    source: DeptNoteSource
+    source_id: str
+    # Filed in a report or meeting that hasn't gone out yet: only its writers see it.
+    draft: bool = False
+    created_by: str
+    created_at: str
+    updated_at: str
+    closed_by: str | None = None
+    closed_at: str | None = None
+
+
+class ReportAttendee(Model):
+    user_id: str
+    status: ReportAttendance
+    # Arrived (late) or left (left early), as HH:MM.
+    time: str | None = None
+
+
+class Report(Model):
+    """The stage manager's report on one rehearsal or performance, sent to staff and crew."""
+
+    SHOW_PREFIX = "REPORT#"
+
+    report_id: str
+    show_id: str
+    kind: ReportKind = "rehearsal"
+    date: str
+    title: str
+    call_id: str | None = None
+    # Rehearsals: when it actually started and ended, and what was worked.
+    start: str | None = None
+    end: str | None = None
+    worked: str | None = None
+    # Performances.
+    house_open: str | None = None
+    curtain_up: str | None = None
+    intermission_start: str | None = None
+    intermission_end: str | None = None
+    curtain_down: str | None = None
+    house_count: int | None = None
+    general: str | None = None
+    # Who was absent or late, from attendance. Worked out live while a draft; kept as sent.
+    attendance: list[ReportAttendee] | None = None
+    created_by: str
+    created_at: str
+    updated_at: str
+    sent_at: str | None = None
+    sent_by: str | None = None
+
+
+# ---- Production meetings -------------------------------------------------------------------------
+
+
+class Meeting(Model):
+    """A production meeting's agenda and minutes. The meeting itself (date, time, who's invited) is a
+    call of type "meeting" with the same id; this holds what the call doesn't. Action items are
+    department notes (DeptNote with source "meeting")."""
+
+    SHOW_PREFIX = "MEETING#"
+
+    call_id: str
+    show_id: str
+    # Extra topics before the department roll call.
+    topics: list[str] = []
+    # What each department reported, by department key.
+    minutes: dict[str, str] = {}
+    # When the notes were last emailed to the people invited.
+    published_at: str | None = None
+    published_by: str | None = None
+    updated_at: str
 
 
 # ---- Costumes and props --------------------------------------------------------------------------

@@ -19,6 +19,9 @@ SHOW#<showId>  LINENOTE#<setId>#<noteId>  one line note for one actor
 SHOW#<showId>  NOTEREAD#<setId>#<userId>  when an actor opened their notes from a set
 SHOW#<showId>  ITEM#<itemId>              costume or prop the show needs
 SHOW#<showId>  NEEDS#<userId>             a person's costume needs and idea pictures for the show
+SHOW#<showId>  DEPTS                      the show's departments, in report order
+SHOW#<showId>  DEPTNOTE#<noteId>          one note for one department (from a report or a meeting)
+SHOW#<showId>  REPORT#<reportId>          a stage manager's rehearsal or performance report
 USER#<id>      PROFILE           user
 USER#<id>      CONFLICT#WEEKLY#<weekday>   usual-week conflict rule
 USER#<id>      CONFLICT#DATE#<date>        answer for one date
@@ -267,3 +270,18 @@ def primary(key: Key) -> Key:
 
 def push_device(user_id: str, device_id: str) -> Key:
     return {"PK": f"USER#{user_id}", "SK": f"DEVICE#{device_id}"}
+
+
+# ---- Departments and reports -------------------------------------------------------------------------
+
+
+def show_departments(show_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": "DEPTS"}
+
+
+def dept_note(show_id: str, note_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"DEPTNOTE#{note_id}"}
+
+
+def report(show_id: str, report_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"REPORT#{report_id}"}
