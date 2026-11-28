@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api";
 import type { CalendarLinks as Links } from "../../types";
 import { FormError, Loading } from "../../ui";
+import { track } from "../../lib/telemetry";
 import "./actor.css";
 
 /** The private calendar feed: subscribe on a phone, copy for Google or Outlook, reset if it leaks. */
@@ -30,6 +31,7 @@ export function CalendarLinks(props: { compact?: boolean }) {
       return;
     }
     setCopied(true);
+    track("calendar_link_copied");
     window.setTimeout(() => setCopied(false), 2500);
   }
 

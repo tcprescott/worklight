@@ -5,6 +5,7 @@ feature and permission check.
 """
 
 import logging
+import time
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Request
@@ -12,11 +13,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from worklight import usage
 from worklight.models import User
 from worklight.rest import (
     apikeys,
     breakdown,
     conflicts,
+    events,
     linenotes,
     notify,
     oauth,
@@ -106,8 +109,25 @@ def create_app(ctx: Ctx) -> FastAPI:
         response.headers.setdefault("cache-control", "no-store")
         return response
 
-    def current_user(claims: Annotated[dict[str, Any], Depends(get_claims)]) -> User:
-        return user_from_claims(ctx, claims)
+    @app.middleware("http")
+    async def usage_log(request: Request, call_next: Any) -> Any:
+        # Usage telemetry: one record per API call (worklight.usage). The user dependencies note who called.
+        if request.url.path == "/api/events":
+            return await call_next(request)
+        request.state.usage_user = None
+        started, status = time.perf_counter(), 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            return response
+        finally:
+            ms = (time.perf_counter() - started) * 1000
+            usage.log_request(request.scope, status, ms, request.state.usage_user)
+
+    def current_user(request: Request, claims: Annotated[dict[str, Any], Depends(get_claims)]) -> User:
+        user = user_from_claims(ctx, claims)
+        request.state.usage_user = user.user_id
+        return user
 
     for module in (
         theaters,
@@ -121,6 +141,7 @@ def create_app(ctx: Ctx) -> FastAPI:
         linenotes,
         wardrobe,
         apikeys,
+        events,
     ):
         app.include_router(module.router(ctx, current_user))
     app.include_router(apikeys.connections_router(ctx, current_user))
@@ -143,6 +164,7 @@ def create_app(ctx: Ctx) -> FastAPI:
             raise Forbidden("That route is only for people signed in to the app")
         if request.method not in ("GET", "HEAD"):
             principal.require_write()
+        request.state.usage_user = principal.user.user_id
         return principal.user
 
     for module in (

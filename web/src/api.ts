@@ -90,6 +90,7 @@ import type {
   WeeklyConflict,
 } from "./types";
 import { getIdToken } from "./auth";
+import { noteApiCall } from "./lib/telemetry";
 
 export class ApiError extends Error {
   constructor(
@@ -109,6 +110,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401 && !retried) return request<T>(method, path, body, true);
+  if (res.ok) noteApiCall(method, path);
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new ApiError(res.status, data.error ?? `Request failed (${res.status})`);
@@ -176,6 +178,7 @@ export const api = {
   me: () => request<Me>("GET", "/me"),
   updateName: (name: string) => request<User>("PATCH", "/me", { name }),
   updatePrefs: (prefs: NotifyPrefs) => request<User>("PATCH", "/me", { prefs }),
+  updateAnalytics: (analytics: boolean) => request<User>("PATCH", "/me", { analytics }),
   pushStatus: () => request<PushStatus>("GET", "/me/push"),
   addPushDevice: (body: AddPushDeviceBody) => request<PushDevice>("PUT", "/me/push/devices", body),
   removePushDevice: (deviceId: string) => request<void>("DELETE", `/me/push/devices/${e(deviceId)}`),

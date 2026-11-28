@@ -141,6 +141,8 @@ class User(Model):
     name: str | None = None
     created_at: str
     prefs: NotifyPrefs = NotifyPrefs()
+    # Whether the web app reports which screens and features this person uses (usage telemetry).
+    analytics: bool = True
     # Secret part of the person's calendar feed URL.
     calendar_token: str | None = None
 

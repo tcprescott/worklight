@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Events */
+        post: operations["post_events_api_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/invites/{token}/accept": {
         parameters: {
             query?: never;
@@ -4256,6 +4273,8 @@ export interface components {
         };
         /** UpdateMeBody */
         UpdateMeBody: {
+            /** Analytics */
+            analytics?: boolean | null;
             /** Name */
             name?: string | null;
             prefs?: components["schemas"]["NotifyPrefs"] | null;
@@ -4382,8 +4401,39 @@ export interface components {
             /** Text */
             text?: string | null;
         };
+        /** UsageBatch */
+        UsageBatch: {
+            /** Events */
+            events: components["schemas"]["UsageEvent"][];
+            /** Session */
+            session?: string | null;
+        };
+        /** UsageEvent */
+        UsageEvent: {
+            /** At */
+            at?: string | null;
+            /** Name */
+            name: string;
+            /** Props */
+            props?: {
+                [key: string]: string | number | boolean;
+            } | null;
+            /** Role */
+            role?: string | null;
+            /** Screen */
+            screen?: string | null;
+            /** Showid */
+            showId?: string | null;
+            /** Theaterid */
+            theaterId?: string | null;
+        };
         /** User */
         User: {
+            /**
+             * Analytics
+             * @default true
+             */
+            analytics: boolean;
             /** Calendartoken */
             calendarToken?: string | null;
             /** Createdat */
@@ -4518,6 +4568,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    post_events_api_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsageBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     accept_invite_api_invites__token__accept_post: {
         parameters: {
             query?: never;

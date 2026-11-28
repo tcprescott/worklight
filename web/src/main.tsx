@@ -4,6 +4,9 @@ import "./styles.css";
 import { App } from "./App";
 import { loadConfig } from "./config";
 import { registerServiceWorker } from "./lib/push";
+import { startTelemetry } from "./lib/telemetry";
+
+startTelemetry();
 
 const root = createRoot(document.getElementById("root")!);
 
