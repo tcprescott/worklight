@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { attendanceApi } from "../../features/attendance/api";
 import { useIsPhone } from "../../lib/useMedia";
 import { useSession } from "../../session";
 import { StaffShell } from "../../shell";
@@ -56,7 +57,7 @@ export function AttendancePage(props: ShowPageProps) {
 
   const load = useCallback(async () => {
     try {
-      const a = await api.attendance(showId);
+      const a = await attendanceApi.attendance(showId);
       // Don't let a poll undo a square someone is changing right now.
       if (pending.current === 0) setAtt(a);
       setError(undefined);
@@ -106,7 +107,7 @@ export function AttendancePage(props: ShowPageProps) {
             };
       setAtt((a) => (a ? { ...a, checkins: swap(a.checkins, k, optimistic) } : a));
       pending.current += 1;
-      api
+      attendanceApi
         .mark(showId, date, userId, status)
         .then((saved) => setAtt((a) => (a ? { ...a, checkins: swap(a.checkins, k, saved ?? null) } : a)))
         .catch((err: Error) => {
@@ -128,7 +129,7 @@ export function AttendancePage(props: ShowPageProps) {
       if (!prev) return;
       setAtt((a) => (a ? { ...a, checkins: swap(a.checkins, k, { ...prev, seenBy: me.user.userId, seenAt: new Date().toISOString() }) } : a));
       pending.current += 1;
-      api
+      attendanceApi
         .markSeen(showId, date, userId)
         .then((saved) =>
           setAtt((a) =>

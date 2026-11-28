@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../../api";
+import { wardrobeApi } from "../../features/wardrobe/api";
 import type { ItemKind, Stock, StockItemView, Tracker } from "../../types";
 import { Dialog, ErrorView, FormError, Loading } from "../../ui";
 import { Thumb } from "./PhotoStrip";
@@ -23,7 +23,7 @@ export function PullDialog(props: {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api
+    wardrobeApi
       .stock(props.theaterId)
       .then(setStock)
       .catch((e: Error) => setLoadError(e.message));
@@ -45,7 +45,7 @@ export function PullDialog(props: {
     setError(undefined);
     try {
       const sceneIds = [...new Set(charIds.flatMap((c) => sceneOf.get(c) ?? []))];
-      await api.pullFromStock(props.showId, { stockItemId: picked.itemId, charIds, sceneIds });
+      await wardrobeApi.pullFromStock(props.showId, { stockItemId: picked.itemId, charIds, sceneIds });
       await props.onPulled(picked.name);
     } catch (err) {
       setError((err as Error).message);

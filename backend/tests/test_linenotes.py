@@ -93,10 +93,10 @@ def test_crew_note_taker_files_drafts_but_cannot_release(call: Client, mailer: F
     base = show["base"]
     # Sam (crew) can't take notes until staff say so.
     assert call("sam@example.org", "POST", f"{base}/notes", {"date": "2026-11-25", "title": "Run"})[0] == 403
-    member = call.ok(DIRECTOR, "PATCH", f"{base}/members/{show['sam']}", {"noteTaker": True})
-    assert member["noteTaker"] is True
+    member = call.ok(DIRECTOR, "PATCH", f"{base}/members/{show['sam']}", {"access": {"notes": True}})
+    assert member["access"] == ["notes"]
     # Only crew can be note-takers.
-    assert call(DIRECTOR, "PATCH", f"{base}/members/{show['maya']}", {"noteTaker": True})[0] == 400
+    assert call(DIRECTOR, "PATCH", f"{base}/members/{show['maya']}", {"access": {"notes": True}})[0] == 400
 
     set_id = _set(call, show, "sam@example.org")
     home = call.ok("sam@example.org", "GET", f"{base}/notes")
@@ -126,7 +126,7 @@ def test_crew_note_taker_files_drafts_but_cannot_release(call: Client, mailer: F
     # Moving Sam to cast ends note-taking.
     call.ok(DIRECTOR, "PATCH", f"{base}/members/{show['sam']}", {"role": "cast"})
     members = {m["userId"]: m for m in call.ok(DIRECTOR, "GET", f"{base}/members")}
-    assert members[show["sam"]]["noteTaker"] is False
+    assert members[show["sam"]]["access"] == []
 
 
 def test_double_cast_part_needs_an_actor(call: Client, mailer: FakeMailer) -> None:

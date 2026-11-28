@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { api } from "./api";
 import { isSignedIn } from "./auth";
+import { companyPage, showPage } from "./features/registry";
 import { Account } from "./pages/Account";
 import { GuidedSetup } from "./pages/actor/GuidedSetup";
 import { Join } from "./pages/actor/Join";
@@ -13,18 +14,10 @@ import { Breakdown } from "./pages/director/Breakdown";
 import { CompanyHome } from "./pages/director/CompanyHome";
 import { People } from "./pages/director/People";
 import { Schedule } from "./pages/director/Schedule";
-import { CallboardPage } from "./pages/director/Callboard";
-import { AttendancePage } from "./pages/director/AttendancePage";
 import { SetupWizard } from "./pages/director/SetupWizard";
 import { ShowSettings } from "./pages/director/ShowSettings";
 import { Staff } from "./pages/director/Staff";
-import { Strike } from "./pages/director/Strike";
-import { LineNotesPage } from "./pages/LineNotes";
-import { StrikeTemplatePage } from "./pages/director/StrikeTemplate";
 import { MagicLink } from "./pages/MagicLink";
-import { MeasurementForm } from "./pages/wardrobe/MeasurementForm";
-import { StockPage } from "./pages/wardrobe/StockPage";
-import { WardrobePage } from "./pages/wardrobe/Tracker";
 import { MyShows } from "./pages/MyShows";
 import { SignIn } from "./pages/SignIn";
 import { canOnShow } from "./roles";
@@ -69,12 +62,11 @@ function SignedIn(props: { path: string }) {
   if (m) return <CompanyHome theaterId={m.theaterId!} />;
   m = match("/c/{theaterId}/staff", path);
   if (m) return <Staff theaterId={m.theaterId!} />;
-  m = match("/c/{theaterId}/strike-template", path);
-  if (m) return <StrikeTemplatePage theaterId={m.theaterId!} />;
-  m = match("/c/{theaterId}/stock", path);
-  if (m) return <StockPage theaterId={m.theaterId!} />;
   m = match("/c/{theaterId}/new-show", path);
   if (m) return <SetupWizard theaterId={m.theaterId!} />;
+  m = match("/c/{theaterId}/{page}", path);
+  const companyFeature = m && companyPage(m.page!);
+  if (m && companyFeature) return companyFeature.render(m.theaterId!);
 
   m = match("/shows/{showId}/{page}", path) ?? match("/shows/{showId}/{page}/{sub}", path) ?? match("/shows/{showId}", path);
   if (m) return <ShowRoute key={m.showId} showId={m.showId!} page={m.page ?? ""} sub={m.sub} />;
@@ -126,28 +118,19 @@ function ShowRoute(props: { showId: string; page: string; sub?: string }) {
       return <MyCalls {...pageProps} />;
     case "schedule":
       return staff ? <Schedule {...pageProps} /> : <NotForYou />;
-    case "callboard":
-      return staff ? <CallboardPage {...pageProps} /> : <NotForYou />;
-    case "attendance":
-    case "tech":
-      return staff ? <AttendancePage {...pageProps} /> : <NotForYou />;
     case "breakdown":
       return staff ? <Breakdown {...pageProps} /> : <NotForYou />;
-    case "notes":
-      // Staff and note-takers take notes; cast read their own. The page asks the server which.
-      return <LineNotesPage {...pageProps} />;
-    case "strike":
-      return staff ? <Strike {...pageProps} /> : <NotForYou />;
-    case "costumes":
-      return staff || view.costumeAccess || view.propsAccess ? <WardrobePage {...pageProps} /> : <NotForYou />;
-    case "measurements":
-      return <MeasurementForm {...pageProps} />;
     case "people":
       return staff ? <People {...pageProps} /> : <NotForYou />;
     case "settings":
       return staff ? <ShowSettings {...pageProps} /> : <NotForYou />;
-    default:
-      return <ErrorView message="That page doesn't exist." />;
+    default: {
+      // Everything else belongs to a feature (src/features/<name>).
+      const feature = showPage(props.page);
+      if (!feature) return <ErrorView message="That page doesn't exist." />;
+      const allowed = feature.allowed ? feature.allowed(view, staff) : staff;
+      return allowed ? feature.render(pageProps) : <NotForYou />;
+    }
   }
 }
 

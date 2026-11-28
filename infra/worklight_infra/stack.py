@@ -82,6 +82,20 @@ class WorklightStack(Stack):
             removal_policy=RemovalPolicy.RETAIN,
         )
 
+        # Emergency contacts, medical notes and who looked at them. A table of its own so only the API
+        # function is granted it, and its backups and exports are separate from the main table's.
+        # Encrypted at rest with DynamoDB's default AWS-owned key.
+        safety_table = dynamodb.TableV2(
+            self,
+            "SafetyTable",
+            partition_key=dynamodb.Attribute(name="PK", type=dynamodb.AttributeType.STRING),
+            sort_key=dynamodb.Attribute(name="SK", type=dynamodb.AttributeType.STRING),
+            billing=dynamodb.Billing.on_demand(),
+            time_to_live_attribute="expiresAt",
+            deletion_protection=True,
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+
         # ---- Site (S3 + CloudFront) -------------------------------------------------------------
 
         site_bucket = s3.Bucket(
@@ -249,6 +263,8 @@ class WorklightStack(Stack):
             retention=logs.RetentionDays.THREE_MONTHS,
         )
         add_usage_queries(self, api_fn.log_group)
+        safety_table.grant_read_write_data(api_fn)
+        api_fn.add_environment("SAFETY_TABLE_NAME", safety_table.table_name)
         photo_bucket.grant_read_write(api_fn)
         photo_bucket.grant_delete(api_fn)
         pre_sign_up = fn("PreSignUpFunction", "auth.pre_sign_up", sends_email=False)

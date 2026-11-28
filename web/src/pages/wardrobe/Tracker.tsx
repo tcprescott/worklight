@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ShowPageProps } from "../../App";
-import { api } from "../../api";
+import { wardrobeApi } from "../../features/wardrobe/api";
 import { shortDate, time12 } from "../../lib/dates";
 import { Link, navigate } from "../../router";
 import { ActorShell, StaffShell } from "../../shell";
@@ -30,7 +30,7 @@ export function WardrobePage(props: ShowPageProps) {
 
   const load = useCallback(async () => {
     try {
-      setData(await api.tracker(showId));
+      setData(await wardrobeApi.tracker(showId));
       setError(undefined);
     } catch (err) {
       setError((err as Error).message);
@@ -279,7 +279,7 @@ function MeasurementList(props: { showId: string }) {
   const [rows, setRows] = useState<SheetRow[]>();
   const [error, setError] = useState<string>();
   useEffect(() => {
-    api
+    wardrobeApi
       .measurementSheets(props.showId)
       .then(setRows)
       .catch((e: Error) => setError(e.message));
