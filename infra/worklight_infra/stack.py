@@ -107,6 +107,16 @@ class WorklightStack(Stack):
             auto_delete_objects=True,
         )
 
+        # Costume and prop pictures. Private: the API hands out short-lived links to people who may see them.
+        photo_bucket = s3.Bucket(
+            self,
+            "PhotoBucket",
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            enforce_ssl=True,
+            encryption=s3.BucketEncryption.S3_MANAGED,
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+
         http_api = apigw.HttpApi(self, "Api", create_default_stage=True)
 
         # Client-side routes such as /join/abc load the app shell. Done per request on the site's behavior
@@ -150,6 +160,9 @@ class WorklightStack(Stack):
                 "/api/*": api_behavior,
                 # The MCP endpoint lives at the root so assistants can be given https://<site>/mcp.
                 "/mcp": api_behavior,
+                # Apps such as Claude sign people in through these (OAuth discovery, registration, tokens).
+                "/.well-known/*": api_behavior,
+                "/oauth/*": api_behavior,
             },
         )
 
@@ -175,6 +188,7 @@ class WorklightStack(Stack):
             "TABLE_NAME": table.table_name,
             "FROM_EMAIL": s.from_email,
             "APP_URL_PARAM": app_url_param.parameter_name,
+            "PHOTO_BUCKET": photo_bucket.bucket_name,
             "VAPID_KEY_PARAM": vapid_param_name,
         }
 
@@ -237,6 +251,8 @@ class WorklightStack(Stack):
         api_fn = fn("ApiFunction", "api.handler", sends_email=True, memory=512)
         safety_table.grant_read_write_data(api_fn)
         api_fn.add_environment("SAFETY_TABLE_NAME", safety_table.table_name)
+        photo_bucket.grant_read_write(api_fn)
+        photo_bucket.grant_delete(api_fn)
         pre_sign_up = fn("PreSignUpFunction", "auth.pre_sign_up", sends_email=False)
         define_challenge = fn("DefineAuthChallengeFunction", "auth.define_auth_challenge", sends_email=False)
         create_challenge = fn("CreateAuthChallengeFunction", "auth.create_auth_challenge", sends_email=True)
@@ -354,6 +370,9 @@ class WorklightStack(Stack):
             ("/api/v1/{proxy+}", [apigw.HttpMethod.ANY]),
             ("/api/graphql", [apigw.HttpMethod.POST]),
             ("/mcp", [apigw.HttpMethod.POST, apigw.HttpMethod.GET, apigw.HttpMethod.DELETE]),
+            # OAuth for apps: public by design; the app checks codes, tokens and PKCE itself.
+            ("/.well-known/{proxy+}", [apigw.HttpMethod.GET]),
+            ("/oauth/{proxy+}", [apigw.HttpMethod.POST]),
         ):
             http_api.add_routes(path=key_path, methods=key_methods, integration=key_integration)
         # Throttle every route so a runaway client can't run up the bill.

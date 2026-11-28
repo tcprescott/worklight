@@ -87,6 +87,11 @@ class Membership(Model):
     # Staff only: may read people's medical notes on this show. On for the show's creator; staff with
     # it (or a company admin) turn it on for others.
     medical_access: bool = False
+    # Crew only: may take line notes (as drafts that staff release), e.g. an ASM on book.
+    note_taker: bool = False
+    # Ticked by staff: manages the show's costumes (and sees cast measurements), or its props.
+    costume_access: bool = False
+    props_access: bool = False
 
 
 class NotifyPrefs(Model):
@@ -244,7 +249,9 @@ class MyConflicts(Model):
 
 # ---- Scheduling ----------------------------------------------------------------------------------
 
-CallType = Literal["rehearsal", "music", "choreography", "run", "tech", "dress", "performance"]
+CallType = Literal[
+    "rehearsal", "music", "choreography", "run", "tech", "dress", "performance", "strike", "fitting"
+]
 CallStatus = Literal["draft", "published"]
 # Who a call covers besides the people in its scenes.
 CallGroup = Literal["everyone", "cast", "crew"]
@@ -318,6 +325,209 @@ class CheckIn(Model):
     updated_at: str
 
 
+# ---- Strike ---------------------------------------------------------------------------------------
+
+
+class StrikeTemplateTask(Model):
+    """One line of a company's standard strike list. Each show starts its checklist from a copy."""
+
+    task_id: str
+    theater_id: str
+    # Grouping on the checklist, e.g. "Set", "Props", "Lights & sound".
+    area: str
+    text: str
+    order: int
+
+
+class StrikeTask(Model):
+    """One job on a show's strike checklist, done by the named people (crew or staff)."""
+
+    task_id: str
+    show_id: str
+    area: str
+    text: str
+    order: int
+    note: str | None = None
+    assignee_ids: list[str] = []
+    done_at: str | None = None
+    done_by: str | None = None
+    # Set on the tasks Worklight keeps for returning costumes and props: "restock" for company stock, or
+    # "lender:<name>" for everything rented or borrowed from one place. Ticking it off marks those returned.
+    return_key: str | None = None
+    created_at: str
+    updated_at: str
+
+
+# ---- Line notes ----------------------------------------------------------------------------------
+
+# Dropped a line, paraphrased it, added words, called for line, jumped a cue, came in late, anything else.
+LineNoteKind = Literal["dropped", "paraphrase", "added", "called", "jumped", "late", "other"]
+
+
+class LineNoteSet(Model):
+    """The line notes from one run or rehearsal. Drafts until staff release them to the actors."""
+
+    set_id: str
+    show_id: str
+    date: str
+    # e.g. "Run of Act III".
+    title: str
+    call_id: str | None = None
+    created_by: str
+    created_at: str
+    updated_at: str
+    released_at: str | None = None
+    released_by: str | None = None
+
+
+class LineNote(Model):
+    """One note for one actor. Only that actor (and staff and note-takers) ever see it."""
+
+    note_id: str
+    show_id: str
+    set_id: str
+    actor_id: str
+    # The part it's about, when the actor plays more than one (or to label it).
+    char_id: str | None = None
+    kind: LineNoteKind
+    # Script page as printed, e.g. "42" or "42a".
+    page: str | None = None
+    scene_id: str | None = None
+    # What the script says, and what the actor said instead.
+    script_text: str | None = None
+    said_text: str | None = None
+    comment: str | None = None
+    created_by: str
+    created_at: str
+    updated_at: str
+
+
+class LineNoteRead(Model):
+    """When an actor first opened their notes from a set."""
+
+    show_id: str
+    set_id: str
+    user_id: str
+    at: str
+
+
+# ---- Costumes and props --------------------------------------------------------------------------
+
+ItemKind = Literal["costume", "prop"]
+# needed = still to find, pulled = found (from stock, a rental...), building = being made or altered.
+ItemStatus = Literal["needed", "pulled", "building", "ready"]
+# Where it comes from. "actor" means the actor's own clothes or things.
+ItemSource = Literal["stock", "bought", "built", "rented", "borrowed", "actor"]
+
+
+class ShowItem(Model):
+    """One costume piece or prop a show needs, who wears or uses it, and in which scenes."""
+
+    item_id: str
+    show_id: str
+    theater_id: str
+    kind: ItemKind
+    name: str
+    # The characters it's for. None for things nobody in particular carries (set dressing and the like).
+    char_ids: list[str] = []
+    scene_ids: list[str] = []
+    status: ItemStatus = "needed"
+    source: ItemSource | None = None
+    # Pulled from the company's stock.
+    stock_item_id: str | None = None
+    # Rented or borrowed: from whom, how to reach them, and when it has to go back.
+    lender: str | None = None
+    lender_contact: str | None = None
+    due_back: str | None = None
+    # Back with its lender (or in company stock) after the show.
+    returned_at: str | None = None
+    # Money in cents: what it cost to buy or build, the rental fee, and any deposit paid.
+    cost_cents: int | None = None
+    rental_fee_cents: int | None = None
+    deposit_cents: int | None = None
+    deposit_back_at: str | None = None
+    notes: str | None = None
+    photo_ids: list[str] = []
+    created_at: str
+    updated_at: str
+
+
+class StockItem(Model):
+    """Something the company owns and keeps between shows."""
+
+    item_id: str
+    theater_id: str
+    kind: ItemKind
+    name: str
+    # e.g. "Dresses", "Hats", "Hand props".
+    category: str | None = None
+    size: str | None = None
+    # Where it's kept, e.g. "Bin 14" or "Loft, left rack".
+    location: str | None = None
+    notes: str | None = None
+    photo_ids: list[str] = []
+    # Pulled for this show (and its item there) until it's back.
+    in_show_id: str | None = None
+    in_show_item_id: str | None = None
+    created_at: str
+    updated_at: str
+
+
+class Keeper(Model):
+    """Someone who looks after the company's costume and/or prop stock, named by a company admin."""
+
+    theater_id: str
+    user_id: str
+    costumes: bool = False
+    props: bool = False
+
+
+class Measurements(Model):
+    """A person's sizes and body measurements. They follow the person from show to show.
+
+    Lengths are inches. Numbers 1 to 16 match the usual measurement sheet's diagram."""
+
+    user_id: str
+    height: str | None = None
+    weight: str | None = None
+    shoe: str | None = None
+    suit_dress: str | None = None
+    shirt: str | None = None
+    trouser: str | None = None
+    bra: str | None = None
+    hat: str | None = None
+    head: float | None = None  # 1
+    neck: float | None = None  # 2 base of neck
+    chest: float | None = None  # 3 chest or bust
+    underbust: float | None = None  # 4 ribcage or underbust
+    waist: float | None = None  # 5
+    hip: float | None = None  # 6 at the fullest point
+    below_knee: float | None = None  # 7
+    inseam: float | None = None  # 8 inseam to floor
+    outseam: float | None = None  # 9 outseam to floor
+    nape_to_waist: float | None = None  # 10
+    nape_to_floor: float | None = None  # 11
+    nape_to_shoulder: float | None = None  # 12 centre back nape to shoulder
+    to_elbow: float | None = None  # 13
+    to_wrist: float | None = None  # 14
+    across_shoulders: float | None = None  # 15 back shoulder seams
+    waist_to_floor: float | None = None  # 16
+    # Allergies (wool, detergent, dyes), piercings, tattoos, anything else the costume team should know.
+    notes: str | None = None
+    updated_at: str | None = None
+    updated_by: str | None = None
+
+
+class CostumeNeeds(Model):
+    """For one person in one show: costume, hair and accessory needs, with idea pictures."""
+
+    show_id: str
+    user_id: str
+    needs: str | None = None
+    photo_ids: list[str] = []
+    updated_at: str
+
+
 # ---- Callboard -----------------------------------------------------------------------------------
 
 NoticeAudience = Literal["everyone", "cast", "crew"]
@@ -346,13 +556,18 @@ class NoticeRead(Model):
 # ---- API keys --------------------------------------------------------------------------------------
 
 ApiKeyScope = Literal["read", "write"]
+# company: made by a company admin, acts as them across the company.
+# connection: an app (such as Claude) someone signed in to with their Worklight account; acts as them.
+ApiKeyKind = Literal["company", "connection"]
 
 
 class ApiKey(Model):
-    """A company's key for the public REST, GraphQL and MCP APIs. It acts as the admin who made it."""
+    """A key for the public REST, GraphQL and MCP APIs. It acts as the person who made it."""
 
     key_id: str
-    theater_id: str
+    kind: ApiKeyKind = "company"
+    # Company keys only; a connection reaches every show its person is in.
+    theater_id: str | None = None
     name: str
     scope: ApiKeyScope = "read"
     # The first characters of the secret, so people can tell keys apart. The secret itself is never stored.
@@ -363,8 +578,38 @@ class ApiKey(Model):
 
 
 class ApiKeyRecord(ApiKey):
-    # SHA-256 of the secret, to find the key from a request and to delete its lookup item.
+    # SHA-256 of the secret, to find the key from a request and to delete its lookup item. For a connection,
+    # the secret is its current refresh token.
     secret_hash: str
+
+
+class OAuthClient(Model):
+    """An app that registered itself to sign people in (OAuth dynamic client registration)."""
+
+    client_id: str
+    client_name: str
+    redirect_uris: list[str]
+    created_at: str
+
+
+class OAuthCode(Model):
+    """A one-time authorization code, waiting to be swapped for tokens. Expires in minutes."""
+
+    code_hash: str
+    client_id: str
+    user_id: str
+    redirect_uri: str
+    code_challenge: str
+    expires_at: int
+
+
+class OAuthToken(Model):
+    """A short-lived access token for a connection. Only its hash is stored."""
+
+    token_hash: str
+    user_id: str
+    key_id: str
+    expires_at: int
 
 
 # ---- API shapes --------------------------------------------------------------------------------
@@ -377,11 +622,22 @@ class MyShow(Model):
     title: str | None = None
     status: MemberStatus = "joined"
     conflicts_submitted_at: str | None = None
+    costume_access: bool = False
+    props_access: bool = False
 
 
 class MyTheater(Model):
     theater: Theater
     role: TheaterRole
+
+
+class MyKeeper(Model):
+    """A company whose costume or prop stock I look after."""
+
+    theater_id: str
+    theater_name: str
+    costumes: bool
+    props: bool
 
 
 class Me(Model):
@@ -390,6 +646,7 @@ class Me(Model):
     user: User
     theaters: list[MyTheater]
     shows: list[MyShow]
+    keeps: list[MyKeeper] = []
 
 
 class ShowView(Model):
@@ -399,6 +656,9 @@ class ShowView(Model):
     title: str | None = None
     # True for company admins who aren't in the show themselves.
     via_admin: bool = False
+    # Ticked by staff: manages costumes (and sees measurements) or props.
+    costume_access: bool = False
+    props_access: bool = False
 
 
 class Member(Model):
@@ -413,6 +673,10 @@ class Member(Model):
     conflicts_submitted_at: str | None = None
     # Only staff see this.
     medical_access: bool | None = None
+    note_taker: bool = False
+    # Only staff see these.
+    costume_access: bool | None = None
+    props_access: bool | None = None
 
 
 class InviteSent(Model):

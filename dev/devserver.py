@@ -20,10 +20,11 @@ from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 import boto3
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from moto import mock_aws
 from pydantic import BaseModel
 
@@ -37,6 +38,7 @@ from worklight.keys import normalize_email  # noqa: E402
 from worklight.localdb import create_table  # noqa: E402
 from worklight.mailer import Email  # noqa: E402
 from worklight.models import PushDevice  # noqa: E402
+from worklight.photos import MemoryPhotos  # noqa: E402
 from worklight.push import Pusher, PushMessage, WebPushChannel  # noqa: E402
 from worklight.safety_store import SafetyStore, create_safety_table  # noqa: E402
 from worklight.services.base import Ctx  # noqa: E402
@@ -111,16 +113,26 @@ def build(seeded: bool, app_url: str) -> Any:
     create_table(client)
     create_safety_table(client)
     outbox = Outbox()
+    photos = MemoryPhotos()
     ctx = Ctx(
         store=DynamoStore("worklight", client),
         mailer=outbox,
         app_url=app_url,
+        photos=photos,
         push=Pusher([DevPush(outbox)]),
         safety=SafetyStore("worklight-safety", client),
     )
     if seeded:
         seed(ctx)
     app: FastAPI = create_app(ctx)
+
+    @app.get("/api/dev/photos/{key:path}")
+    def get_photo(key: str) -> Response:
+        """Stands in for the photo bucket's presigned links."""
+        if key not in photos.files:
+            raise HTTPException(404, "No such photo")
+        data, content_type = photos.files[key]
+        return Response(data, media_type=content_type)
 
     @app.get("/api/dev/outbox")
     def get_outbox() -> list[dict[str, str]]:
@@ -130,7 +142,7 @@ def build(seeded: bool, app_url: str) -> Any:
     def magic_link(body: EmailBody) -> dict[str, str]:
         """Stands in for Cognito's custom auth: "emails" a link that signs in as this address."""
         email = normalize_email(body.email)
-        url = f"{app_url}/auth/magic?email={email}&code=dev&next={body.next}"
+        url = f"{app_url}/auth/magic?{urlencode({'email': email, 'code': 'dev', 'next': body.next})}"
         outbox.send(
             Email(to=email, subject="Your Worklight sign-in link", text=f"Sign in:\n\n{url}", html=url)
         )

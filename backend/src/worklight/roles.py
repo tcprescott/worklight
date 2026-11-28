@@ -11,6 +11,8 @@ ShowAction = Literal[
     "members:invite",
     "schedule:edit",
     "callboard:post",
+    "strike:edit",
+    "notes:release",
     "conflicts:read-all",
     "conflicts:edit-own",
     # Emergency contacts of the people in an active show. Medical notes also need the member's

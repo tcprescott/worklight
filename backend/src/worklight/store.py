@@ -17,16 +17,29 @@ from worklight.models import (
     Call,
     Character,
     CheckIn,
+    CostumeNeeds,
     DateConflict,
     Invite,
+    Keeper,
+    LineNote,
+    LineNoteRead,
+    LineNoteSet,
     MagicLinkRecord,
+    Measurements,
     Membership,
     Model,
     Notice,
     NoticeRead,
+    OAuthClient,
+    OAuthCode,
+    OAuthToken,
     PushDevice,
     Scene,
     Show,
+    ShowItem,
+    StockItem,
+    StrikeTask,
+    StrikeTemplateTask,
     Theater,
     User,
     WeeklyConflict,
@@ -99,6 +112,11 @@ class ShowPartition:
     checkins: list[CheckIn] = field(default_factory=list)
     notices: list[Notice] = field(default_factory=list)
     reads: list[NoticeRead] = field(default_factory=list)
+    strike_tasks: list[StrikeTask] = field(default_factory=list)
+    line_note_sets: list[LineNoteSet] = field(default_factory=list)
+    line_notes: list[LineNote] = field(default_factory=list)
+    line_note_reads: list[LineNoteRead] = field(default_factory=list)
+    items: list[ShowItem] = field(default_factory=list)
 
 
 class DynamoStore:
@@ -145,6 +163,15 @@ class DynamoStore:
     def _batch_delete(self, key_list: list[keys.Key]) -> None:
         for group in _chunks(key_list, 25):
             pending: list[Any] = [{"DeleteRequest": {"Key": _to_ddb(keys.primary(k))}} for k in group]
+            while pending:
+                res = self.db.batch_write_item(RequestItems={self.table: pending})
+                pending = list(res.get("UnprocessedItems", {}).get(self.table, []))
+
+    def _batch_put(self, records: list[tuple[keys.Key, str, Model]]) -> None:
+        for group in _chunks(records, 25):
+            pending: list[Any] = [
+                {"PutRequest": {"Item": _to_ddb(_item(k, kind, r))}} for k, kind, r in group
+            ]
             while pending:
                 res = self.db.batch_write_item(RequestItems={self.table: pending})
                 pending = list(res.get("UnprocessedItems", {}).get(self.table, []))
@@ -224,16 +251,23 @@ class DynamoStore:
 
     # ---- API keys -----------------------------------------------------------------------------
 
+    @staticmethod
+    def _api_key_key(key: ApiKey) -> keys.Key:
+        if key.kind != "company":
+            return keys.connection_key(key.created_by, key.key_id)
+        return keys.api_key(str(key.theater_id), key.key_id)
+
     def put_api_key(self, key: ApiKeyRecord) -> None:
         secret_hash = key.secret_hash
+        owner = {"userId": key.created_by} if key.kind != "company" else {"theaterId": key.theater_id}
         self.db.transact_write_items(
             TransactItems=[
-                self._tx_put(_item(keys.api_key(key.theater_id, key.key_id), "apiKey", key), new=True),
+                self._tx_put(_item(self._api_key_key(key), "apiKey", key), new=True),
                 self._tx_put(
                     {
                         **keys.api_key_secret(secret_hash),
                         "entity": "apiKeySecret",
-                        "theaterId": key.theater_id,
+                        **owner,
                         "keyId": key.key_id,
                     },
                     new=True,
@@ -245,24 +279,99 @@ class DynamoStore:
         items = self._query_all(f"THEATER#{theater_id}", keys.APIKEY_PREFIX)
         return [ApiKeyRecord.model_validate(i) for i in items]
 
+    def list_connections(self, user_id: str) -> list[ApiKeyRecord]:
+        items = self._query_all(f"USER#{user_id}", keys.APIKEY_PREFIX)
+        return [ApiKeyRecord.model_validate(i) for i in items]
+
+    def get_connection(self, user_id: str, key_id: str) -> ApiKeyRecord | None:
+        item = self._get(keys.connection_key(user_id, key_id))
+        return ApiKeyRecord.model_validate(item) if item else None
+
     def get_api_key_by_secret(self, secret_hash: str) -> ApiKeyRecord | None:
         pointer = self._get(keys.api_key_secret(secret_hash))
         if not pointer:
             return None
-        item = self._get(keys.api_key(str(pointer["theaterId"]), str(pointer["keyId"])))
+        if "userId" in pointer:
+            key = keys.connection_key(str(pointer["userId"]), str(pointer["keyId"]))
+        else:
+            key = keys.api_key(str(pointer["theaterId"]), str(pointer["keyId"]))
+        item = self._get(key)
         return ApiKeyRecord.model_validate(item) if item else None
 
     def delete_api_key(self, key: ApiKeyRecord) -> None:
-        self._batch_delete([keys.api_key(key.theater_id, key.key_id), keys.api_key_secret(key.secret_hash)])
+        self._batch_delete([self._api_key_key(key), keys.api_key_secret(key.secret_hash)])
 
     def touch_api_key(self, key: ApiKey, at: str) -> None:
         self.db.update_item(
             TableName=self.table,
-            Key=_to_ddb(keys.api_key(key.theater_id, key.key_id)),
+            Key=_to_ddb(self._api_key_key(key)),
             UpdateExpression="SET lastUsedAt = :at",
             ConditionExpression="attribute_exists(PK)",
             ExpressionAttributeValues={":at": {"S": at}},
         )
+
+    def rotate_api_key_secret(self, key: ApiKeyRecord, new_hash: str) -> bool:
+        """Swaps a key's secret (a connection's refresh token). False if the old one was already used."""
+        try:
+            self.db.transact_write_items(
+                TransactItems=[
+                    {
+                        "Delete": {
+                            "TableName": self.table,
+                            "Key": _to_ddb(keys.api_key_secret(key.secret_hash)),
+                            "ConditionExpression": "attribute_exists(PK)",
+                        }
+                    },
+                    self._tx_put(
+                        {
+                            **keys.api_key_secret(new_hash),
+                            "entity": "apiKeySecret",
+                            "userId": key.created_by,
+                            "keyId": key.key_id,
+                        },
+                        new=True,
+                    ),
+                    {
+                        "Update": {
+                            "TableName": self.table,
+                            "Key": _to_ddb(self._api_key_key(key)),
+                            "UpdateExpression": "SET secretHash = :h",
+                            "ConditionExpression": "attribute_exists(PK)",
+                            "ExpressionAttributeValues": {":h": {"S": new_hash}},
+                        }
+                    },
+                ]
+            )
+        except self.db.exceptions.TransactionCanceledException:
+            return False
+        return True
+
+    # ---- OAuth sign-in for apps ---------------------------------------------------------------
+
+    def put_oauth_client(self, client: OAuthClient) -> None:
+        self._put_item(keys.oauth_client(client.client_id), "oauthClient", client)
+
+    def get_oauth_client(self, client_id: str) -> OAuthClient | None:
+        item = self._get(keys.oauth_client(client_id))
+        return OAuthClient.model_validate(item) if item else None
+
+    def put_oauth_code(self, code: OAuthCode) -> None:
+        self._put_item(keys.oauth_code(code.code_hash), "oauthCode", code)
+
+    def take_oauth_code(self, code_hash: str) -> OAuthCode | None:
+        """Deletes a code and returns it, so each code works once."""
+        res = self.db.delete_item(
+            TableName=self.table, Key=_to_ddb(keys.oauth_code(code_hash)), ReturnValues="ALL_OLD"
+        )
+        item = res.get("Attributes")
+        return OAuthCode.model_validate(_from_ddb(item)) if item else None
+
+    def put_oauth_token(self, token: OAuthToken) -> None:
+        self._put_item(keys.oauth_token(token.token_hash), "oauthToken", token)
+
+    def get_oauth_token(self, token_hash: str) -> OAuthToken | None:
+        item = self._get(keys.oauth_token(token_hash))
+        return OAuthToken.model_validate(item) if item else None
 
     def count_request(self, key_id: str, minute: int, expires_at: int) -> int:
         """Adds one to this key's count for the minute and returns the new count."""
@@ -398,9 +507,20 @@ class DynamoStore:
                 part.notices.append(Notice.model_validate(data))
             elif sk.startswith(keys.READ_PREFIX):
                 part.reads.append(NoticeRead.model_validate(data))
+            elif sk.startswith(keys.STRIKE_PREFIX):
+                part.strike_tasks.append(StrikeTask.model_validate(data))
+            elif sk.startswith(keys.NOTESET_PREFIX):
+                part.line_note_sets.append(LineNoteSet.model_validate(data))
+            elif sk.startswith(keys.LINENOTE_PREFIX):
+                part.line_notes.append(LineNote.model_validate(data))
+            elif sk.startswith(keys.NOTEREAD_PREFIX):
+                part.line_note_reads.append(LineNoteRead.model_validate(data))
+            elif sk.startswith(keys.ITEM_PREFIX):
+                part.items.append(ShowItem.model_validate(data))
         part.acts.sort(key=lambda a: a.order)
         part.scenes.sort(key=lambda s: s.order)
         part.characters.sort(key=lambda c: c.order)
+        part.strike_tasks.sort(key=lambda t: t.order)
         return part
 
     # ---- memberships --------------------------------------------------------------------------
@@ -548,6 +668,152 @@ class DynamoStore:
 
     def put_notice_read(self, read: NoticeRead) -> None:
         self._put_item(keys.notice_read(read.show_id, read.notice_id, read.user_id), "noticeRead", read)
+
+    # ---- line notes ---------------------------------------------------------------------------
+
+    def list_line_note_sets(self, show_id: str) -> list[LineNoteSet]:
+        items = self._query_all(keys.show_pointer(show_id)["PK"], keys.NOTESET_PREFIX)
+        return [LineNoteSet.model_validate(i) for i in items]
+
+    def get_line_note_set(self, show_id: str, set_id: str) -> LineNoteSet | None:
+        item = self._get(keys.line_note_set(show_id, set_id))
+        return LineNoteSet.model_validate(item) if item else None
+
+    def put_line_note_set(self, note_set: LineNoteSet) -> None:
+        self._put_item(keys.line_note_set(note_set.show_id, note_set.set_id), "lineNoteSet", note_set)
+
+    def list_line_notes(self, show_id: str, set_id: str) -> list[LineNote]:
+        items = self._query_all(keys.show_pointer(show_id)["PK"], f"{keys.LINENOTE_PREFIX}{set_id}#")
+        return [LineNote.model_validate(i) for i in items]
+
+    def put_line_notes(self, notes: list[LineNote]) -> None:
+        self._batch_put([(keys.line_note(n.show_id, n.set_id, n.note_id), "lineNote", n) for n in notes])
+
+    def delete_line_note(self, show_id: str, set_id: str, note_id: str) -> None:
+        self._delete(keys.line_note(show_id, set_id, note_id))
+
+    def list_line_note_reads(self, show_id: str, set_id: str) -> list[LineNoteRead]:
+        items = self._query_all(keys.show_pointer(show_id)["PK"], f"{keys.NOTEREAD_PREFIX}{set_id}#")
+        return [LineNoteRead.model_validate(i) for i in items]
+
+    def put_line_note_read(self, read: LineNoteRead) -> None:
+        self._put_item(keys.line_note_read(read.show_id, read.set_id, read.user_id), "lineNoteRead", read)
+
+    def delete_line_note_set(self, show_id: str, set_id: str) -> None:
+        """The set, every note in it, and who opened it."""
+        doomed = [keys.line_note(show_id, set_id, n.note_id) for n in self.list_line_notes(show_id, set_id)]
+        doomed += [
+            keys.line_note_read(show_id, set_id, r.user_id)
+            for r in self.list_line_note_reads(show_id, set_id)
+        ]
+        self._batch_delete(doomed)
+        self._delete(keys.line_note_set(show_id, set_id))
+
+    # ---- strike -------------------------------------------------------------------------------
+
+    def list_strike_tasks(self, show_id: str) -> list[StrikeTask]:
+        items = self._query_all(keys.show_pointer(show_id)["PK"], keys.STRIKE_PREFIX)
+        return sorted((StrikeTask.model_validate(i) for i in items), key=lambda t: t.order)
+
+    def put_strike_task(self, task: StrikeTask) -> None:
+        self._put_item(keys.strike_task(task.show_id, task.task_id), "strikeTask", task)
+
+    def put_strike_tasks(self, tasks: list[StrikeTask]) -> None:
+        self._batch_put([(keys.strike_task(t.show_id, t.task_id), "strikeTask", t) for t in tasks])
+
+    def delete_strike_task(self, show_id: str, task_id: str) -> None:
+        self._delete(keys.strike_task(show_id, task_id))
+
+    def list_strike_template(self, theater_id: str) -> list[StrikeTemplateTask]:
+        items = self._query_all(keys.theater(theater_id)["PK"], keys.STRIKE_PREFIX)
+        return sorted((StrikeTemplateTask.model_validate(i) for i in items), key=lambda t: t.order)
+
+    def replace_strike_template(self, theater_id: str, tasks: list[StrikeTemplateTask]) -> None:
+        """Swaps the whole template: new lines are written first, then the old ones removed."""
+        old = self.list_strike_template(theater_id)
+        self._batch_put(
+            [(keys.strike_template_task(theater_id, t.task_id), "strikeTemplateTask", t) for t in tasks]
+        )
+        keep = {t.task_id for t in tasks}
+        self._batch_delete(
+            [keys.strike_template_task(theater_id, t.task_id) for t in old if t.task_id not in keep]
+        )
+
+    # ---- costumes and props -------------------------------------------------------------------
+
+    def list_show_items(self, show_id: str) -> list[ShowItem]:
+        items = self._query_all(keys.show_pointer(show_id)["PK"], keys.ITEM_PREFIX)
+        return sorted((ShowItem.model_validate(i) for i in items), key=lambda i: i.name.lower())
+
+    def get_show_item(self, show_id: str, item_id: str) -> ShowItem | None:
+        item = self._get(keys.show_item(show_id, item_id))
+        return ShowItem.model_validate(item) if item else None
+
+    def put_show_item(self, item: ShowItem) -> None:
+        self._put_item(keys.show_item(item.show_id, item.item_id), "showItem", item)
+
+    def put_show_items(self, items: list[ShowItem]) -> None:
+        self._batch_put([(keys.show_item(i.show_id, i.item_id), "showItem", i) for i in items])
+
+    def delete_show_item(self, show_id: str, item_id: str) -> None:
+        self._delete(keys.show_item(show_id, item_id))
+
+    def list_costume_needs(self, show_id: str) -> list[CostumeNeeds]:
+        items = self._query_all(keys.show_pointer(show_id)["PK"], keys.NEEDS_PREFIX)
+        return [CostumeNeeds.model_validate(i) for i in items]
+
+    def get_costume_needs(self, show_id: str, user_id: str) -> CostumeNeeds | None:
+        item = self._get(keys.costume_needs(show_id, user_id))
+        return CostumeNeeds.model_validate(item) if item else None
+
+    def put_costume_needs(self, needs: CostumeNeeds) -> None:
+        self._put_item(keys.costume_needs(needs.show_id, needs.user_id), "costumeNeeds", needs)
+
+    def list_stock(self, theater_id: str) -> list[StockItem]:
+        items = self._query_all(keys.theater(theater_id)["PK"], keys.STOCK_PREFIX)
+        return sorted((StockItem.model_validate(i) for i in items), key=lambda i: i.name.lower())
+
+    def get_stock_item(self, theater_id: str, item_id: str) -> StockItem | None:
+        item = self._get(keys.stock_item(theater_id, item_id))
+        return StockItem.model_validate(item) if item else None
+
+    def put_stock_item(self, item: StockItem) -> None:
+        self._put_item(keys.stock_item(item.theater_id, item.item_id), "stockItem", item)
+
+    def put_stock_items(self, items: list[StockItem]) -> None:
+        self._batch_put([(keys.stock_item(i.theater_id, i.item_id), "stockItem", i) for i in items])
+
+    def delete_stock_item(self, theater_id: str, item_id: str) -> None:
+        self._delete(keys.stock_item(theater_id, item_id))
+
+    def list_keepers(self, theater_id: str) -> list[Keeper]:
+        items = self._query_all(keys.theater(theater_id)["PK"], keys.KEEPER_PREFIX)
+        return [Keeper.model_validate(i) for i in items]
+
+    def get_keeper(self, theater_id: str, user_id: str) -> Keeper | None:
+        item = self._get(keys.keeper(theater_id, user_id))
+        return Keeper.model_validate(item) if item else None
+
+    def list_kept_theater_ids(self, user_id: str) -> list[str]:
+        items = self._query_all(keys.user_gsi(user_id), keys.KEEPER_PREFIX, index="GSI1")
+        return [str(i["theaterId"]) for i in items]
+
+    def put_keeper(self, keeper: Keeper) -> None:
+        self._put_item(keys.keeper(keeper.theater_id, keeper.user_id), "keeper", keeper)
+
+    def delete_keeper(self, theater_id: str, user_id: str) -> None:
+        self._delete(keys.keeper(theater_id, user_id))
+
+    def get_measurements(self, user_id: str) -> Measurements | None:
+        item = self._get(keys.measurements(user_id))
+        return Measurements.model_validate(item) if item else None
+
+    def get_many_measurements(self, user_ids: Iterable[str]) -> list[Measurements]:
+        refs = [keys.measurements(u) for u in dict.fromkeys(user_ids)]
+        return [Measurements.model_validate(i) for i in self._batch_get(refs)]
+
+    def put_measurements(self, m: Measurements) -> None:
+        self._put_item(keys.measurements(m.user_id), "measurements", m)
 
     # ---- check-ins ----------------------------------------------------------------------------
 

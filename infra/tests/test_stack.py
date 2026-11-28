@@ -87,6 +87,8 @@ def test_serves_the_site_and_api_from_one_cloudfront_distribution(template: Temp
                     "CacheBehaviors": [
                         Match.object_like({"PathPattern": "/api/*"}),
                         Match.object_like({"PathPattern": "/mcp"}),
+                        Match.object_like({"PathPattern": "/.well-known/*"}),
+                        Match.object_like({"PathPattern": "/oauth/*"}),
                     ]
                 }
             )
@@ -134,7 +136,13 @@ def test_runs_call_reminders_hourly(template: Template) -> None:
 
 
 def test_public_apis_skip_the_cognito_authorizer(template: Template) -> None:
-    for route in ("ANY /api/v1/{proxy+}", "POST /api/graphql", "POST /mcp"):
+    for route in (
+        "ANY /api/v1/{proxy+}",
+        "POST /api/graphql",
+        "POST /mcp",
+        "GET /.well-known/{proxy+}",
+        "POST /oauth/{proxy+}",
+    ):
         template.has_resource_properties(
             "AWS::ApiGatewayV2::Route", {"RouteKey": route, "AuthorizationType": "NONE"}
         )
@@ -158,3 +166,20 @@ def test_keeps_safety_info_in_its_own_table_only_the_api_can_reach(template: Tem
     policies = template.find_resources("AWS::IAM::Policy")
     granted = [k for k, p in policies.items() if safety_id in str(p["Properties"]["PolicyDocument"])]
     assert len(granted) == 1 and granted[0].startswith("ApiFunction")
+
+
+def test_keeps_photos_in_a_private_bucket_the_api_can_use(template: Template) -> None:
+    template.has_resource_properties(
+        "AWS::S3::Bucket",
+        {
+            "PublicAccessBlockConfiguration": Match.object_like({"BlockPublicAcls": True}),
+            "BucketEncryption": Match.any_value(),
+        },
+    )
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": "worklight.handlers.api.handler",
+            "Environment": {"Variables": Match.object_like({"PHOTO_BUCKET": Match.any_value()})},
+        },
+    )
