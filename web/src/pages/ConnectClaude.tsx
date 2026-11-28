@@ -37,7 +37,7 @@ export function ConnectClaude(props: { onSaved: (message: string) => void }) {
       <div className="field">
         Connector address
         <code className="actor-readonly">{window.location.origin}/mcp</code>
-        <span className="hint">In Claude, add a custom connector with this address. It will ask you to sign in to Worklight.</span>
+        <span className="hint">In Claude, add a custom connector with this address. It will ask you to sign in to Places, Please.</span>
       </div>
 
       {error ? (

@@ -1,10 +1,10 @@
 """Line notes."""
 
-from worklight.models import (
+from places_please.models import (
     User,
 )
-from worklight.services import linenotes, shows
-from worklight.services.base import Ctx
+from places_please.services import linenotes, shows
+from places_please.services.base import Ctx
 
 ORDER = 30
 

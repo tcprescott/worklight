@@ -1,6 +1,6 @@
+from places_please.models import Membership
 from tests.client import DIRECTOR, Client, join, set_up_show
 from tests.fakes import FakeMailer
-from worklight.models import Membership
 
 
 def test_memberships_saved_with_the_old_flags_read_as_access_names() -> None:

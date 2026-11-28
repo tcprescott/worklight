@@ -1,7 +1,7 @@
 """Phone numbers for the contact sheet. Most of the cast share with the show; a few keep theirs to staff."""
 
-from worklight.models import User
-from worklight.services.base import Ctx
+from places_please.models import User
+from places_please.services.base import Ctx
 
 ORDER = 45
 
