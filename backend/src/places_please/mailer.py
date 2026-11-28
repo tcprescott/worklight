@@ -82,8 +82,8 @@ def invite_email(
         html=_layout(
             f"Join {show_name}",
             f"{escape(hello)}{escape(inviter_name)} invited you to <strong>{escape(show_name)}</strong> on "
-            "Places, Please, where you'll enter your conflicts and see your rehearsal calls. The button signs you "
-            "in, no password needed. This invite expires in 30 days.",
+            "Places, Please, where you'll enter your conflicts and see your rehearsal calls. "
+            "The button signs you in, no password needed. This invite expires in 30 days.",
             "Join the show",
             url,
         ),
@@ -116,8 +116,8 @@ def admin_added_email(to: str, theater_name: str, sender_name: str, url: str) ->
         to=to,
         subject=f"You're now an admin of {theater_name} on Places, Please",
         text=(
-            f"{sender_name} made you a company admin of {theater_name} on Places, Please. You can see and run "
-            f"every show.\n\n{url}"
+            f"{sender_name} made you a company admin of {theater_name} on Places, Please. "
+            f"You can see and run every show.\n\n{url}"
         ),
         html=_layout(
             f"Welcome to {theater_name}",
@@ -158,11 +158,14 @@ def call_reminder_email(
     where: str | None,
     bring: str | None,
     url: str,
+    extra_lines: list[str] | None = None,
 ) -> Email:
     when = f"{_pretty_date(day)}, {_pretty_time(start)} to {_pretty_time(end)}"
     extra = "".join(
         f"\n{x}" for x in (f"Where: {where}" if where else "", f"Bring: {bring}" if bring else "") if x
     )
+    more = extra_lines or []
+    extra += "".join(f"\n\n{x}" for x in more)
     return Email(
         to=to,
         subject=f"Tomorrow: {show_name} at {_pretty_time(start)}",
@@ -171,7 +174,8 @@ def call_reminder_email(
             "You're called tomorrow",
             f"<strong>{escape(when)}</strong><br>{escape(what)}"
             + (f"<br>Where: {escape(where)}" if where else "")
-            + (f"<br>Bring: {escape(bring)}" if bring else ""),
+            + (f"<br>Bring: {escape(bring)}" if bring else "")
+            + "".join(f"<br><br>{escape(x)}" for x in more),
             "See my calls",
             url,
         ),
