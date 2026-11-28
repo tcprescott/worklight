@@ -224,7 +224,7 @@ function NoticeCard(props: { n: NoticeView; unread: boolean; expanded: boolean; 
       </span>
       <span className="actor-notice-body">{props.expanded || whole ? n.body : short}</span>
       <span className="actor-notice-who">
-        {n.authorName ?? "Stage management"} · to {AUDIENCE_LABEL[n.audience].toLowerCase()}
+        {n.authorName ?? "Stage management"} · to {n.audience === "custom" ? "a picked group" : AUDIENCE_LABEL[n.audience].toLowerCase()}
       </span>
     </button>
   );

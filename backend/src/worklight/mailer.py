@@ -194,12 +194,36 @@ def schedule_update_email(to: str, show_name: str, lines: list[str], first: bool
     )
 
 
-def notice_email(to: str, show_name: str, author: str, title: str, body: str, url: str) -> Email:
+def notice_email(
+    to: str,
+    show_name: str,
+    author: str,
+    title: str,
+    body: str,
+    url: str,
+    settings_url: str | None = None,
+    on_board: bool = True,
+) -> Email:
+    intro = f"{author} posted on the callboard:" if on_board else f"{author} sent a message:"
+    footer = (
+        f"\n\nDon't want these emails? Turn them off in Worklight: {settings_url}" if settings_url else ""
+    )
+    html_footer = (
+        f'<br><br><span style="color:#6E665C;font-size:13px">Don\'t want these emails? '
+        f'<a href="{escape(settings_url)}" style="color:#6D3B8E">Turn them off</a>.</span>'
+        if settings_url
+        else ""
+    )
     return Email(
         to=to,
         subject=f"{show_name}: {title}",
-        text=f"{author} posted on the callboard:\n\n{title}\n\n{body}\n\n{url}",
-        html=_layout(title, f"{escape(body)}<br><br>From {escape(author)}", "Open the callboard", url),
+        text=f"{intro}\n\n{title}\n\n{body}\n\n{url}{footer}",
+        html=_layout(
+            title,
+            f"{escape(body)}<br><br>From {escape(author)}{html_footer}",
+            "Open the callboard" if on_board else "Open the show",
+            url,
+        ),
     )
 
 

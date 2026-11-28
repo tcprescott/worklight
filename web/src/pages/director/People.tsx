@@ -3,6 +3,7 @@ import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
 import { conflictStatus, STATUS_LABEL, STATUS_TAG } from "../../lib/people";
 import { useIsPhone } from "../../lib/useMedia";
+import { Link } from "../../router";
 import { useSession } from "../../session";
 import { StaffShell } from "../../shell";
 import type { Breakdown, Member, MemberConflicts } from "../../types";
@@ -256,6 +257,11 @@ export function People(props: ShowPageProps) {
           {readyCard}
           {emptyCard}
           {!nobody && (
+            <Link to={`/shows/${showId}/contacts`} className="btn btn-outline btn-block">
+              Contact sheet
+            </Link>
+          )}
+          {!nobody && (
             <div className="sp-act-chips" role="group" aria-label="Show">
               {(
                 [
@@ -316,11 +322,16 @@ export function People(props: ShowPageProps) {
               <h1 className="title">The company</h1>
               <p className="lede">Click anyone to see their details and conflicts.</p>
             </div>
-            {!readOnly && (
-              <button className="btn btn-primary" onClick={() => setOpen({ kind: "invite" })}>
-                Invite people
-              </button>
-            )}
+            <div className="row">
+              <Link to={`/shows/${showId}/contacts`} className="btn btn-outline">
+                Contact sheet
+              </Link>
+              {!readOnly && (
+                <button className="btn btn-primary" onClick={() => setOpen({ kind: "invite" })}>
+                  Invite people
+                </button>
+              )}
+            </div>
           </div>
           {readyCard}
           {emptyCard}
