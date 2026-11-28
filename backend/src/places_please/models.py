@@ -279,7 +279,16 @@ class MyConflicts(Model):
 # ---- Scheduling ----------------------------------------------------------------------------------
 
 CallType = Literal[
-    "rehearsal", "music", "choreography", "run", "tech", "dress", "performance", "strike", "fitting"
+    "rehearsal",
+    "music",
+    "choreography",
+    "run",
+    "tech",
+    "dress",
+    "performance",
+    "strike",
+    "fitting",
+    "meeting",
 ]
 CallStatus = Literal["draft", "published"]
 # Who a call covers besides the people in its scenes.
@@ -548,6 +557,28 @@ class Report(Model):
     updated_at: str
     sent_at: str | None = None
     sent_by: str | None = None
+
+
+# ---- Production meetings -------------------------------------------------------------------------
+
+
+class Meeting(Model):
+    """A production meeting's agenda and minutes. The meeting itself (date, time, who's invited) is a
+    call of type "meeting" with the same id; this holds what the call doesn't. Action items are
+    department notes (DeptNote with source "meeting")."""
+
+    SHOW_PREFIX = "MEETING#"
+
+    call_id: str
+    show_id: str
+    # Extra topics before the department roll call.
+    topics: list[str] = []
+    # What each department reported, by department key.
+    minutes: dict[str, str] = {}
+    # When the notes were last emailed to the people invited.
+    published_at: str | None = None
+    published_by: str | None = None
+    updated_at: str
 
 
 # ---- Costumes and props --------------------------------------------------------------------------
