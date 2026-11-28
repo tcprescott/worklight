@@ -51,6 +51,9 @@ The web app's API types (`web/src/api-types.ts`) and the schema they come from (
 are generated, not committed: `npm run dev`, `build` and `typecheck` regenerate them from the backend first,
 so the web app needs `uv` too. To regenerate by hand after changing a route or model: `cd web && npm run gen:api`.
 
+Adding a feature? See [docs/adding-a-feature.md](docs/adding-a-feature.md): routes, tools, tabs, pages and
+per-member access all plug in from the feature's own files.
+
 To run the web app locally against a deployed stack, copy `web/public/config.example.json` to
 `web/public/config.json`, fill in the stack outputs, and run:
 
