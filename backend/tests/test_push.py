@@ -10,13 +10,13 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from places_please import clock
+from places_please.push import PushMessage
+from places_please.services.notify import send_reminders
+from places_please.webpush import VapidKey, b64url, encrypt, is_push_endpoint, unb64url
 from tests.client import DIRECTOR, Client
 from tests.fakes import FakeMailer, FakePush
 from tests.test_schedule import _show
-from worklight import clock
-from worklight.push import PushMessage
-from worklight.services.notify import send_reminders
-from worklight.webpush import VapidKey, b64url, encrypt, is_push_endpoint, unb64url
 
 WEEK = {"from": "2026-11-09", "to": "2026-11-15"}
 FCM = "https://fcm.googleapis.com/fcm/send/"
@@ -116,7 +116,7 @@ def test_devices_can_be_added_tested_and_removed(call: Client, pusher: FakePush)
     assert "endpoint" not in devices[0]
 
     assert call.ok(me, "POST", "/api/me/push/test", {"deviceId": phone}) == {"sent": 1}
-    assert pusher.titles_for(FCM + "phone") == ["Worklight test"]
+    assert pusher.titles_for(FCM + "phone") == ["Places, Please test"]
     assert pusher.titles_for(FCM + "laptop") == []
 
     # Someone else can't remove Maya's device.
@@ -150,7 +150,7 @@ def test_publish_reminders_and_notices_push_by_preference(
     assert pusher.titles_for(FCM + "jay") == ["Our Town · your calls are up"]
     maya_push = next(m for d, m in pusher.sent if d.endpoint == FCM + "maya")
     assert maya_push.body.startswith("Monday, November 9, 7:00 PM to 7:50 PM: 1.1 Theseus's palace")
-    assert maya_push.url == f"https://worklight.test/shows/{show['id']}/calls"
+    assert maya_push.url == f"https://places-please.test/shows/{show['id']}/calls"
     assert not maya_push.urgent  # Ten days away.
 
     pusher.sent.clear()

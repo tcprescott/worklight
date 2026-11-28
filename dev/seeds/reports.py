@@ -1,11 +1,11 @@
 """Rehearsal reports: last rehearsal's report sent with department notes (one already done), and a draft
 for the most recent rehearsal before today."""
 
-from worklight.models import User
-from worklight.services import departments, reports, shows
-from worklight.services.base import Ctx
-from worklight.services.schedule import content_of
-from worklight.services.tech import local_now
+from places_please.models import User
+from places_please.services import departments, reports, shows
+from places_please.services.base import Ctx
+from places_please.services.schedule import content_of
+from places_please.services.tech import local_now
 
 ORDER = 40
 

@@ -10,7 +10,7 @@ def _key(call: Client, show: dict[str, Any], scope: str = "read") -> str:
     made = call.ok(
         DIRECTOR, "POST", f"/api/theaters/{theater}/api-keys", {"name": "Board script", "scope": scope}
     )
-    assert made["secret"].startswith("wl_") and "secretHash" not in made["key"]
+    assert made["secret"].startswith("pp_") and "secretHash" not in made["key"]
     return str(made["secret"])
 
 
@@ -42,7 +42,7 @@ def test_rest_v1_with_an_api_key(call: Client, mailer: FakeMailer) -> None:
     )
     other = call.ok("dana@example.org", "POST", "/api/theaters", {"name": "Elsewhere"})
     assert call(None, "GET", f"/api/v1/theaters/{other['theaterId']}", headers=_as(key))[0] == 404
-    assert call(None, "GET", f"{v1}/breakdown", headers=_as("wl_nope"))[0] == 401
+    assert call(None, "GET", f"{v1}/breakdown", headers=_as("pp_nope"))[0] == 401
     assert call(None, "GET", f"{v1}/breakdown")[0] == 401
 
     writer = _key(call, show, "write")
@@ -124,7 +124,7 @@ def test_mcp(call: Client, mailer: FakeMailer) -> None:
         "initialize",
         {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
     )
-    assert init["result"]["serverInfo"]["name"] == "Worklight"
+    assert init["result"]["serverInfo"]["name"] == "Places, Please"
     tools = {t["name"] for t in rpc("tools/list")["result"]["tools"]}
     assert {"list_shows", "get_schedule", "suggest_scenes", "publish_schedule"} <= tools
     listed = rpc("tools/call", {"name": "list_shows", "arguments": {}})
@@ -145,7 +145,7 @@ def test_mcp(call: Client, mailer: FakeMailer) -> None:
 
 
 def test_keys_are_rate_limited(call: Client, mailer: FakeMailer, monkeypatch: Any) -> None:
-    from worklight.services import apikeys
+    from places_please.services import apikeys
 
     show = _show(call, mailer)
     key = _key(call, show)

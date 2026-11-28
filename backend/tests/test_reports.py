@@ -3,10 +3,10 @@ from typing import Any
 
 import pytest
 
+from places_please import clock
 from tests.client import DIRECTOR, Client, join
 from tests.fakes import FakeMailer
 from tests.test_schedule import _show
-from worklight import clock
 
 
 @pytest.fixture(autouse=True)

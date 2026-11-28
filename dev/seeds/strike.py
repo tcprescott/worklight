@@ -1,11 +1,11 @@
 """The strike checklist (after wardrobe, which adds return tasks)."""
 
-from worklight.models import (
+from places_please.models import (
     StrikeTemplateTask,
     User,
 )
-from worklight.services import schedule, strike
-from worklight.services.base import Ctx
+from places_please.services import schedule, strike
+from places_please.services.base import Ctx
 
 ORDER = 20
 

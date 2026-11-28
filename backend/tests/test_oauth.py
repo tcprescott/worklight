@@ -32,7 +32,7 @@ def _request(client_id: str, **extra: Any) -> dict[str, Any]:
         "code_challenge": CHALLENGE,
         "code_challenge_method": "S256",
         "state": "xyz",
-        "resource": "https://worklight.test/mcp",
+        "resource": "https://places-please.test/mcp",
         **extra,
     }
 
@@ -50,7 +50,7 @@ def _sign_in(call: Client, email: str) -> dict[str, Any]:
     url = urlsplit(back["redirectTo"])
     params = parse_qs(url.query)
     assert url.netloc == "claude.ai" and params["state"] == ["xyz"]
-    assert params["iss"] == ["https://worklight.test"]
+    assert params["iss"] == ["https://places-please.test"]
     code = params["code"][0]
     status, tokens = _token(
         call,
@@ -95,7 +95,7 @@ def test_discovery_and_challenge(call: Client) -> None:
             "routeKey": "$default",
             "rawPath": "/mcp",
             "rawQueryString": "",
-            "headers": {"content-type": "application/json", "host": "worklight.test"},
+            "headers": {"content-type": "application/json", "host": "places-please.test"},
             "requestContext": {
                 "http": {"method": "POST", "path": "/mcp", "protocol": "HTTP/1.1", "sourceIp": "203.0.113.1"},
                 "stage": "$default",
@@ -106,18 +106,18 @@ def test_discovery_and_challenge(call: Client) -> None:
         None,
     )
     assert (
-        'resource_metadata="https://worklight.test/.well-known/oauth-protected-resource"'
+        'resource_metadata="https://places-please.test/.well-known/oauth-protected-resource"'
         in (res["headers"]["www-authenticate"])
     )
     resource = call.ok("x@example.org", "GET", "/.well-known/oauth-protected-resource")
-    assert resource["resource"] == "https://worklight.test/mcp"
+    assert resource["resource"] == "https://places-please.test/mcp"
     server = call.ok(
         "x@example.org",
         "GET",
-        resource["authorization_servers"][0].removeprefix("https://worklight.test")
+        resource["authorization_servers"][0].removeprefix("https://places-please.test")
         + "/.well-known/oauth-authorization-server",
     )
-    assert server["authorization_endpoint"] == "https://worklight.test/connect"
+    assert server["authorization_endpoint"] == "https://places-please.test/connect"
     assert server["code_challenge_methods_supported"] == ["S256"]
 
     # Only https redirects (or localhost) can register.
