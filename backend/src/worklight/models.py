@@ -1,6 +1,6 @@
 """Domain records and API shapes. Fields are camelCase on the wire and in DynamoDB."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -18,6 +18,10 @@ DateAnswer = Literal["free", "hard", "soft", "partial"]
 
 class Model(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="ignore")
+
+    # Records kept under a show (PK SHOW#<showId>) set the sort key prefix they're stored with, and
+    # store.load_show then hands them out with part.of(TheModel): no shared list to add to.
+    SHOW_PREFIX: ClassVar[str | None] = None
 
     def to_item(self) -> dict[str, object]:
         """The record as stored in DynamoDB (and sent to the browser): camelCase, no empty fields."""
@@ -352,6 +356,8 @@ class StrikeTemplateTask(Model):
 class StrikeTask(Model):
     """One job on a show's strike checklist, done by the named people (crew or staff)."""
 
+    SHOW_PREFIX = "STRIKE#"
+
     task_id: str
     show_id: str
     area: str
@@ -377,6 +383,8 @@ LineNoteKind = Literal["dropped", "paraphrase", "added", "called", "jumped", "la
 class LineNoteSet(Model):
     """The line notes from one run or rehearsal. Drafts until staff release them to the actors."""
 
+    SHOW_PREFIX = "NOTESET#"
+
     set_id: str
     show_id: str
     date: str
@@ -392,6 +400,8 @@ class LineNoteSet(Model):
 
 class LineNote(Model):
     """One note for one actor. Only that actor (and staff and note-takers) ever see it."""
+
+    SHOW_PREFIX = "LINENOTE#"
 
     note_id: str
     show_id: str
@@ -415,6 +425,8 @@ class LineNote(Model):
 class LineNoteRead(Model):
     """When an actor first opened their notes from a set."""
 
+    SHOW_PREFIX = "NOTEREAD#"
+
     show_id: str
     set_id: str
     user_id: str
@@ -432,6 +444,8 @@ ItemSource = Literal["stock", "bought", "built", "rented", "borrowed", "actor"]
 
 class ShowItem(Model):
     """One costume piece or prop a show needs, who wears or uses it, and in which scenes."""
+
+    SHOW_PREFIX = "ITEM#"
 
     item_id: str
     show_id: str
