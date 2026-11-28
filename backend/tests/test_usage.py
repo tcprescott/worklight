@@ -3,8 +3,8 @@ from typing import Any
 
 import pytest
 
+from places_please import usage
 from tests.client import DIRECTOR, Client, set_up_show
-from worklight import usage
 
 
 @pytest.fixture

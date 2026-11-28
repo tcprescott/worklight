@@ -19,7 +19,7 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
       - name: OpenAPI schema builds
-        run: uv run python -m worklight.openapi > /dev/null
+        run: uv run python -m places_please.openapi > /dev/null
 
   web:
     runs-on: ubuntu-latest

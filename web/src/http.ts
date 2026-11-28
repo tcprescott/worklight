@@ -1,4 +1,4 @@
-/** Calls to the Worklight API: auth headers, one retry on 401, errors as ApiError. */
+/** Calls to the Places, Please API: auth headers, one retry on 401, errors as ApiError. */
 import { getIdToken } from "./auth";
 import { noteApiCall } from "./lib/telemetry";
 import type { Photo } from "./types";

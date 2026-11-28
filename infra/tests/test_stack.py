@@ -2,14 +2,14 @@ import aws_cdk as cdk
 import pytest
 from aws_cdk.assertions import Match, Template
 
-from worklight_infra.stack import GoogleSignIn, Settings, WorklightStack
+from places_please_infra.stack import GoogleSignIn, PlacesPleaseStack, Settings
 
 
 def synth(**overrides: object) -> Template:
     # Skip bundling: these tests check the template, not the Lambda bundle.
     app = cdk.App(context={"aws:cdk:bundling-stacks": []})
-    settings = Settings(from_email="no-reply@worklight.test", **overrides)  # type: ignore[arg-type]
-    stack = WorklightStack(
+    settings = Settings(from_email="no-reply@places-please.test", **overrides)  # type: ignore[arg-type]
+    stack = PlacesPleaseStack(
         app, "Test", env=cdk.Environment(account="123456789012", region="us-east-1"), settings=settings
     )
     return Template.from_stack(stack)
@@ -68,12 +68,12 @@ def test_runs_python_arm64_functions_with_short_log_retention(template: Template
     assert len(fns) == 6
     handlers = sorted(f["Properties"]["Handler"] for f in fns.values())
     assert handlers == [
-        "worklight.handlers.api.handler",
-        "worklight.handlers.auth.create_auth_challenge",
-        "worklight.handlers.auth.define_auth_challenge",
-        "worklight.handlers.auth.pre_sign_up",
-        "worklight.handlers.auth.verify_auth_challenge",
-        "worklight.handlers.jobs.reminders",
+        "places_please.handlers.api.handler",
+        "places_please.handlers.auth.create_auth_challenge",
+        "places_please.handlers.auth.define_auth_challenge",
+        "places_please.handlers.auth.pre_sign_up",
+        "places_please.handlers.auth.verify_auth_challenge",
+        "places_please.handlers.jobs.reminders",
     ]
     groups = template.find_resources("AWS::Logs::LogGroup")
     retention = sorted(g["Properties"]["RetentionInDays"] for g in groups.values())
@@ -84,7 +84,7 @@ def test_runs_python_arm64_functions_with_short_log_retention(template: Template
 def test_saves_usage_queries_over_the_api_log_group(template: Template) -> None:
     queries = template.find_resources("AWS::Logs::QueryDefinition")
     names = sorted(q["Properties"]["Name"] for q in queries.values())
-    assert "Worklight usage/Test/Screens by role" in names
+    assert "Places, Please usage/Test/Screens by role" in names
     assert len(names) == 8
     for q in queries.values():
         assert len(q["Properties"]["LogGroupNames"]) == 1
@@ -114,10 +114,10 @@ def test_only_adds_google_ses_and_the_budget_when_configured(template: Template)
     template.resource_count_is("AWS::Budgets::Budget", 0)
 
     full = synth(
-        ses_domain="worklight.test",
-        cognito_domain_prefix="worklight-test",
-        google=GoogleSignIn("google-client", "worklight/google"),
-        alert_email="owner@worklight.test",
+        ses_domain="places-please.test",
+        cognito_domain_prefix="places-please-test",
+        google=GoogleSignIn("google-client", "places-please/google"),
+        alert_email="owner@places-please.test",
     )
     full.resource_count_is("AWS::Cognito::UserPoolIdentityProvider", 1)
     full.resource_count_is("AWS::SES::EmailIdentity", 1)
@@ -142,7 +142,7 @@ def test_app_routes_load_the_shell_without_hiding_api_errors(template: Template)
 
 def test_runs_call_reminders_hourly(template: Template) -> None:
     template.has_resource_properties(
-        "AWS::Lambda::Function", {"Handler": "worklight.handlers.jobs.reminders", "Timeout": 120}
+        "AWS::Lambda::Function", {"Handler": "places_please.handlers.jobs.reminders", "Timeout": 120}
     )
     template.has_resource_properties("AWS::Events::Rule", {"ScheduleExpression": "rate(1 hour)"})
 
@@ -191,7 +191,7 @@ def test_keeps_photos_in_a_private_bucket_the_api_can_use(template: Template) ->
     template.has_resource_properties(
         "AWS::Lambda::Function",
         {
-            "Handler": "worklight.handlers.api.handler",
+            "Handler": "places_please.handlers.api.handler",
             "Environment": {"Variables": Match.object_like({"PHOTO_BUCKET": Match.any_value()})},
         },
     )

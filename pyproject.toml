@@ -28,13 +28,13 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.mypy]
 python_version = "3.13"
 strict = true
-packages = ["worklight", "worklight_infra"]
+packages = ["places_please", "places_please_infra"]
 mypy_path = ["backend/src", "infra"]
 
 [[tool.mypy.overrides]]
 # Strawberry's field and mutation decorators aren't typed when given arguments.
-module = ["worklight.graphql_api", "worklight.gql.*"]
+module = ["places_please.graphql_api", "places_please.gql.*"]
 disallow_untyped_decorators = false
 
 [tool.ruff.lint.isort]
-known-first-party = ["worklight", "worklight_infra", "tests"]
+known-first-party = ["places_please", "places_please_infra", "tests"]
