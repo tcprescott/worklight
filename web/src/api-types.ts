@@ -161,6 +161,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connections */
+        get: operations["list_connections_api_me_connections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Disconnect */
+        delete: operations["disconnect_api_me_connections__key_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/days": {
         parameters: {
             query?: never;
@@ -240,6 +274,40 @@ export interface paths {
         put?: never;
         /** Test Push */
         post: operations["test_push_api_me_push_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/oauth/authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Authorize */
+        post: operations["authorize_api_oauth_authorize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/oauth/connect-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect Info */
+        post: operations["connect_info_api_oauth_connect_info_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -590,6 +658,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shows/{show_id}/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sheets */
+        get: operations["list_sheets_api_shows__show_id__measurements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shows/{show_id}/measurements/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sheet */
+        get: operations["get_sheet_api_shows__show_id__measurements__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save Sheet */
+        patch: operations["save_sheet_api_shows__show_id__measurements__user_id__patch"];
+        trace?: never;
+    };
     "/api/shows/{show_id}/members": {
         parameters: {
             query?: never;
@@ -636,6 +739,95 @@ export interface paths {
         get: operations["my_attendance_api_shows__show_id__my_attendance_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shows/{show_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Home */
+        get: operations["get_home_api_shows__show_id__notes_get"];
+        put?: never;
+        /** Create Set */
+        post: operations["create_set_api_shows__show_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shows/{show_id}/notes/{set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Set */
+        get: operations["get_set_api_shows__show_id__notes__set_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Set */
+        delete: operations["delete_set_api_shows__show_id__notes__set_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Set */
+        patch: operations["update_set_api_shows__show_id__notes__set_id__patch"];
+        trace?: never;
+    };
+    "/api/shows/{show_id}/notes/{set_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Notes */
+        post: operations["add_notes_api_shows__show_id__notes__set_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shows/{show_id}/notes/{set_id}/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Note */
+        delete: operations["delete_note_api_shows__show_id__notes__set_id__notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Note */
+        patch: operations["update_note_api_shows__show_id__notes__set_id__notes__note_id__patch"];
+        trace?: never;
+    };
+    "/api/shows/{show_id}/notes/{set_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release */
+        post: operations["release_api_shows__show_id__notes__set_id__release_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -693,6 +885,27 @@ export interface paths {
         head?: never;
         /** Update Notice */
         patch: operations["update_notice_api_shows__show_id__notices__notice_id__patch"];
+        trace?: never;
+    };
+    "/api/shows/{show_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Show Photo
+         * @description Anyone in the show can add a picture (cast add costume ideas); it's only kept once it's put on
+         *     an item or a measurement form.
+         */
+        post: operations["upload_show_photo_api_shows__show_id__photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/shows/{show_id}/remind": {
@@ -971,6 +1184,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shows/{show_id}/wardrobe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tracker */
+        get: operations["get_tracker_api_shows__show_id__wardrobe_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shows/{show_id}/wardrobe/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Item */
+        post: operations["create_item_api_shows__show_id__wardrobe_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shows/{show_id}/wardrobe/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Item */
+        delete: operations["delete_item_api_shows__show_id__wardrobe_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["update_item_api_shows__show_id__wardrobe_items__item_id__patch"];
+        trace?: never;
+    };
+    "/api/shows/{show_id}/wardrobe/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Items */
+        get: operations["my_items_api_shows__show_id__wardrobe_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shows/{show_id}/wardrobe/pull": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pull */
+        post: operations["pull_api_shows__show_id__wardrobe_pull_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/theaters": {
         parameters: {
             query?: never;
@@ -1074,6 +1373,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/theaters/{theater_id}/keepers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Keepers */
+        get: operations["list_keepers_api_theaters__theater_id__keepers_get"];
+        /** Put Keeper */
+        put: operations["put_keeper_api_theaters__theater_id__keepers_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/theaters/{theater_id}/keepers/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Keeper */
+        delete: operations["remove_keeper_api_theaters__theater_id__keepers__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/theaters/{theater_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Stock Photo */
+        post: operations["upload_stock_photo_api_theaters__theater_id__photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/theaters/{theater_id}/shows": {
         parameters: {
             query?: never;
@@ -1089,6 +1440,42 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/theaters/{theater_id}/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Stock */
+        get: operations["get_stock_api_theaters__theater_id__stock_get"];
+        put?: never;
+        /** Create Stock */
+        post: operations["create_stock_api_theaters__theater_id__stock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/theaters/{theater_id}/stock/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Stock */
+        delete: operations["delete_stock_api_theaters__theater_id__stock__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Stock */
+        patch: operations["update_stock_api_theaters__theater_id__stock__item_id__patch"];
         trace?: never;
     };
     "/api/theaters/{theater_id}/strike-template": {
@@ -1143,6 +1530,22 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** ActorStatus */
+        ActorStatus: {
+            /**
+             * Characters
+             * @default []
+             */
+            characters: string[];
+            /** Name */
+            name?: string | null;
+            /** Notecount */
+            noteCount: number;
+            /** Openedat */
+            openedAt?: string | null;
+            /** Userid */
+            userId: string;
+        };
         /** AddAdminBody */
         AddAdminBody: {
             /** Email */
@@ -1168,6 +1571,11 @@ export interface components {
             kind: "webpush";
             /** Label */
             label?: string | null;
+        };
+        /** AddNotesBody */
+        AddNotesBody: {
+            /** Notes */
+            notes: components["schemas"]["NoteFields"][];
         };
         /** AddSceneBody */
         AddSceneBody: {
@@ -1203,7 +1611,7 @@ export interface components {
         };
         /**
          * ApiKey
-         * @description A company's key for the public REST, GraphQL and MCP APIs. It acts as the admin who made it.
+         * @description A key for the public REST, GraphQL and MCP APIs. It acts as the person who made it.
          */
         ApiKey: {
             /** Createdat */
@@ -1212,6 +1620,12 @@ export interface components {
             createdBy: string;
             /** Keyid */
             keyId: string;
+            /**
+             * Kind
+             * @default company
+             * @enum {string}
+             */
+            kind: "company" | "connection";
             /** Lastusedat */
             lastUsedAt?: string | null;
             /** Name */
@@ -1225,7 +1639,7 @@ export interface components {
              */
             scope: "read" | "write";
             /** Theaterid */
-            theaterId: string;
+            theaterId?: string | null;
         };
         /** Appearance */
         Appearance: {
@@ -1297,6 +1711,72 @@ export interface components {
             role: "staff" | "cast" | "crew";
             /** Userid */
             userId: string;
+        };
+        /** AuthorizeBody */
+        AuthorizeBody: {
+            /** Approve */
+            approve: boolean;
+            /** Clientid */
+            clientId: string;
+            /**
+             * Codechallenge
+             * @default
+             */
+            codeChallenge: string;
+            /**
+             * Codechallengemethod
+             * @default
+             */
+            codeChallengeMethod: string;
+            /** Redirecturi */
+            redirectUri: string;
+            /** Resource */
+            resource?: string | null;
+            /**
+             * Responsetype
+             * @default code
+             */
+            responseType: string;
+            /** Scope */
+            scope?: string | null;
+            /** State */
+            state?: string | null;
+        };
+        /**
+         * AuthorizeRequest
+         * @description What the app asked for, as the /connect page received it in its address.
+         */
+        AuthorizeRequest: {
+            /** Clientid */
+            clientId: string;
+            /**
+             * Codechallenge
+             * @default
+             */
+            codeChallenge: string;
+            /**
+             * Codechallengemethod
+             * @default
+             */
+            codeChallengeMethod: string;
+            /** Redirecturi */
+            redirectUri: string;
+            /** Resource */
+            resource?: string | null;
+            /**
+             * Responsetype
+             * @default code
+             */
+            responseType: string;
+            /** Scope */
+            scope?: string | null;
+            /** State */
+            state?: string | null;
+        };
+        /** AuthorizeResult */
+        AuthorizeResult: {
+            /** Redirectto */
+            redirectTo: string;
         };
         /**
          * Block
@@ -1428,7 +1908,7 @@ export interface components {
              * @default rehearsal
              * @enum {string}
              */
-            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike";
+            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike" | "fitting";
             /** Updatedat */
             updatedAt: string;
             /**
@@ -1483,7 +1963,7 @@ export interface components {
              * @default rehearsal
              * @enum {string}
              */
-            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike";
+            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike" | "fitting";
             /**
              * Userids
              * @default []
@@ -1551,7 +2031,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike";
+            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike" | "fitting";
             /**
              * Unpublishedchanges
              * @default false
@@ -1586,6 +2066,26 @@ export interface components {
             /** Userid */
             userId: string;
         };
+        /**
+         * CastOption
+         * @description Someone notes can be for: a cast member and the parts they play, in script order.
+         */
+        CastOption: {
+            /**
+             * Charids
+             * @default []
+             */
+            charIds: string[];
+            /**
+             * Characters
+             * @default []
+             */
+            characters: string[];
+            /** Name */
+            name?: string | null;
+            /** Userid */
+            userId: string;
+        };
         /** Character */
         Character: {
             /**
@@ -1606,6 +2106,28 @@ export interface components {
             order: number;
             /** Showid */
             showId: string;
+        };
+        /** CharacterRow */
+        CharacterRow: {
+            /**
+             * Cast
+             * @default []
+             */
+            cast: components["schemas"]["Person"][];
+            /** Charid */
+            charId: string;
+            /**
+             * Ensemble
+             * @default false
+             */
+            ensemble: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Sceneids
+             * @default []
+             */
+            sceneIds: string[];
         };
         /**
          * CheckIn
@@ -1664,6 +2186,16 @@ export interface components {
              */
             minutesLate: number;
         };
+        /**
+         * ConnectInfo
+         * @description What the /connect page shows: who is asking, and where they'll go back to.
+         */
+        ConnectInfo: {
+            /** Clientname */
+            clientName: string;
+            /** Redirecthost */
+            redirectHost: string;
+        };
         /** CreateApiKeyBody */
         CreateApiKeyBody: {
             /** Name */
@@ -1700,7 +2232,7 @@ export interface components {
             /** Title */
             title?: string | null;
             /** Type */
-            type?: ("rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike") | null;
+            type?: ("rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike" | "fitting") | null;
             /** Userids */
             userIds?: string[] | null;
         };
@@ -1741,6 +2273,53 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** CreateItemBody */
+        CreateItemBody: {
+            /**
+             * Charids
+             * @default []
+             */
+            charIds: string[];
+            /** Costcents */
+            costCents?: number | null;
+            /** Depositcents */
+            depositCents?: number | null;
+            /** Dueback */
+            dueBack?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "costume" | "prop";
+            /** Lender */
+            lender?: string | null;
+            /** Lendercontact */
+            lenderContact?: string | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Photoids
+             * @default []
+             */
+            photoIds: string[];
+            /** Rentalfeecents */
+            rentalFeeCents?: number | null;
+            /**
+             * Sceneids
+             * @default []
+             */
+            sceneIds: string[];
+            /** Source */
+            source?: ("stock" | "bought" | "built" | "rented" | "borrowed" | "actor") | null;
+            /**
+             * Status
+             * @default needed
+             * @enum {string}
+             */
+            status: "needed" | "pulled" | "building" | "ready";
+        };
         /** CreateSceneBody */
         CreateSceneBody: {
             /** Actid */
@@ -1761,6 +2340,15 @@ export interface components {
             name: string;
             /** Number */
             number?: string | null;
+        };
+        /** CreateSetBody */
+        CreateSetBody: {
+            /** Callid */
+            callId?: string | null;
+            /** Date */
+            date: string;
+            /** Title */
+            title: string;
         };
         /** CreateShowBody */
         CreateShowBody: {
@@ -1792,6 +2380,29 @@ export interface components {
             timezone: string;
             /** Venue */
             venue?: string | null;
+        };
+        /** CreateStockBody */
+        CreateStockBody: {
+            /** Category */
+            category?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "costume" | "prop";
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Photoids
+             * @default []
+             */
+            photoIds: string[];
+            /** Size */
+            size?: string | null;
         };
         /** CreateTheaterBody */
         CreateTheaterBody: {
@@ -1853,6 +2464,32 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** Deposit */
+        Deposit: {
+            /** Depositcents */
+            depositCents: number;
+            /** Dueback */
+            dueBack?: string | null;
+            /** Itemid */
+            itemId: string;
+            /** Lender */
+            lender?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** Fitting */
+        Fitting: {
+            /** Callid */
+            callId: string;
+            /** Date */
+            date: string;
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
+            /** Userid */
+            userId: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1905,6 +2542,293 @@ export interface components {
             /** Userid */
             userId: string;
         };
+        /** ItemView */
+        ItemView: {
+            /**
+             * Charids
+             * @default []
+             */
+            charIds: string[];
+            /** Costcents */
+            costCents?: number | null;
+            /** Createdat */
+            createdAt: string;
+            /** Depositbackat */
+            depositBackAt?: string | null;
+            /** Depositcents */
+            depositCents?: number | null;
+            /** Dueback */
+            dueBack?: string | null;
+            /** Itemid */
+            itemId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "costume" | "prop";
+            /** Lender */
+            lender?: string | null;
+            /** Lendercontact */
+            lenderContact?: string | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Photoids
+             * @default []
+             */
+            photoIds: string[];
+            /**
+             * Photos
+             * @default []
+             */
+            photos: components["schemas"]["Photo"][];
+            /** Rentalfeecents */
+            rentalFeeCents?: number | null;
+            /** Returnedat */
+            returnedAt?: string | null;
+            /**
+             * Sceneids
+             * @default []
+             */
+            sceneIds: string[];
+            /** Showid */
+            showId: string;
+            /** Source */
+            source?: ("stock" | "bought" | "built" | "rented" | "borrowed" | "actor") | null;
+            /**
+             * Status
+             * @default needed
+             * @enum {string}
+             */
+            status: "needed" | "pulled" | "building" | "ready";
+            /** Stockitemid */
+            stockItemId?: string | null;
+            /** Stockname */
+            stockName?: string | null;
+            /** Theaterid */
+            theaterId: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** KeeperView */
+        KeeperView: {
+            /** Costumes */
+            costumes: boolean;
+            /** Email */
+            email: string;
+            /** Name */
+            name?: string | null;
+            /** Props */
+            props: boolean;
+            /** Userid */
+            userId: string;
+        };
+        /** KindCounts */
+        KindCounts: {
+            /**
+             * Building
+             * @default 0
+             */
+            building: number;
+            /**
+             * Needed
+             * @default 0
+             */
+            needed: number;
+            /**
+             * Pulled
+             * @default 0
+             */
+            pulled: number;
+            /**
+             * Ready
+             * @default 0
+             */
+            ready: number;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
+        /**
+         * LineNote
+         * @description One note for one actor. Only that actor (and staff and note-takers) ever see it.
+         */
+        LineNote: {
+            /** Actorid */
+            actorId: string;
+            /** Charid */
+            charId?: string | null;
+            /** Comment */
+            comment?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /** Createdby */
+            createdBy: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "dropped" | "paraphrase" | "added" | "called" | "jumped" | "late" | "other";
+            /** Noteid */
+            noteId: string;
+            /** Page */
+            page?: string | null;
+            /** Saidtext */
+            saidText?: string | null;
+            /** Sceneid */
+            sceneId?: string | null;
+            /** Scripttext */
+            scriptText?: string | null;
+            /** Setid */
+            setId: string;
+            /** Showid */
+            showId: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /**
+         * LineNoteSet
+         * @description The line notes from one run or rehearsal. Drafts until staff release them to the actors.
+         */
+        LineNoteSet: {
+            /** Callid */
+            callId?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /** Createdby */
+            createdBy: string;
+            /** Date */
+            date: string;
+            /** Releasedat */
+            releasedAt?: string | null;
+            /** Releasedby */
+            releasedBy?: string | null;
+            /** Setid */
+            setId: string;
+            /** Showid */
+            showId: string;
+            /** Title */
+            title: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** LineNoteSetDetail */
+        LineNoteSetDetail: {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: components["schemas"]["ActorStatus"][];
+            /** Canedit */
+            canEdit: boolean;
+            /** Canrelease */
+            canRelease: boolean;
+            /** Notes */
+            notes: components["schemas"]["LineNoteView"][];
+            set: components["schemas"]["LineNoteSetSummary"];
+        };
+        /** LineNoteSetSummary */
+        LineNoteSetSummary: {
+            /**
+             * Actorcount
+             * @default 0
+             */
+            actorCount: number;
+            /** Callid */
+            callId?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /** Createdby */
+            createdBy: string;
+            /** Date */
+            date: string;
+            /**
+             * Notecount
+             * @default 0
+             */
+            noteCount: number;
+            /** Openedat */
+            openedAt?: string | null;
+            /** Releasedat */
+            releasedAt?: string | null;
+            /** Releasedby */
+            releasedBy?: string | null;
+            /** Setid */
+            setId: string;
+            /** Showid */
+            showId: string;
+            /** Takenbyname */
+            takenByName?: string | null;
+            /** Title */
+            title: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** LineNoteView */
+        LineNoteView: {
+            /** Actorid */
+            actorId: string;
+            /** Actorname */
+            actorName?: string | null;
+            /** Charid */
+            charId?: string | null;
+            /** Charname */
+            charName?: string | null;
+            /** Comment */
+            comment?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /** Createdby */
+            createdBy: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "dropped" | "paraphrase" | "added" | "called" | "jumped" | "late" | "other";
+            /** Kindlabel */
+            kindLabel: string;
+            /** Noteid */
+            noteId: string;
+            /** Page */
+            page?: string | null;
+            /** Saidtext */
+            saidText?: string | null;
+            /** Sceneid */
+            sceneId?: string | null;
+            /** Scenelabel */
+            sceneLabel?: string | null;
+            /** Scripttext */
+            scriptText?: string | null;
+            /** Setid */
+            setId: string;
+            /** Showid */
+            showId: string;
+            /**
+             * Updatedafterrelease
+             * @default false
+             */
+            updatedAfterRelease: boolean;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** LineNotesHome */
+        LineNotesHome: {
+            /** Canrelease */
+            canRelease: boolean;
+            /** Cantake */
+            canTake: boolean;
+            /**
+             * Cast
+             * @default []
+             */
+            cast: components["schemas"]["CastOption"][];
+            /** Sets */
+            sets: components["schemas"]["LineNoteSetSummary"][];
+        };
         /** MarkBody */
         MarkBody: {
             /** Status */
@@ -1920,22 +2844,127 @@ export interface components {
          * @description What the signed-in user sees on their home page.
          */
         Me: {
+            /**
+             * Keeps
+             * @default []
+             */
+            keeps: components["schemas"]["MyKeeper"][];
             /** Shows */
             shows: components["schemas"]["MyShow"][];
             /** Theaters */
             theaters: components["schemas"]["MyTheater"][];
             user: components["schemas"]["User"];
         };
+        /** MeasurementSheet */
+        MeasurementSheet: {
+            /** Canedit */
+            canEdit: boolean;
+            /** Measured */
+            measured: number;
+            measurements: components["schemas"]["Measurements"];
+            /** Name */
+            name?: string | null;
+            needs: components["schemas"]["Needs"];
+            /**
+             * Parts
+             * @default []
+             */
+            parts: string[];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "staff" | "cast" | "crew";
+            /** Sizesfilled */
+            sizesFilled: number;
+            /** Updatedbyname */
+            updatedByName?: string | null;
+            /** Userid */
+            userId: string;
+        };
+        /**
+         * Measurements
+         * @description A person's sizes and body measurements. They follow the person from show to show.
+         *
+         *     Lengths are inches. Numbers 1 to 16 match the usual measurement sheet's diagram.
+         */
+        Measurements: {
+            /** Acrossshoulders */
+            acrossShoulders?: number | null;
+            /** Belowknee */
+            belowKnee?: number | null;
+            /** Bra */
+            bra?: string | null;
+            /** Chest */
+            chest?: number | null;
+            /** Hat */
+            hat?: string | null;
+            /** Head */
+            head?: number | null;
+            /** Height */
+            height?: string | null;
+            /** Hip */
+            hip?: number | null;
+            /** Inseam */
+            inseam?: number | null;
+            /** Napetofloor */
+            napeToFloor?: number | null;
+            /** Napetoshoulder */
+            napeToShoulder?: number | null;
+            /** Napetowaist */
+            napeToWaist?: number | null;
+            /** Neck */
+            neck?: number | null;
+            /** Notes */
+            notes?: string | null;
+            /** Outseam */
+            outseam?: number | null;
+            /** Shirt */
+            shirt?: string | null;
+            /** Shoe */
+            shoe?: string | null;
+            /** Suitdress */
+            suitDress?: string | null;
+            /** Toelbow */
+            toElbow?: number | null;
+            /** Towrist */
+            toWrist?: number | null;
+            /** Trouser */
+            trouser?: string | null;
+            /** Underbust */
+            underbust?: number | null;
+            /** Updatedat */
+            updatedAt?: string | null;
+            /** Updatedby */
+            updatedBy?: string | null;
+            /** Userid */
+            userId: string;
+            /** Waist */
+            waist?: number | null;
+            /** Waisttofloor */
+            waistToFloor?: number | null;
+            /** Weight */
+            weight?: string | null;
+        };
         /** Member */
         Member: {
             /** Conflictssubmittedat */
             conflictsSubmittedAt?: string | null;
+            /** Costumeaccess */
+            costumeAccess?: boolean | null;
             /** Department */
             department?: string | null;
             /** Email */
             email?: string | null;
             /** Name */
             name?: string | null;
+            /**
+             * Notetaker
+             * @default false
+             */
+            noteTaker: boolean;
+            /** Propsaccess */
+            propsAccess?: boolean | null;
             /**
              * Role
              * @enum {string}
@@ -1959,6 +2988,19 @@ export interface components {
             userId: string;
             /** Weekly */
             weekly: components["schemas"]["WeeklyConflict"][];
+        };
+        /** Money */
+        Money: {
+            /** Boughtcents */
+            boughtCents: number;
+            /** Deposits */
+            deposits: components["schemas"]["Deposit"][];
+            /** Depositsoutcents */
+            depositsOutCents: number;
+            /** Rentalcents */
+            rentalCents: number;
+            /** Spentcents */
+            spentCents: number;
         };
         /** MyAttendance */
         MyAttendance: {
@@ -2031,7 +3073,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike";
+            type: "rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike" | "fitting";
         };
         /**
          * MyCheckIn
@@ -2064,10 +3106,70 @@ export interface components {
             /** Weekly */
             weekly: components["schemas"]["WeeklyConflict"][];
         };
+        /** MyItem */
+        MyItem: {
+            /** Characters */
+            characters: string[];
+            /** Itemid */
+            itemId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "costume" | "prop";
+            /** Name */
+            name: string;
+            /**
+             * Photos
+             * @default []
+             */
+            photos: components["schemas"]["Photo"][];
+            /** Sceneids */
+            sceneIds: string[];
+        };
+        /** MyItems */
+        MyItems: {
+            /** Items */
+            items: components["schemas"]["MyItem"][];
+            /**
+             * Measured
+             * @default 0
+             */
+            measured: number;
+            /** Measurementsupdatedat */
+            measurementsUpdatedAt?: string | null;
+            nextFitting?: components["schemas"]["Fitting"] | null;
+            /** Scenes */
+            scenes: components["schemas"]["SceneRef"][];
+        };
+        /**
+         * MyKeeper
+         * @description A company whose costume or prop stock I look after.
+         */
+        MyKeeper: {
+            /** Costumes */
+            costumes: boolean;
+            /** Props */
+            props: boolean;
+            /** Theaterid */
+            theaterId: string;
+            /** Theatername */
+            theaterName: string;
+        };
         /** MyShow */
         MyShow: {
             /** Conflictssubmittedat */
             conflictsSubmittedAt?: string | null;
+            /**
+             * Costumeaccess
+             * @default false
+             */
+            costumeAccess: boolean;
+            /**
+             * Propsaccess
+             * @default false
+             */
+            propsAccess: boolean;
             /**
              * Role
              * @enum {string}
@@ -2094,6 +3196,18 @@ export interface components {
             role: "admin";
             theater: components["schemas"]["Theater"];
         };
+        /** Needs */
+        Needs: {
+            /** Needs */
+            needs?: string | null;
+            /**
+             * Photos
+             * @default []
+             */
+            photos: components["schemas"]["Photo"][];
+            /** Updatedat */
+            updatedAt?: string | null;
+        };
         /** NewApiKey */
         NewApiKey: {
             key: components["schemas"]["ApiKey"];
@@ -2110,6 +3224,28 @@ export interface components {
             title?: string | null;
             /** Type */
             type: string;
+        };
+        /** NoteFields */
+        NoteFields: {
+            /** Actorid */
+            actorId?: string | null;
+            /** Charid */
+            charId?: string | null;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "dropped" | "paraphrase" | "added" | "called" | "jumped" | "late" | "other";
+            /** Page */
+            page?: string | null;
+            /** Saidtext */
+            saidText?: string | null;
+            /** Sceneid */
+            sceneId?: string | null;
+            /** Scripttext */
+            scriptText?: string | null;
         };
         /** Notice */
         Notice: {
@@ -2218,6 +3354,20 @@ export interface components {
              */
             pushReminders: boolean;
         };
+        /** Person */
+        Person: {
+            /** Name */
+            name?: string | null;
+            /** Userid */
+            userId: string;
+        };
+        /** Photo */
+        Photo: {
+            /** Photoid */
+            photoId: string;
+            /** Url */
+            url: string;
+        };
         /** PostNoticeBody */
         PostNoticeBody: {
             /**
@@ -2262,6 +3412,23 @@ export interface components {
             /** Published */
             published: number;
         };
+        /** PullBody */
+        PullBody: {
+            /**
+             * Charids
+             * @default []
+             */
+            charIds: string[];
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Sceneids
+             * @default []
+             */
+            sceneIds: string[];
+            /** Stockitemid */
+            stockItemId: string;
+        };
         /** PushDeviceView */
         PushDeviceView: {
             /** Createdat */
@@ -2285,6 +3452,23 @@ export interface components {
             /** Publickey */
             publicKey?: string | null;
         };
+        /** PutKeeperBody */
+        PutKeeperBody: {
+            /**
+             * Costumes
+             * @default false
+             */
+            costumes: boolean;
+            /** Email */
+            email: string;
+            /** Name */
+            name?: string | null;
+            /**
+             * Props
+             * @default false
+             */
+            props: boolean;
+        };
         /** PutTemplateBody */
         PutTemplateBody: {
             /** Tasks */
@@ -2301,6 +3485,12 @@ export interface components {
             start: string;
             /** Weekday */
             weekday: number;
+        };
+        /** ReleaseResult */
+        ReleaseResult: {
+            /** Actorcount */
+            actorCount: number;
+            set: components["schemas"]["LineNoteSet"];
         };
         /** RemindBody */
         RemindBody: {
@@ -2350,6 +3540,66 @@ export interface components {
              */
             weekly: components["schemas"]["WeeklyItem"][];
         };
+        /**
+         * SaveSheetBody
+         * @description Leave a field out to keep it; send null to clear it.
+         */
+        SaveSheetBody: {
+            /** Acrossshoulders */
+            acrossShoulders?: number | null;
+            /** Belowknee */
+            belowKnee?: number | null;
+            /** Bra */
+            bra?: string | null;
+            /** Chest */
+            chest?: number | null;
+            /** Hat */
+            hat?: string | null;
+            /** Head */
+            head?: number | null;
+            /** Height */
+            height?: string | null;
+            /** Hip */
+            hip?: number | null;
+            /** Inseam */
+            inseam?: number | null;
+            /** Napetofloor */
+            napeToFloor?: number | null;
+            /** Napetoshoulder */
+            napeToShoulder?: number | null;
+            /** Napetowaist */
+            napeToWaist?: number | null;
+            /** Neck */
+            neck?: number | null;
+            /** Needs */
+            needs?: string | null;
+            /** Needsphotoids */
+            needsPhotoIds?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Outseam */
+            outseam?: number | null;
+            /** Shirt */
+            shirt?: string | null;
+            /** Shoe */
+            shoe?: string | null;
+            /** Suitdress */
+            suitDress?: string | null;
+            /** Toelbow */
+            toElbow?: number | null;
+            /** Towrist */
+            toWrist?: number | null;
+            /** Trouser */
+            trouser?: string | null;
+            /** Underbust */
+            underbust?: number | null;
+            /** Waist */
+            waist?: number | null;
+            /** Waisttofloor */
+            waistToFloor?: number | null;
+            /** Weight */
+            weight?: string | null;
+        };
         /** Scene */
         Scene: {
             /** Actid */
@@ -2371,6 +3621,15 @@ export interface components {
             sceneId: string;
             /** Showid */
             showId: string;
+        };
+        /** SceneRef */
+        SceneRef: {
+            /** Name */
+            name: string;
+            /** Number */
+            number: string;
+            /** Sceneid */
+            sceneId: string;
         };
         /** SceneSuggestion */
         SceneSuggestion: {
@@ -2429,6 +3688,39 @@ export interface components {
             end: string;
             /** Start */
             start: string;
+        };
+        /** SheetRow */
+        SheetRow: {
+            /**
+             * Hasneeds
+             * @default false
+             */
+            hasNeeds: boolean;
+            /**
+             * Hasnotes
+             * @default false
+             */
+            hasNotes: boolean;
+            /** Measured */
+            measured: number;
+            /** Name */
+            name?: string | null;
+            /**
+             * Parts
+             * @default []
+             */
+            parts: string[];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "staff" | "cast" | "crew";
+            /** Sizesfilled */
+            sizesFilled: number;
+            /** Updatedat */
+            updatedAt?: string | null;
+            /** Userid */
+            userId: string;
         };
         /** Show */
         Show: {
@@ -2534,6 +3826,16 @@ export interface components {
         /** ShowView */
         ShowView: {
             /**
+             * Costumeaccess
+             * @default false
+             */
+            costumeAccess: boolean;
+            /**
+             * Propsaccess
+             * @default false
+             */
+            propsAccess: boolean;
+            /**
              * Role
              * @enum {string}
              */
@@ -2557,6 +3859,81 @@ export interface components {
             start: string;
             /** Weekday */
             weekday: number;
+        };
+        /** Stock */
+        Stock: {
+            /** Categories */
+            categories: string[];
+            /** Items */
+            items: components["schemas"]["StockItemView"][];
+            rights: components["schemas"]["StockRights"];
+            /** Theatername */
+            theaterName: string;
+        };
+        /** StockItemView */
+        StockItemView: {
+            /** Category */
+            category?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /** Inshowid */
+            inShowId?: string | null;
+            /** Inshowitemid */
+            inShowItemId?: string | null;
+            /** Inshowname */
+            inShowName?: string | null;
+            /** Itemid */
+            itemId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "costume" | "prop";
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Photoids
+             * @default []
+             */
+            photoIds: string[];
+            /**
+             * Photos
+             * @default []
+             */
+            photos: components["schemas"]["Photo"][];
+            /** Size */
+            size?: string | null;
+            /** Theaterid */
+            theaterId: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** StockRights */
+        StockRights: {
+            /**
+             * Editcostumes
+             * @default false
+             */
+            editCostumes: boolean;
+            /**
+             * Editprops
+             * @default false
+             */
+            editProps: boolean;
+            /**
+             * Viewcostumes
+             * @default false
+             */
+            viewCostumes: boolean;
+            /**
+             * Viewprops
+             * @default false
+             */
+            viewProps: boolean;
         };
         /** StrikeCallView */
         StrikeCallView: {
@@ -2618,6 +3995,8 @@ export interface components {
             note?: string | null;
             /** Order */
             order: number;
+            /** Returnkey */
+            returnKey?: string | null;
             /** Showid */
             showId: string;
             /** Taskid */
@@ -2658,6 +4037,13 @@ export interface components {
             note?: string | null;
             /** Order */
             order: number;
+            /**
+             * Returnitems
+             * @default []
+             */
+            returnItems: string[];
+            /** Returnkey */
+            returnKey?: string | null;
             /** Showid */
             showId: string;
             /** Taskid */
@@ -2771,6 +4157,28 @@ export interface components {
              */
             warnings: components["schemas"]["Warning"][];
         };
+        /** Tracker */
+        Tracker: {
+            /** Caneditcostumes */
+            canEditCostumes: boolean;
+            /** Caneditprops */
+            canEditProps: boolean;
+            /** Canseemeasurements */
+            canSeeMeasurements: boolean;
+            /** Characters */
+            characters: components["schemas"]["CharacterRow"][];
+            costumes: components["schemas"]["KindCounts"];
+            /** Fittings */
+            fittings: components["schemas"]["Fitting"][];
+            /** Items */
+            items: components["schemas"]["ItemView"][];
+            /** Lenders */
+            lenders: string[];
+            money: components["schemas"]["Money"];
+            props: components["schemas"]["KindCounts"];
+            /** Scenes */
+            scenes: components["schemas"]["SceneRef"][];
+        };
         /** UpdateCallBody */
         UpdateCallBody: {
             /** Blocks */
@@ -2798,7 +4206,7 @@ export interface components {
             /** Title */
             title?: string | null;
             /** Type */
-            type?: ("rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike") | null;
+            type?: ("rehearsal" | "music" | "choreography" | "run" | "tech" | "dress" | "performance" | "strike" | "fitting") | null;
             /** Userids */
             userIds?: string[] | null;
         };
@@ -2811,6 +4219,41 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** UpdateItemBody */
+        UpdateItemBody: {
+            /** Charids */
+            charIds?: string[] | null;
+            /** Costcents */
+            costCents?: number | null;
+            /** Depositback */
+            depositBack?: boolean | null;
+            /** Depositcents */
+            depositCents?: number | null;
+            /** Dueback */
+            dueBack?: string | null;
+            /** Kind */
+            kind?: ("costume" | "prop") | null;
+            /** Lender */
+            lender?: string | null;
+            /** Lendercontact */
+            lenderContact?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Photoids */
+            photoIds?: string[] | null;
+            /** Rentalfeecents */
+            rentalFeeCents?: number | null;
+            /** Returned */
+            returned?: boolean | null;
+            /** Sceneids */
+            sceneIds?: string[] | null;
+            /** Source */
+            source?: ("stock" | "bought" | "built" | "rented" | "borrowed" | "actor") | null;
+            /** Status */
+            status?: ("needed" | "pulled" | "building" | "ready") | null;
+        };
         /** UpdateMeBody */
         UpdateMeBody: {
             /** Name */
@@ -2819,12 +4262,37 @@ export interface components {
         };
         /** UpdateMemberBody */
         UpdateMemberBody: {
+            /** Costumeaccess */
+            costumeAccess?: boolean | null;
             /** Department */
             department?: string | null;
+            /** Notetaker */
+            noteTaker?: boolean | null;
+            /** Propsaccess */
+            propsAccess?: boolean | null;
             /** Role */
             role?: ("staff" | "cast" | "crew") | null;
             /** Title */
             title?: string | null;
+        };
+        /** UpdateNoteBody */
+        UpdateNoteBody: {
+            /** Actorid */
+            actorId?: string | null;
+            /** Charid */
+            charId?: string | null;
+            /** Comment */
+            comment?: string | null;
+            /** Kind */
+            kind?: ("dropped" | "paraphrase" | "added" | "called" | "jumped" | "late" | "other") | null;
+            /** Page */
+            page?: string | null;
+            /** Saidtext */
+            saidText?: string | null;
+            /** Sceneid */
+            sceneId?: string | null;
+            /** Scripttext */
+            scriptText?: string | null;
         };
         /** UpdateNoticeBody */
         UpdateNoticeBody: {
@@ -2849,6 +4317,13 @@ export interface components {
             name?: string | null;
             /** Number */
             number?: string | null;
+        };
+        /** UpdateSetBody */
+        UpdateSetBody: {
+            /** Date */
+            date?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** UpdateShowBody */
         UpdateShowBody: {
@@ -2878,6 +4353,21 @@ export interface components {
             timezone?: string | null;
             /** Venue */
             venue?: string | null;
+        };
+        /** UpdateStockBody */
+        UpdateStockBody: {
+            /** Category */
+            category?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Photoids */
+            photoIds?: string[] | null;
+            /** Size */
+            size?: string | null;
         };
         /** UpdateTaskBody */
         UpdateTaskBody: {
@@ -3393,6 +4883,55 @@ export interface operations {
             };
         };
     };
+    list_connections_api_me_connections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKey"][];
+                };
+            };
+        };
+    };
+    disconnect_api_me_connections__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_days_api_me_days_get: {
         parameters: {
             query?: never;
@@ -3515,6 +5054,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestPushResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    authorize_api_oauth_authorize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorizeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_info_api_oauth_connect_info_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectInfo"];
                 };
             };
             /** @description Validation Error */
@@ -4317,6 +5922,105 @@ export interface operations {
             };
         };
     };
+    list_sheets_api_shows__show_id__measurements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sheet_api_shows__show_id__measurements__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementSheet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_sheet_api_shows__show_id__measurements__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSheetBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementSheet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_members_api_shows__show_id__members_get: {
         parameters: {
             query?: never;
@@ -4432,6 +6136,306 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyAttendance"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_home_api_shows__show_id__notes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineNotesHome"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_set_api_shows__show_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSetBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineNoteSet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_set_api_shows__show_id__notes__set_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineNoteSetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_set_api_shows__show_id__notes__set_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_set_api_shows__show_id__notes__set_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSetBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineNoteSet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_notes_api_shows__show_id__notes__set_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddNotesBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineNote"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_note_api_shows__show_id__notes__set_id__notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                set_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_note_api_shows__show_id__notes__set_id__notes__note_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                set_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNoteBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineNote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_api_shows__show_id__notes__set_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseResult"];
                 };
             };
             /** @description Validation Error */
@@ -4597,6 +6601,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Notice"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_show_photo_api_shows__show_id__photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
                 };
             };
             /** @description Validation Error */
@@ -5275,6 +7315,204 @@ export interface operations {
             };
         };
     };
+    get_tracker_api_shows__show_id__wardrobe_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tracker"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_item_api_shows__show_id__wardrobe_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateItemBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_item_api_shows__show_id__wardrobe_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_item_api_shows__show_id__wardrobe_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_items_api_shows__show_id__wardrobe_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyItems"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pull_api_shows__show_id__wardrobe_pull_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PullBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_theater_api_theaters_post: {
         parameters: {
             query?: never;
@@ -5502,6 +7740,140 @@ export interface operations {
             };
         };
     };
+    list_keepers_api_theaters__theater_id__keepers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeeperView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_keeper_api_theaters__theater_id__keepers_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutKeeperBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeeperView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_keeper_api_theaters__theater_id__keepers__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeeperView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_stock_photo_api_theaters__theater_id__photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_show_api_theaters__theater_id__shows_post: {
         parameters: {
             query?: never;
@@ -5524,6 +7896,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Show"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_stock_api_theaters__theater_id__stock_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Stock"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_stock_api_theaters__theater_id__stock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStockBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItemView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_stock_api_theaters__theater_id__stock__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_stock_api_theaters__theater_id__stock__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theater_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStockBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItemView"];
                 };
             };
             /** @description Validation Error */

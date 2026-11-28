@@ -13,7 +13,20 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from worklight.models import User
-from worklight.rest import apikeys, breakdown, conflicts, notify, people, schedule, shows, strike, theaters
+from worklight.rest import (
+    apikeys,
+    breakdown,
+    conflicts,
+    linenotes,
+    notify,
+    oauth,
+    people,
+    schedule,
+    shows,
+    strike,
+    theaters,
+    wardrobe,
+)
 from worklight.services.accounts import user_from_claims
 from worklight.services.apikeys import principal_for
 from worklight.services.base import Ctx, Forbidden, ServiceError
@@ -96,8 +109,24 @@ def create_app(ctx: Ctx) -> FastAPI:
     def current_user(claims: Annotated[dict[str, Any], Depends(get_claims)]) -> User:
         return user_from_claims(ctx, claims)
 
-    for module in (theaters, shows, people, breakdown, conflicts, schedule, notify, strike, apikeys):
+    for module in (
+        theaters,
+        shows,
+        people,
+        breakdown,
+        conflicts,
+        schedule,
+        notify,
+        strike,
+        linenotes,
+        wardrobe,
+        apikeys,
+    ):
         app.include_router(module.router(ctx, current_user))
+    app.include_router(apikeys.connections_router(ctx, current_user))
+    app.include_router(oauth.router(ctx, current_user))
+    # Apps such as Claude sign people in here (OAuth discovery, registration, tokens).
+    app.include_router(oauth.public_router(ctx))
 
     # The public REST API: the same routes under /api/v1, signed in with an API key instead of Cognito.
     # API Gateway sends /api/v1/* here without its JWT authorizer, so these never see Cognito claims.
@@ -116,7 +145,18 @@ def create_app(ctx: Ctx) -> FastAPI:
             principal.require_write()
         return principal.user
 
-    for module in (theaters, shows, people, breakdown, conflicts, schedule, notify, strike):
+    for module in (
+        theaters,
+        shows,
+        people,
+        breakdown,
+        conflicts,
+        schedule,
+        notify,
+        strike,
+        linenotes,
+        wardrobe,
+    ):
         app.include_router(module.router(ctx, key_user, base="/api/v1"), include_in_schema=False)
 
     from starlette.routing import Route

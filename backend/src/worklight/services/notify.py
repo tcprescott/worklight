@@ -96,9 +96,7 @@ def send_reminders(ctx: Ctx) -> int:
     """Run hourly: emails everyone called for each published call starting in the next 24 hours, once."""
     now = clock.now()
     sent = 0
-    for show in ctx.store.all_shows():
-        if show.status == "archived":
-            continue
+    for show in ctx.store.active_shows():
         local_today = now.astimezone(ZoneInfo(show.timezone)).date()
         upcoming = [
             c
@@ -126,11 +124,7 @@ def send_reminders(ctx: Ctx) -> int:
                 person = users.get(uid)
                 if not person:
                     continue
-                what = (
-                    ", ".join(entry.labels)
-                    or content.title
-                    or ("Strike" if content.type == "strike" else "Rehearsal")
-                )
+                what = ", ".join(entry.labels) or content.title or _default_label(content)
                 email = mailer.call_reminder_email(
                     to=person.email,
                     show_name=show.name,
@@ -160,12 +154,14 @@ def send_reminders(ctx: Ctx) -> int:
 # ---- Change emails on publish ---------------------------------------------------------------------
 
 
+def _default_label(content: CallContent) -> str:
+    return {"strike": "Strike", "fitting": "Costume fitting"}.get(content.type, "Rehearsal")
+
+
 def _line(content: CallContent, entry: Called, what: str) -> str:
     times = f"{mailer.pretty_time(entry.start)} to {mailer.pretty_time(entry.end)}"
     when = f"{mailer.pretty_date(content.date)}, {times}"
-    label = (
-        ", ".join(entry.labels) or content.title or ("Strike" if content.type == "strike" else "Rehearsal")
-    )
+    label = ", ".join(entry.labels) or content.title or _default_label(content)
     return f"{when}: {label}{what}"
 
 

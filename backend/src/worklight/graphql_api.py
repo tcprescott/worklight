@@ -16,10 +16,12 @@ from worklight.models import Model
 from worklight.services import breakdown as breakdown_service
 from worklight.services import callboard as callboard_service
 from worklight.services import conflicts as conflicts_service
+from worklight.services import linenotes as linenotes_service
 from worklight.services import schedule as schedule_service
 from worklight.services import shows as shows_service
 from worklight.services import strike as strike_service
 from worklight.services import theaters as theaters_service
+from worklight.services import wardrobe as wardrobe_service
 from worklight.services.apikeys import KeyPrincipal, principal_for
 from worklight.services.base import Ctx, ServiceError
 
@@ -237,6 +239,49 @@ class StrikeTask:
 
 
 @strawberry.type
+class LineNote:
+    note_id: strawberry.ID
+    actor_id: strawberry.ID
+    actor_name: str | None
+    char_name: str | None
+    kind: str
+    kind_label: str
+    page: str | None
+    scene_label: str | None
+    script_text: str | None
+    said_text: str | None
+    comment: str | None
+
+
+@strawberry.type
+class LineNoteSet:
+    set_id: strawberry.ID
+    date: str
+    title: str
+    taken_by_name: str | None
+    released_at: str | None
+    note_count: int
+    actor_count: int
+
+
+@strawberry.type
+class WardrobeItem:
+    item_id: strawberry.ID
+    kind: str = strawberry.field(description="costume or prop")
+    name: str
+    char_ids: list[strawberry.ID]
+    scene_ids: list[strawberry.ID]
+    status: str = strawberry.field(description="needed, pulled, building or ready")
+    source: str | None = strawberry.field(description="stock, bought, built, rented, borrowed or actor")
+    lender: str | None
+    due_back: str | None
+    returned_at: str | None
+    cost_cents: int | None
+    rental_fee_cents: int | None
+    deposit_cents: int | None
+
+
+@strawberry.type
 class PublishResult:
     published: int
     cancelled: int
@@ -278,7 +323,9 @@ class Query:
     @strawberry.field(description="The company this API key belongs to, with its shows")
     def theater(self, info: GInfo) -> Theater:
         c = info.context
-        view = theaters_service.get_theater(c.ctx, c.principal.user, c.principal.key.theater_id)
+        if c.principal.personal:
+            raise ServiceError("A signed-in app doesn't reach the company. Ask for a show by its id instead.")
+        view = theaters_service.get_theater(c.ctx, c.principal.user, str(c.principal.key.theater_id))
         return Theater(
             theater_id=strawberry.ID(view.theater.theater_id),
             name=view.theater.name,
@@ -357,6 +404,12 @@ class Query:
         board = callboard_service.get_callboard(c.ctx, c.principal.user, c.show_id(show_id))
         return [_build(Notice, n) for n in board.notices]
 
+    @strawberry.field(description="The show's costumes and props, with status, source and costs")
+    def costumes_and_props(self, info: GInfo, show_id: strawberry.ID) -> list[WardrobeItem]:
+        c = info.context
+        tracker = wardrobe_service.get_tracker(c.ctx, c.principal.user, c.show_id(show_id))
+        return [_build(WardrobeItem, i) for i in tracker.items]
+
     @strawberry.field(description="The show's strike checklist, area by area, with who has each task")
     def strike_checklist(self, info: GInfo, show_id: strawberry.ID) -> list[StrikeTask]:
         c = info.context
@@ -365,6 +418,18 @@ class Query:
             _build(StrikeTask, t, assignees=[_build(StrikeAssignee, a) for a in t.assignees])
             for t in checklist.tasks
         ]
+
+    @strawberry.field(description="The show's line note sets, newest first, and whether each is released")
+    def line_note_sets(self, info: GInfo, show_id: strawberry.ID) -> list[LineNoteSet]:
+        c = info.context
+        home = linenotes_service.get_home(c.ctx, c.principal.user, c.show_id(show_id))
+        return [_build(LineNoteSet, s) for s in home.sets]
+
+    @strawberry.field(description="One run's line notes in page order")
+    def line_notes(self, info: GInfo, show_id: strawberry.ID, set_id: strawberry.ID) -> list[LineNote]:
+        c = info.context
+        detail = linenotes_service.get_set(c.ctx, c.principal.user, c.show_id(show_id), str(set_id))
+        return [_build(LineNote, n) for n in detail.notes]
 
 
 # ---- Mutation ----------------------------------------------------------------------------------------
