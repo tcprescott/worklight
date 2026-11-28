@@ -12,6 +12,7 @@ import { Connect } from "./pages/Connect";
 import { Breakdown } from "./pages/director/Breakdown";
 import { CompanyHome } from "./pages/director/CompanyHome";
 import { People } from "./pages/director/People";
+import { Safety } from "./pages/director/Safety";
 import { Schedule } from "./pages/director/Schedule";
 import { CallboardPage } from "./pages/director/Callboard";
 import { AttendancePage } from "./pages/director/AttendancePage";
@@ -144,6 +145,8 @@ function ShowRoute(props: { showId: string; page: string; sub?: string }) {
       return <MeasurementForm {...pageProps} />;
     case "people":
       return staff ? <People {...pageProps} /> : <NotForYou />;
+    case "safety":
+      return staff ? <Safety {...pageProps} /> : <NotForYou />;
     case "settings":
       return staff ? <ShowSettings {...pageProps} /> : <NotForYou />;
     default:

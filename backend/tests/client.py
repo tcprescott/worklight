@@ -7,6 +7,7 @@ from tests.fakes import FakeMailer, FakePush
 from worklight.app import create_app
 from worklight.photos import MemoryPhotos
 from worklight.push import Pusher
+from worklight.safety_store import SafetyStore
 from worklight.services.base import Ctx
 from worklight.store import DynamoStore
 
@@ -22,6 +23,7 @@ class Client:
             app_url="https://worklight.test",
             photos=self.photos,
             push=Pusher([push] if push else []),
+            safety=SafetyStore("worklight-safety", store.db),
         )
         self.handler = Mangum(create_app(self.ctx), lifespan="off")
 

@@ -21,6 +21,7 @@ from worklight.rest import (
     notify,
     oauth,
     people,
+    safety,
     schedule,
     shows,
     strike,
@@ -109,6 +110,7 @@ def create_app(ctx: Ctx) -> FastAPI:
     def current_user(claims: Annotated[dict[str, Any], Depends(get_claims)]) -> User:
         return user_from_claims(ctx, claims)
 
+    # safety is left out of the /api/v1 list below on purpose: API keys never reach it.
     for module in (
         theaters,
         shows,
@@ -121,6 +123,7 @@ def create_app(ctx: Ctx) -> FastAPI:
         linenotes,
         wardrobe,
         apikeys,
+        safety,
     ):
         app.include_router(module.router(ctx, current_user))
     app.include_router(apikeys.connections_router(ctx, current_user))
