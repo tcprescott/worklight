@@ -34,6 +34,7 @@ from worklight.models import (
     OAuthClient,
     OAuthCode,
     OAuthToken,
+    PlacesNight,
     PushDevice,
     Scene,
     Show,
@@ -938,6 +939,19 @@ class DynamoStore:
             return True
         except self.db.exceptions.ConditionalCheckFailedException:
             return False
+
+    # ---- places calls -------------------------------------------------------------------------
+
+    def get_places_night(self, show_id: str, date: str) -> PlacesNight | None:
+        item = self._get(keys.places_night(show_id, date))
+        return PlacesNight.model_validate(item) if item else None
+
+    def list_places_nights(self, show_id: str) -> list[PlacesNight]:
+        items = self._query_all(keys.show_pointer(show_id)["PK"], "PLACES#")
+        return sorted((PlacesNight.model_validate(i) for i in items), key=lambda n: n.date)
+
+    def put_places_night(self, night: PlacesNight) -> None:
+        self._put_item(keys.places_night(night.show_id, night.date), "placesNight", night)
 
 
 # The app and Lambdas depend on this name; tests run it against moto's DynamoDB.

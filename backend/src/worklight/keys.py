@@ -267,3 +267,8 @@ def primary(key: Key) -> Key:
 
 def push_device(user_id: str, device_id: str) -> Key:
     return {"PK": f"USER#{user_id}", "SK": f"DEVICE#{device_id}"}
+
+
+def places_night(show_id: str, date: str) -> Key:
+    """SHOW#<showId>  PLACES#<date>: a performance night's curtain time and the calls sent."""
+    return {"PK": f"SHOW#{show_id}", "SK": f"PLACES#{date}"}
