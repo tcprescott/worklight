@@ -1,6 +1,8 @@
-"""The callboard: notices from staff to everyone, the cast, or the crew, with who has read them."""
+"""The callboard: notices from staff to everyone, the cast, the crew, or people they pick (such as
+everyone called tonight), with who has read them. A notice can also skip the board and go out by email
+and push only."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -10,18 +12,28 @@ from places_please.models import Membership, Model, Notice, NoticeAudience, Noti
 from places_please.push import PushMessage
 from places_please.services.base import (
     Ctx,
+    Invalid,
     NotFound,
     editable_show,
     maybe_text,
+    optional_text,
     readable_show,
     text,
 )
 from places_please.services.push import deliver
 
 
-def _reaches(audience: NoticeAudience, m: Membership) -> bool:
-    """Staff see every notice; cast and crew see everyone's and their own group's."""
-    return audience == "everyone" or m.role == "staff" or m.role == audience
+def _reaches(notice: Notice, m: Membership) -> bool:
+    """Who a notice is for. Staff see every notice on the board, but a picked group only reaches them
+    when they were picked."""
+    if notice.audience == "custom":
+        return m.user_id in notice.recipients
+    return notice.audience == "everyone" or m.role == "staff" or m.role == notice.audience
+
+
+def _sees(notice: Notice, m: Membership) -> bool:
+    """Whether a cast or crew member sees a notice in their callboard."""
+    return notice.on_board and _reaches(notice, m)
 
 
 class NoticeView(Notice):
@@ -50,7 +62,7 @@ def get_callboard(ctx: Ctx, user: User, show_id: str) -> Callboard:
         reads.setdefault(r.notice_id, set()).add(r.user_id)
     out = []
     for n in part.notices:
-        if not staff and not (me and _reaches(n.audience, me)):
+        if not staff and not (me and _sees(n, me)):
             continue
         view = NoticeView(
             **n.model_dump(),
@@ -59,7 +71,7 @@ def get_callboard(ctx: Ctx, user: User, show_id: str) -> Callboard:
         )
         if staff:
             # Read counts leave out the author, who has read it by definition.
-            audience = [m for m in part.members if _reaches(n.audience, m) and m.user_id != n.author_id]
+            audience = [m for m in part.members if _reaches(n, m) and m.user_id != n.author_id]
             view.audience_count = len(audience)
             view.read_count = sum(1 for m in audience if m.user_id in reads.get(n.notice_id, set()))
         out.append(view)
@@ -78,6 +90,11 @@ class PostNoticeBody(Model):
     title: Annotated[str, text(120)]
     body: Annotated[str, text(4000)]
     audience: NoticeAudience = "everyone"
+    # For a custom audience: the people it's for, and a few words saying who they are.
+    recipients: list[str] = Field(default=[], max_length=500)
+    audience_label: optional_text(80) = None  # type: ignore[valid-type]
+    # False sends it by email and push only, without putting it on the board.
+    on_board: bool = True
     pinned: bool = False
     # Email it to the people it's for (those who haven't turned notice emails off).
     email: bool = True
@@ -86,12 +103,22 @@ class PostNoticeBody(Model):
 class UpdateNoticeBody(Model):
     title: maybe_text(120) = None  # type: ignore[valid-type]
     body: maybe_text(4000) = None  # type: ignore[valid-type]
-    audience: NoticeAudience | None = None
+    # Everyone, cast or crew. A picked group is chosen when posting and can't be changed after.
+    audience: Literal["everyone", "cast", "crew"] | None = None
     pinned: bool | None = None
 
 
 def post_notice(ctx: Ctx, user: User, show_id: str, body: PostNoticeBody) -> Notice:
     show = editable_show(ctx, show_id, user, "callboard:post").show
+    members = ctx.store.list_members(show_id)
+    recipients: list[str] = []
+    if body.audience == "custom":
+        in_show = {m.user_id for m in members}
+        recipients = [uid for uid in dict.fromkeys(body.recipients) if uid in in_show and uid != user.user_id]
+        if not recipients:
+            raise Invalid("Pick at least one person in this show to send it to")
+    if not body.on_board and not body.email:
+        raise Invalid("A message that skips the callboard has to be sent by email and push")
     stamp = now_iso()
     notice = Notice(
         notice_id=new_id(),
@@ -100,19 +127,20 @@ def post_notice(ctx: Ctx, user: User, show_id: str, body: PostNoticeBody) -> Not
         title=body.title,
         body=body.body,
         audience=body.audience,
-        pinned=body.pinned,
+        recipients=recipients,
+        audience_label=body.audience_label if body.audience == "custom" else None,
+        on_board=body.on_board,
+        # Pinning only means something on the board.
+        pinned=body.pinned and body.on_board,
         author_id=user.user_id,
         created_at=stamp,
         updated_at=stamp,
     )
     ctx.store.put_notice(notice)
     if body.email:
-        audience = [
-            m.user_id
-            for m in ctx.store.list_members(show_id)
-            if _reaches(body.audience, m) and m.user_id != user.user_id
-        ]
-        url = ctx.link(f"/shows/{show_id}/callboard")
+        audience = [m.user_id for m in members if _reaches(notice, m) and m.user_id != user.user_id]
+        # A message that skipped the board has nowhere else to open, so it opens the show.
+        url = ctx.link(f"/shows/{show_id}/callboard" if notice.on_board else f"/shows/{show_id}")
         message = PushMessage(
             title=f"{show.name} · {notice.title}",
             body=notice.body,
@@ -127,6 +155,8 @@ def post_notice(ctx: Ctx, user: User, show_id: str, body: PostNoticeBody) -> Not
                 title=notice.title,
                 body=notice.body,
                 url=ctx.link(f"/shows/{show_id}"),
+                settings_url=ctx.link("/account"),
+                on_board=notice.on_board,
             )
             deliver(ctx, person, "notices", email, message)
     return notice

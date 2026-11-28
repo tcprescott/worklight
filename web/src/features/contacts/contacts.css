@@ -1,0 +1,31 @@
+.ct-page { display: grid; gap: 16px; align-content: start; }
+.ct-page-phone { padding: 16px; }
+.ct-back { display: inline-block; margin-bottom: 4px; }
+.ct-nudge a { font-weight: 600; }
+.ct-group { display: grid; gap: 6px; }
+.ct-group-title { font-family: var(--cond); text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.ct-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.ct-table th { text-align: left; font-family: var(--cond); text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.ct-table td { padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.ct-table tr:last-child td { border-bottom: 0; }
+.ct-table a, .ct-item a { color: inherit; }
+.ct-hidden { color: var(--muted); font-style: italic; }
+.ct-guardian { display: grid; gap: 2px; }
+.ct-tag { margin-left: 6px; font-size: 11px; }
+.ct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ct-item { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; }
+.ct-name { font-weight: 600; }
+.ct-role { color: var(--muted); font-size: 13px; }
+.ct-ways { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; overflow-wrap: anywhere; }
+.ct-print-title, .ct-print-foot { display: none; }
+
+@media print {
+  body * { visibility: hidden; }
+  .ct-print, .ct-print * { visibility: visible; }
+  .ct-print { position: absolute; left: 0; top: 0; width: 100%; padding: 0; }
+  .ct-print-title { display: block; font-family: var(--serif); font-size: 20px; margin: 0 0 8px; }
+  .ct-print-foot { display: block; font-size: 11px; color: #555; margin-top: 12px; }
+  .ct-table, .ct-item { border-color: #ccc; }
+  .ct-table a, .ct-item a { text-decoration: none; }
+  .ct-group { break-inside: avoid-page; }
+}

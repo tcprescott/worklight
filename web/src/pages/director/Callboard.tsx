@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
 import { callboardApi } from "../../features/callboard/api";
+import { contactsApi, type AudienceGroup } from "../../features/contacts/api";
 import { addDays, daysBetween, dayOfMonth, monthName, shortDate, time12, todayIso } from "../../lib/dates";
 import { useIsPhone } from "../../lib/useMedia";
 import { useSession } from "../../session";
 import { StaffShell } from "../../shell";
 import type { Callboard, CallView, Member, NoticeAudience, NoticeView, Show } from "../../types";
 import { Dialog, ErrorView, FormError, Icon, Loading, useToast } from "../../ui";
-import { AUDIENCE_LABEL, postedWhen, readLine } from "../callboardLib";
+import { AUDIENCE_LABEL, audienceOf, postedWhen, readLine } from "../callboardLib";
 import "./callboard.css";
 
 type Filter = "all" | NoticeAudience;
@@ -17,8 +18,16 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "everyone", label: "Everyone" },
   { id: "cast", label: "Cast" },
   { id: "crew", label: "Crew" },
+  { id: "custom", label: "Picked groups" },
 ];
-const AUDIENCES: NoticeAudience[] = ["everyone", "cast", "crew"];
+const AUDIENCES: Exclude<NoticeAudience, "custom">[] = ["everyone", "cast", "crew"];
+
+/** A picked group: one of the server's ready-made ones (a call, a department) or people ticked by hand. */
+interface Picked {
+  key: string;
+  label: string;
+  userIds: string[];
+}
 
 const STARTERS = [
   { label: "Running late", title: "Running late tonight", body: "We will start 15 minutes late. Doors open at 6:15." },
@@ -174,6 +183,7 @@ export function CallboardPage(props: ShowPageProps) {
           notice={editing === "new" ? undefined : editing}
           author={me.user.name ?? me.user.email}
           countFor={countFor}
+          members={others}
           onClose={() => setEditing(undefined)}
           onDone={async (message) => {
             if (editing === "new") setFilter("all");
@@ -307,7 +317,8 @@ function DeskNotice(props: { n: NoticeView; actions?: Actions }) {
           </span>
         )}
         <h2>{n.title}</h2>
-        <span className="tag tag-plum cb-aud">{AUDIENCE_LABEL[n.audience]}</span>
+        <span className="tag tag-plum cb-aud">{audienceOf(n)}</span>
+        {!n.onBoard && <span className="tag cb-aud">Sent only, not on the board</span>}
       </div>
       <p className="cb-body">{n.body}</p>
       <div className="cb-meta">
@@ -326,7 +337,7 @@ function PhoneNotice(props: { n: NoticeView; actions?: Actions }) {
   const reads = readLine(n);
   return (
     <article className={n.pinned ? "cb-pnotice pinned" : "cb-pnotice"}>
-      <span className="cb-ptag">{[n.pinned ? "Pinned" : "", AUDIENCE_LABEL[n.audience], postedWhen(n.createdAt)].filter(Boolean).join(" · ")}</span>
+      <span className="cb-ptag">{[n.pinned ? "Pinned" : "", audienceOf(n), n.onBoard ? "" : "Sent only", postedWhen(n.createdAt)].filter(Boolean).join(" · ")}</span>
       <strong>{n.title}</strong>
       <p>{n.body}</p>
       <span className="cb-pmeta">
@@ -350,6 +361,7 @@ function Compose(props: {
   notice?: NoticeView;
   author: string;
   countFor: (a: NoticeAudience) => number;
+  members: Member[];
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
@@ -357,26 +369,62 @@ function Compose(props: {
   const [title, setTitle] = useState(editing?.title ?? "");
   const [body, setBody] = useState(editing?.body ?? "");
   const [audience, setAudience] = useState<NoticeAudience>(editing?.audience ?? "everyone");
+  const [picked, setPicked] = useState<Picked>();
+  const [groups, setGroups] = useState<AudienceGroup[]>([]);
+  const [choosing, setChoosing] = useState(false);
   const [pinned, setPinned] = useState(editing?.pinned ?? false);
   const [email, setEmail] = useState(true);
+  const [onBoard, setOnBoard] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
-  const n = props.countFor(audience);
+
+  useEffect(() => {
+    if (editing) return;
+    contactsApi
+      .audiences(props.showId)
+      .then((a) => setGroups(a.groups))
+      .catch(() => setGroups([]));
+  }, [editing, props.showId]);
+
+  const custom = audience === "custom";
+  const n = custom ? (editing ? (editing.audienceCount ?? 0) : (picked?.userIds.length ?? 0)) : props.countFor(audience);
   const people = `${n} ${n === 1 ? "person" : "people"}`;
-  const ready = title.trim().length > 0 && body.trim().length > 0;
+  const sends = email || !onBoard;
+  const ready = title.trim().length > 0 && body.trim().length > 0 && (!custom || editing !== undefined || n > 0);
+
+  function pickGroup(g: AudienceGroup, i: number) {
+    setAudience("custom");
+    setPicked({ key: `g${i}`, label: g.label, userIds: g.userIds });
+    setChoosing(false);
+  }
 
   async function save() {
     if (!title.trim()) return setError("Add a headline.");
     if (!body.trim()) return setError("Add a message.");
+    if (custom && !editing && n === 0) return setError("Pick at least one person.");
     setSaving(true);
     setError(undefined);
     try {
       if (editing) {
-        await callboardApi.updateNotice(props.showId, editing.noticeId, { title: title.trim(), body: body.trim(), audience, pinned });
+        await callboardApi.updateNotice(props.showId, editing.noticeId, {
+          title: title.trim(),
+          body: body.trim(),
+          audience: custom ? undefined : (audience as Exclude<NoticeAudience, "custom">),
+          pinned: onBoard && pinned,
+        });
         props.onDone("Notice updated");
       } else {
-        await callboardApi.postNotice(props.showId, { title: title.trim(), body: body.trim(), audience, pinned, email });
-        props.onDone(email && n > 0 ? `Posted and emailed to ${people}` : "Posted");
+        await callboardApi.postNotice(props.showId, {
+          title: title.trim(),
+          body: body.trim(),
+          audience,
+          recipients: custom ? (picked?.userIds ?? []) : [],
+          audienceLabel: custom ? picked?.label : undefined,
+          onBoard,
+          pinned: onBoard && pinned,
+          email: sends,
+        });
+        props.onDone(!onBoard ? `Sent to ${people}` : sends && n > 0 ? `Posted and emailed to ${people}` : "Posted");
       }
     } catch (err) {
       setError((err as Error).message);
@@ -386,10 +434,13 @@ function Compose(props: {
 
   const reach = editing
     ? "Changes show on the callboard right away. Nobody is emailed again."
-    : email
-      ? `Goes to ${people} by email, unless they've turned callboard emails off.`
-      : `Shows on the callboard for ${people}. No email.`;
+    : !onBoard
+      ? `Goes to ${people} by email and push, by their own settings. It stays off the callboard; staff can still see it there.`
+      : email
+        ? `Goes to ${people} by email, unless they've turned callboard emails off.`
+        : `Shows on the callboard for ${people}. No email.`;
 
+  const pill = props.phone ? "cb-pill cb-pill-lg" : "cb-pill";
   const audiencePicker = (
     <div className="cb-field">
       <span className="cb-label">{props.phone ? "Send to" : "Who gets it"}</span>
@@ -398,16 +449,73 @@ function Compose(props: {
           <button
             key={a}
             type="button"
-            className={props.phone ? "cb-pill cb-pill-lg" : "cb-pill"}
+            className={pill}
             aria-pressed={audience === a}
-            onClick={() => setAudience(a)}
+            disabled={editing?.audience === "custom"}
+            onClick={() => {
+              setAudience(a);
+              setChoosing(false);
+            }}
           >
             {AUDIENCE_LABEL[a]}
           </button>
         ))}
+        {editing?.audience === "custom" && (
+          <button type="button" className={pill} aria-pressed disabled>
+            {audienceOf(editing)}
+          </button>
+        )}
+        {!editing &&
+          groups.map((g, i) => (
+            <button key={g.label} type="button" className={pill} aria-pressed={picked?.key === `g${i}` && custom} onClick={() => pickGroup(g, i)}>
+              {g.kind === "department" ? `${g.label} dept.` : g.label} ({g.userIds.length})
+            </button>
+          ))}
+        {!editing && (
+          <button
+            type="button"
+            className={pill}
+            aria-pressed={custom && picked?.key === "hand"}
+            onClick={() => {
+              setAudience("custom");
+              setPicked((p) => (p?.key === "hand" ? p : { key: "hand", label: "Picked people", userIds: [] }));
+              setChoosing(true);
+            }}
+          >
+            Pick people…
+          </button>
+        )}
       </div>
+      {choosing && picked?.key === "hand" && (
+        <PeoplePicker
+          members={props.members}
+          selected={picked.userIds}
+          onChange={(userIds) => setPicked({ key: "hand", label: "Picked people", userIds })}
+        />
+      )}
     </div>
   );
+
+  const boardToggle = !editing && (
+    <label className={props.phone ? "cb-toggle" : "check cb-check"}>
+      {props.phone ? (
+        <>
+          <span>
+            <strong>Also post on the callboard</strong>
+            <span>Off sends it by email and push only</span>
+          </span>
+          <input type="checkbox" checked={onBoard} onChange={() => setOnBoard(!onBoard)} />
+        </>
+      ) : (
+        <>
+          <input type="checkbox" checked={onBoard} onChange={() => setOnBoard(!onBoard)} />
+          <span>Also post it on the callboard (off sends it by email and push only)</span>
+        </>
+      )}
+    </label>
+  );
+
+  const postLabel = !onBoard ? `Send to ${people}` : email ? "Post and email it" : "Post it";
 
   if (props.phone) {
     return (
@@ -415,7 +523,7 @@ function Compose(props: {
         title={editing ? "Edit notice" : "New notice"}
         onClose={props.onClose}
         onPost={() => void save()}
-        postLabel={saving ? "..." : editing ? "Save" : "Post"}
+        postLabel={saving ? "..." : editing ? "Save" : onBoard ? "Post" : "Send"}
         ready={ready && !saving}
       >
         {audiencePicker}
@@ -452,20 +560,25 @@ function Compose(props: {
           maxLength={4000}
           aria-label="Message"
         />
-        <span className="cb-label">What {audience === "everyone" ? `all ${n}` : `the ${n} in the ${audience}`} will see</span>
+        <span className="cb-label">
+          What {custom ? `the ${people}` : audience === "everyone" ? `all ${n}` : `the ${n} in the ${audience}`} will see
+        </span>
         <div className="cb-preview">
           <span className="cb-preview-tag">New from {props.author}</span>
           <strong>{title.trim() || "Notice"}</strong>
           <span>{body.trim() || "Your message shows here."}</span>
         </div>
-        <label className="cb-toggle">
-          <span>
-            <strong>Pin to the top</strong>
-            <span>Stays above newer notices</span>
-          </span>
-          <input type="checkbox" checked={pinned} onChange={() => setPinned(!pinned)} />
-        </label>
-        {!editing && (
+        {boardToggle}
+        {onBoard && (
+          <label className="cb-toggle">
+            <span>
+              <strong>Pin to the top</strong>
+              <span>Stays above newer notices</span>
+            </span>
+            <input type="checkbox" checked={pinned} onChange={() => setPinned(!pinned)} />
+          </label>
+        )}
+        {!editing && onBoard && (
           <label className="cb-toggle">
             <span>
               <strong>Email it</strong>
@@ -502,11 +615,14 @@ function Compose(props: {
         <textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} />
       </label>
       {audiencePicker}
-      <label className="check cb-check">
-        <input type="checkbox" checked={pinned} onChange={() => setPinned(!pinned)} />
-        <span>Pin to the top of the callboard</span>
-      </label>
-      {!editing && (
+      {boardToggle}
+      {onBoard && (
+        <label className="check cb-check">
+          <input type="checkbox" checked={pinned} onChange={() => setPinned(!pinned)} />
+          <span>Pin to the top of the callboard</span>
+        </label>
+      )}
+      {!editing && onBoard && (
         <label className="check cb-check">
           <input type="checkbox" checked={email} onChange={() => setEmail(!email)} />
           <span>Email it to the {people} it's for</span>
@@ -518,11 +634,49 @@ function Compose(props: {
         <button type="button" className="btn" onClick={props.onClose}>
           Cancel
         </button>
-        <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void save()}>
-          {saving ? "Saving..." : editing ? "Save changes" : email ? "Post and email it" : "Post it"}
+        <button type="button" className="btn btn-primary" disabled={saving || !ready} onClick={() => void save()}>
+          {saving ? "Saving..." : editing ? "Save changes" : postLabel}
         </button>
       </div>
     </Dialog>
+  );
+}
+
+/** Tick people by hand, grouped cast, crew, staff. */
+function PeoplePicker(props: { members: Member[]; selected: string[]; onChange: (userIds: string[]) => void }) {
+  const chosen = new Set(props.selected);
+  const named = (m: Member) => m.name ?? m.email ?? "";
+  const of = (role: Member["role"]) => props.members.filter((m) => m.role === role).sort((a, b) => named(a).localeCompare(named(b)));
+  const groups: [string, Member[]][] = [
+    ["Cast", of("cast")],
+    ["Crew", of("crew")],
+    ["Staff", of("staff")],
+  ];
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    props.onChange([...next]);
+  };
+  return (
+    <div className="cb-picker">
+      {groups
+        .filter(([, list]) => list.length > 0)
+        .map(([label, list]) => (
+          <fieldset key={label} className="cb-picker-group">
+            <legend>{label}</legend>
+            {list.map((m) => (
+              <label key={m.userId} className="check">
+                <input type="checkbox" checked={chosen.has(m.userId)} onChange={() => toggle(m.userId)} />
+                <span>
+                  {m.name ?? m.email ?? "Invited"}
+                  {m.title ? <span className="cb-picker-sub"> · {m.title}</span> : null}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+    </div>
   );
 }
 

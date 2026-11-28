@@ -4,7 +4,12 @@ import type { NoticeAudience, NoticeView } from "../types";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-export const AUDIENCE_LABEL: Record<NoticeAudience, string> = { everyone: "Everyone", cast: "Cast", crew: "Crew" };
+export const AUDIENCE_LABEL: Record<NoticeAudience, string> = { everyone: "Everyone", cast: "Cast", crew: "Crew", custom: "Picked people" };
+
+/** Who a notice is for, as staff described a picked group ("Called Mon Nov 9, 7:00 PM"). */
+export function audienceOf(n: Pick<NoticeView, "audience" | "audienceLabel">): string {
+  return n.audience === "custom" ? n.audienceLabel || AUDIENCE_LABEL.custom : AUDIENCE_LABEL[n.audience];
+}
 
 /** "Just now", "Today", "Yesterday", "Tuesday" within the week, then "Oct 27". */
 export function postedWhen(stamp: string, now = new Date()): string {

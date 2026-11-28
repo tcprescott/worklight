@@ -166,6 +166,9 @@ class PushDeviceView(Model):
     last_sent_at: str | None = None
 
 
+ContactSharing = Literal["staff", "show"]
+
+
 class User(Model):
     user_id: str
     email: str
@@ -174,6 +177,10 @@ class User(Model):
     prefs: NotifyPrefs = NotifyPrefs()
     # Secret part of the person's calendar feed URL.
     calendar_token: str | None = None
+    # Contact sheet: their phone, and who in their shows sees it and their email. Staff always do;
+    # "show" also shares with the cast and crew. Minors are staff only whatever this says.
+    phone: str | None = None
+    share_contact: ContactSharing = "staff"
 
 
 class Invite(Model):
@@ -702,7 +709,8 @@ class CostumeNeeds(Model):
 
 # ---- Callboard -----------------------------------------------------------------------------------
 
-NoticeAudience = Literal["everyone", "cast", "crew"]
+# custom: the people in Notice.recipients, picked by staff (e.g. everyone called for one call).
+NoticeAudience = Literal["everyone", "cast", "crew", "custom"]
 
 
 class Notice(Model):
@@ -712,6 +720,11 @@ class Notice(Model):
     title: str
     body: str
     audience: NoticeAudience = "everyone"
+    # For a custom audience: who it's for, and how staff described them ("Called Thu 7 PM").
+    recipients: list[str] = []
+    audience_label: str | None = None
+    # False for a message sent by email and push only: cast and crew don't see it on the board.
+    on_board: bool = True
     pinned: bool = False
     author_id: str
     created_at: str
