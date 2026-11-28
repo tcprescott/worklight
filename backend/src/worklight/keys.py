@@ -1,7 +1,7 @@
 """Single-table key layout. See the spec's data model section.
 
 THEATER#<id>   META              theater
-THEATER#<id>   SHOW#<showId>     show
+THEATER#<id>   SHOW#<showId>     show                (GSI1: SHOWS#ACTIVE / SHOW#<showId> until archived)
 THEATER#<id>   ADMIN#<userId>    theater admin       (GSI1: USER#<userId> / THEATER#<id>)
 SHOW#<showId>  META              pointer to the show's theater
 SHOW#<showId>  MEMBER#<userId>   show membership     (GSI1: USER#<userId> / SHOW#<showId>)
@@ -38,6 +38,7 @@ OAUTHTOKEN#<hash> META            access token -> userId, connection keyId (TTL)
 THEATER#<id>   STOCK#<itemId>    costume or prop the company owns
 THEATER#<id>   KEEPER#<userId>   costume/props stock keeper   (GSI1: USER#<userId> / KEEPER#<id>)
 RATE#<keyId>#<minute>  META      API key request count for one minute (TTL)
+MIGRATION#<name>  META            a one-time data fix that has run
 """
 
 import re
@@ -99,6 +100,18 @@ def theater_admin(theater_id: str, user_id: str) -> Key:
 
 def show(theater_id: str, show_id: str) -> Key:
     return {"PK": f"THEATER#{theater_id}", "SK": f"SHOW#{show_id}"}
+
+
+ACTIVE_SHOWS_GSI = "SHOWS#ACTIVE"
+
+
+def active_show_index(show_id: str) -> Key:
+    """GSI1 attributes on a show that isn't archived, so the reminder job lists live shows in one Query."""
+    return {"GSI1PK": ACTIVE_SHOWS_GSI, "GSI1SK": f"SHOW#{show_id}"}
+
+
+def migration(name: str) -> Key:
+    return {"PK": f"MIGRATION#{name}", "SK": "META"}
 
 
 def show_pointer(show_id: str) -> Key:

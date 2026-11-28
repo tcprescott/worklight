@@ -9,6 +9,7 @@ import boto3
 from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
 
 from worklight import keys
+from worklight.ids import now_iso
 from worklight.models import (
     Act,
     ApiKey,
@@ -92,6 +93,14 @@ def _raw_from_ddb(item: dict[str, Any]) -> dict[str, Any]:
 
 def _item(key: keys.Key, kind: str, record: Model) -> dict[str, Any]:
     return {**key, "entity": kind, **record.to_item()}
+
+
+def _show_item(show: Show) -> dict[str, Any]:
+    """A show's item, listed in GSI1 while it isn't archived. Archiving rewrites the item without them."""
+    key = keys.show(show.theater_id, show.show_id)
+    if show.status != "archived":
+        key = {**key, **keys.active_show_index(show.show_id)}
+    return _item(key, "show", show)
 
 
 def _chunks[T](items: list[T], size: int) -> Iterable[list[T]]:
@@ -464,14 +473,14 @@ class DynamoStore:
         }
         self.db.transact_write_items(
             TransactItems=[
-                self._tx_put(_item(keys.show(show.theater_id, show.show_id), "show", show), new=True),
+                self._tx_put(_show_item(show), new=True),
                 self._tx_put(pointer),
                 self._tx_put(_item(keys.member(creator.show_id, creator.user_id), "member", creator)),
             ]
         )
 
     def put_show(self, show: Show) -> None:
-        self._put_item(keys.show(show.theater_id, show.show_id), "show", show)
+        self.db.put_item(**self._put(_show_item(show)))
 
     def get_show(self, show_id: str) -> Show | None:
         pointer = self._get(keys.show_pointer(show_id))
@@ -637,21 +646,40 @@ class DynamoStore:
     def delete_call(self, show_id: str, date: str, call_id: str) -> None:
         self._delete(keys.call(show_id, date, call_id))
 
-    def all_shows(self) -> list[Show]:
-        """Every show in every company, for the hourly reminder job. A Scan, fine at this table's size."""
+    def active_shows(self) -> list[Show]:
+        """Every show that isn't archived, in every company, for the hourly reminder job. One Query on GSI1,
+        so its cost follows the number of live shows, not everything ever stored."""
+        self._index_existing_shows()
+        return [
+            Show.model_validate(i)
+            for i in self._query_all(keys.ACTIVE_SHOWS_GSI, keys.SHOW_PREFIX, index="GSI1")
+        ]
+
+    def _index_existing_shows(self) -> None:
+        """Shows saved before the active-shows index existed aren't in it. The first run after deploy finds
+        them with one Scan, rewrites them with their index attributes, and leaves a marker so this never
+        runs again."""
+        marker = keys.migration("active-shows-index")
+        if self._get(marker):
+            return
         params: dict[str, Any] = {
             "TableName": self.table,
             "FilterExpression": "#e = :show",
             "ExpressionAttributeNames": {"#e": "entity"},
             "ExpressionAttributeValues": {":show": {"S": "show"}},
         }
-        out: list[Show] = []
         while True:
             res = self.db.scan(**params)
-            out.extend(Show.model_validate(_from_ddb(i)) for i in res.get("Items", []))
+            for item in res.get("Items", []):
+                show = Show.model_validate(_from_ddb(item))
+                if show.status != "archived" and "GSI1PK" not in item:
+                    self.put_show(show)
             if "LastEvaluatedKey" not in res:
-                return out
+                break
             params["ExclusiveStartKey"] = res["LastEvaluatedKey"]
+        self.db.put_item(
+            TableName=self.table, Item=_to_ddb({**marker, "entity": "migration", "ranAt": now_iso()})
+        )
 
     # ---- callboard ----------------------------------------------------------------------------
 
