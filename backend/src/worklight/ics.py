@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from worklight.ids import now_iso
 
-PRODID = "-//Worklight//Rehearsal calls//EN"
+PRODID = r"-//Places\, Please//Rehearsal calls//EN"  # the comma is escaped, as iCalendar text requires
 
 
 def _escape(value: str) -> str:

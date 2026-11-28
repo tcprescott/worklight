@@ -1,7 +1,7 @@
 [project]
 name = "worklight-backend"
 version = "0.1.0"
-description = "Worklight API and Cognito triggers (FastAPI on AWS Lambda)"
+description = "Places, Please API and Cognito triggers (FastAPI on AWS Lambda)"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.120",

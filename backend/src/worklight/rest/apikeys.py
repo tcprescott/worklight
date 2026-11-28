@@ -32,7 +32,7 @@ def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
 
 
 def connections_router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
-    """Apps, such as Claude, that someone signed in to with their Worklight account."""
+    """Apps, such as Claude, that someone signed in to with their Places, Please account."""
     r = APIRouter(prefix=base + "/me/connections")
     CurrentUser = Annotated[User, Depends(current_user)]
 

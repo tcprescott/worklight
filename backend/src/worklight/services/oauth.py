@@ -1,6 +1,6 @@
-"""Sign in to Worklight from an app such as Claude (OAuth 2.1 with PKCE, as MCP expects).
+"""Sign in to Places, Please from an app such as Claude (OAuth 2.1 with PKCE, as MCP expects).
 
-Worklight is its own authorization server for /mcp. An app registers itself (dynamic client registration),
+Places, Please is its own authorization server for /mcp. An app registers itself (dynamic client registration),
 sends the person to /connect in the web app, where they sign in as usual and allow it, and then swaps the
 one-time code for tokens. Each approval becomes a "connection": an ApiKeyRecord of kind "connection" under
 the person, whose secret is the current refresh token. Access tokens last an hour; refresh tokens rotate on
@@ -59,7 +59,7 @@ def protected_resource_metadata(ctx: Ctx) -> dict[str, Any]:
         "resource": resource_url(ctx),
         "authorization_servers": [_origin(ctx)],
         "bearer_methods_supported": ["header"],
-        "resource_name": "Worklight",
+        "resource_name": "Places, Please",
     }
 
 
@@ -162,7 +162,7 @@ def _checked(ctx: Ctx, req: AuthorizeRequest) -> OAuthClient:
     """Problems here can't be sent back to the app (the redirect itself may be wrong), so they're shown."""
     client = ctx.store.get_oauth_client(req.client_id)
     if not client:
-        raise Invalid("This app isn't registered with Worklight. Try connecting again from the app.")
+        raise Invalid("This app isn't registered with Places, Please. Try connecting again from the app.")
     if req.redirect_uri not in client.redirect_uris:
         raise Invalid("This sign-in link doesn't match the app. Try connecting again from the app.")
     return client
@@ -175,7 +175,7 @@ def _problem(ctx: Ctx, req: AuthorizeRequest) -> tuple[str, str] | None:
     if not req.code_challenge or req.code_challenge_method != "S256":
         return "invalid_request", "PKCE with code_challenge_method=S256 is required"
     if req.resource and req.resource.rstrip("/") not in (resource_url(ctx), _origin(ctx)):
-        return "invalid_target", "Worklight can only sign apps in to its own MCP server"
+        return "invalid_target", "Places, Please can only sign apps in to its own MCP server"
     return None
 
 

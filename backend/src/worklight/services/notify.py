@@ -72,9 +72,9 @@ def feed(ctx: Ctx, token: str) -> str:
     user_id = ctx.store.get_feed_user_id(token)
     user = ctx.store.get_user(user_id) if user_id else None
     if not user or user.calendar_token != token:
-        raise NotFound("This calendar link has been replaced. Get the new one in Worklight.")
+        raise NotFound("This calendar link has been replaced. Get the new one in Places, Please.")
     calls = my_calls(ctx, user, include_past=True)
-    return ics.calendar("Worklight calls", (_event(ctx, c) for c in calls))
+    return ics.calendar("Places, Please calls", (_event(ctx, c) for c in calls))
 
 
 def call_ics(ctx: Ctx, user: User, call_id: str) -> str:

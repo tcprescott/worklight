@@ -46,7 +46,7 @@ class SesMailer:
 def _layout(heading: str, body: str, button_label: str, url: str) -> str:
     return f"""<!doctype html><html><body style="margin:0;background:#FAF7F2">
 <div style="font-family:'IBM Plex Sans',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:28px 20px;color:#1E1A16">
-<p style="margin:0 0 20px;font-family:Georgia,serif;font-weight:700;font-size:18px;color:#221D1A">Worklight</p>
+<p style="margin:0 0 20px;font-family:Georgia,serif;font-weight:700;font-size:18px;color:#221D1A">Places, Please</p>
 <h2 style="margin:0 0 12px;font-family:Georgia,serif;font-size:24px">{escape(heading)}</h2>
 <p style="line-height:1.5;margin:0 0 20px">{body}</p>
 <p style="margin:0 0 24px"><a href="{escape(url)}" style="display:inline-block;background:#6D3B8E;color:#fff;padding:13px 22px;border-radius:6px;text-decoration:none;font-weight:700">{escape(button_label)}</a></p>
@@ -60,9 +60,9 @@ def magic_link_email(to: str, url: str) -> Email:
     )
     return Email(
         to=to,
-        subject="Your Worklight sign-in link",
-        text=f"Sign in to Worklight:\n\n{url}\n\n{note}",
-        html=_layout("Sign in to Worklight", escape(note), "Sign in", url),
+        subject="Your Places, Please sign-in link",
+        text=f"Sign in to Places, Please:\n\n{url}\n\n{note}",
+        html=_layout("Sign in to Places, Please", escape(note), "Sign in", url),
     )
 
 
@@ -72,9 +72,9 @@ def invite_email(
     hello = f"Hi {invitee_name.split()[0]}, " if invitee_name else ""
     return Email(
         to=to,
-        subject=f"You're invited to {show_name} on Worklight",
+        subject=f"You're invited to {show_name} on Places, Please",
         text=(
-            f"{hello}{inviter_name} invited you to {show_name} on Worklight, where you will enter your "
+            f"{hello}{inviter_name} invited you to {show_name} on Places, Please, where you will enter your "
             "conflicts "
             f"and see your rehearsal calls.\n\nThis link signs you in and takes you to the show:\n{url}\n\n"
             "This invite expires in 30 days."
@@ -82,7 +82,7 @@ def invite_email(
         html=_layout(
             f"Join {show_name}",
             f"{escape(hello)}{escape(inviter_name)} invited you to <strong>{escape(show_name)}</strong> on "
-            "Worklight, where you'll enter your conflicts and see your rehearsal calls. The button signs you "
+            "Places, Please, where you'll enter your conflicts and see your rehearsal calls. The button signs you "
             "in, no password needed. This invite expires in 30 days.",
             "Join the show",
             url,
@@ -114,16 +114,16 @@ def conflicts_reminder_email(
 def admin_added_email(to: str, theater_name: str, sender_name: str, url: str) -> Email:
     return Email(
         to=to,
-        subject=f"You're now an admin of {theater_name} on Worklight",
+        subject=f"You're now an admin of {theater_name} on Places, Please",
         text=(
-            f"{sender_name} made you a company admin of {theater_name} on Worklight. You can see and run "
+            f"{sender_name} made you a company admin of {theater_name} on Places, Please. You can see and run "
             f"every show.\n\n{url}"
         ),
         html=_layout(
             f"Welcome to {theater_name}",
             f"{escape(sender_name)} made you a company admin of <strong>{escape(theater_name)}</strong>. You "
             "can see and run every show, add shows, and manage staff.",
-            "Open Worklight",
+            "Open Places, Please",
             url,
         ),
     )

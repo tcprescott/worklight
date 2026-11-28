@@ -1,4 +1,4 @@
-"""MCP at /mcp (stateless Streamable HTTP, JSON responses). Apps sign in with a Worklight account (see
+"""MCP at /mcp (stateless Streamable HTTP, JSON responses). Apps sign in with a Places, Please account (see
 worklight.services.oauth) or send an API key.
 
 Lets an assistant read a company's shows, breakdowns, conflicts and schedule, suggest scenes for a night,
@@ -21,7 +21,7 @@ from worklight.services.base import Ctx, ServiceError
 _principal: ContextVar[KeyPrincipal] = ContextVar("worklight_mcp_principal")
 
 INSTRUCTIONS = (
-    "Worklight schedules rehearsals for a community theater company. Dates are YYYY-MM-DD and times HH:MM in "
+    "Places, Please schedules rehearsals for a community theater company. Dates are YYYY-MM-DD and times HH:MM in "
     "the show's timezone. Start with list_shows. When signed in as a person, you can do what they can "
     "do in the app: use my_calls and my_line_notes for an actor's own schedule and notes. Conflicts: hard "
     "means can't come, soft means would rather not, partial means arriving late or leaving early, "
@@ -30,7 +30,7 @@ INSTRUCTIONS = (
 
 
 def build_server(ctx: Ctx) -> MCPServer[Any]:
-    mcp: MCPServer[Any] = MCPServer("Worklight", instructions=INSTRUCTIONS, version="1")
+    mcp: MCPServer[Any] = MCPServer("Places, Please", instructions=INSTRUCTIONS, version="1")
     mcp_tools.register_all(mcp_tools.Tools(mcp, ctx, _principal.get))
     return mcp
 

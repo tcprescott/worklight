@@ -116,7 +116,7 @@ def test_devices_can_be_added_tested_and_removed(call: Client, pusher: FakePush)
     assert "endpoint" not in devices[0]
 
     assert call.ok(me, "POST", "/api/me/push/test", {"deviceId": phone}) == {"sent": 1}
-    assert pusher.titles_for(FCM + "phone") == ["Worklight test"]
+    assert pusher.titles_for(FCM + "phone") == ["Places, Please test"]
     assert pusher.titles_for(FCM + "laptop") == []
 
     # Someone else can't remove Maya's device.

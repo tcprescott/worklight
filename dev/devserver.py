@@ -144,7 +144,7 @@ def build(seeded: bool, app_url: str) -> Any:
         email = normalize_email(body.email)
         url = f"{app_url}/auth/magic?{urlencode({'email': email, 'code': 'dev', 'next': body.next})}"
         outbox.send(
-            Email(to=email, subject="Your Worklight sign-in link", text=f"Sign in:\n\n{url}", html=url)
+            Email(to=email, subject="Your Places, Please sign-in link", text=f"Sign in:\n\n{url}", html=url)
         )
         return {"step": "email-sent"}
 

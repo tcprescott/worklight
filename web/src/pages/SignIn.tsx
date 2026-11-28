@@ -102,7 +102,7 @@ export function SignIn(props: {
         </div>
       ) : (
         <div className="stack-sm">
-          <h1 className="title-md">{props.heading ?? "Sign in to Worklight"}</h1>
+          <h1 className="title-md">{props.heading ?? "Sign in to Places, Please"}</h1>
           <p className="lede">Your rehearsal calls, conflicts and show notices in one place.</p>
         </div>
       )}

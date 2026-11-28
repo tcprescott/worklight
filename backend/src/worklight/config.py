@@ -53,7 +53,7 @@ def get_pusher() -> Pusher:
                 Value=pem,
                 Type="SecureString",
                 Overwrite=False,
-                Description="Worklight web push (VAPID) private key. Replacing it ends every subscription.",
+                Description="Places, Please web push (VAPID) private key. Replacing it ends every subscription.",
             )
         except ssm.exceptions.ParameterAlreadyExists:
             pem = ssm.get_parameter(Name=name, WithDecryption=True)["Parameter"]["Value"]

@@ -391,7 +391,7 @@ class StrikeTask(Model):
     assignee_ids: list[str] = []
     done_at: str | None = None
     done_by: str | None = None
-    # Set on the tasks Worklight keeps for returning costumes and props: "restock" for company stock, or
+    # Set on the tasks Places, Please keeps for returning costumes and props: "restock" for company stock, or
     # "lender:<name>" for everything rented or borrowed from one place. Ticking it off marks those returned.
     return_key: str | None = None
     created_at: str
@@ -605,7 +605,7 @@ class NoticeRead(Model):
 
 ApiKeyScope = Literal["read", "write"]
 # company: made by a company admin, acts as them across the company.
-# connection: an app (such as Claude) someone signed in to with their Worklight account; acts as them.
+# connection: an app (such as Claude) someone signed in to with their Places, Please account; acts as them.
 ApiKeyKind = Literal["company", "connection"]
 
 

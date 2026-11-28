@@ -136,7 +136,7 @@ def principal_for(ctx: Ctx, authorization: str | None) -> KeyPrincipal:
     scheme, _, secret = (authorization or "").partition(" ")
     secret = secret.strip()
     if scheme.lower() != "bearer" or not secret.startswith((SECRET_PREFIX, oauth.ACCESS_PREFIX)):
-        raise Unauthorized("Sign in with Worklight, or send an API key as Authorization: Bearer wl_...")
+        raise Unauthorized("Sign in with Places, Please, or send an API key as Authorization: Bearer wl_...")
     if secret.startswith(oauth.ACCESS_PREFIX):
         record = oauth.connection_for_access_token(ctx, secret)
         if not record:

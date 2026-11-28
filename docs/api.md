@@ -1,9 +1,9 @@
-# Worklight public APIs
+# Places, Please public APIs
 
 Company admins make API keys on the Staff and admins page. A key belongs to one company and acts as the
 admin who made it, limited to that company's shows. A **read** key can only read; a **read and write** key
 can also build and publish schedules and post notices. Keys stop working when revoked or when the admin
-who made them stops being an admin. The secret (`wl_...`) is shown once; Worklight stores only its hash.
+who made them stops being an admin. The secret (`wl_...`) is shown once; Places, Please stores only its hash.
 
 Send it on every request:
 

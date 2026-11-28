@@ -1,4 +1,6 @@
-# Worklight
+# Places, Please
+
+Places, Please is show management for community theaters and schools.
 
 Low-cost rehearsal scheduling for community theater. Directors break a script into scenes, cast and crew enter
 conflicts from their phones, and everyone gets their calls in their own calendar.

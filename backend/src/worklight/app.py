@@ -1,4 +1,4 @@
-"""The Worklight HTTP API. One FastAPI app; Mangum adapts it to API Gateway in handlers/api.py.
+"""The Places, Please HTTP API. One FastAPI app; Mangum adapts it to API Gateway in handlers/api.py.
 
 Routes are thin: they parse input and call the service layer (worklight.services), which holds every
 feature and permission check.
@@ -62,7 +62,7 @@ def _validation_message(exc: RequestValidationError) -> str:
 
 def create_app(ctx: Ctx) -> FastAPI:
     app = FastAPI(
-        title="Worklight API", version="1", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json"
+        title="Places, Please API", version="1", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json"
     )
 
     @app.exception_handler(ServiceError)

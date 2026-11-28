@@ -124,7 +124,7 @@ def test_mcp(call: Client, mailer: FakeMailer) -> None:
         "initialize",
         {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
     )
-    assert init["result"]["serverInfo"]["name"] == "Worklight"
+    assert init["result"]["serverInfo"]["name"] == "Places, Please"
     tools = {t["name"] for t in rpc("tools/list")["result"]["tools"]}
     assert {"list_shows", "get_schedule", "suggest_scenes", "publish_schedule"} <= tools
     listed = rpc("tools/call", {"name": "list_shows", "arguments": {}})

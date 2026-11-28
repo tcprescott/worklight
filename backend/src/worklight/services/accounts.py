@@ -6,7 +6,7 @@ from worklight.services.base import Ctx, Unauthorized, text, user_for_email
 
 
 def user_from_claims(ctx: Ctx, claims: dict[str, Any]) -> User:
-    """Maps the verified email in the ID token to a Worklight user, creating one on first sign-in."""
+    """Maps the verified email in the ID token to a Places, Please user, creating one on first sign-in."""
     raw_email = claims.get("email")
     verified = claims.get("email_verified") in (True, "true")
     if not isinstance(raw_email, str) or not raw_email or not verified:

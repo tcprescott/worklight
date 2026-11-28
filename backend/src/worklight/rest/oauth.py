@@ -1,4 +1,4 @@
-"""Signing apps such as Claude in with a Worklight account. See worklight.services.oauth.
+"""Signing apps such as Claude in with a Places, Please account. See worklight.services.oauth.
 
 The discovery documents, registration, token and revocation endpoints are public (apps call them before
 anyone has signed in). The two /api/oauth routes back the /connect page and need the person signed in.

@@ -145,7 +145,7 @@ def remove_device(ctx: Ctx, user: User, device_id: str) -> None:
 
 def send_test(ctx: Ctx, user: User, body: TestPushBody) -> TestPushResult:
     message = PushMessage(
-        title="Worklight test",
+        title="Places, Please test",
         body="Push notifications are working on this device.",
         url=ctx.link("/account"),
         tag="test",
