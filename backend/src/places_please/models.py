@@ -966,3 +966,37 @@ class CallGoal(Model):
     done_by: str | None = None
     created_at: str
     updated_at: str
+
+
+# ---- Prompt book ---------------------------------------------------------------------------------
+
+# lx = lights, sq = sound, fly = rail, deck = shifts and other deck cues, spot = follow spots.
+CueDept = Literal["lx", "sq", "fly", "deck", "spot", "video", "other"]
+
+
+class Cue(Model):
+    """One cue in the stage manager's prompt book, placed by script page and the line it's called on.
+
+    Cues run in `position` order (script order). Neighbouring cues on the same page and line are called
+    together ("GO LX 47 and SQ F")."""
+
+    SHOW_PREFIX = "CUE#"
+
+    cue_id: str
+    show_id: str
+    dept: CueDept
+    # As the SM calls it: "47", "47.5", "F".
+    number: str
+    # Script page as printed, e.g. "38" or "38a".
+    page: str | None = None
+    scene_id: str | None = None
+    # The standby/GO line or moment, e.g. "…couched in flowers." or "On Titania's exit".
+    line: str | None = None
+    # What happens, e.g. "Fade to night, 8 count".
+    action: str | None = None
+    note: str | None = None
+    # A scene shift this deck cue calls, from the shifts tracker.
+    shift_id: str | None = None
+    position: float
+    created_at: str
+    updated_at: str
