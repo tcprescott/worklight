@@ -19,17 +19,19 @@ from worklight.webpush import is_push_endpoint
 
 log = logging.getLogger(__name__)
 
-Topic = Literal["reminders", "changes", "notices"]
+Topic = Literal["reminders", "changes", "notices", "reports"]
 
 _EMAIL_PREF: dict[Topic, str] = {
     "reminders": "email_reminders",
     "changes": "change_emails",
     "notices": "notice_emails",
+    "reports": "report_emails",
 }
 _PUSH_PREF: dict[Topic, str] = {
     "reminders": "push_reminders",
     "changes": "push_changes",
     "notices": "push_notices",
+    "reports": "push_reports",
 }
 
 # Plenty for a person's phone, laptop and tablet; stops a script filling the table.

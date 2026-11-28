@@ -91,6 +91,7 @@ const PREF_ROWS: { label: string; hint: string; email: keyof NotifyPrefs; push: 
   { label: "Day-before reminders", hint: "The time, the place, and what to bring", email: "emailReminders", push: "pushReminders" },
   { label: "Schedule changes", hint: "A call you're in moves, changes, or is cancelled", email: "changeEmails", push: "pushChanges" },
   { label: "Callboard notices", hint: "Stage management posts a notice for you", email: "noticeEmails", push: "pushNotices" },
+  { label: "Rehearsal reports", hint: "Staff and crew: the nightly report, your department's notes first", email: "reportEmails", push: "pushReports" },
 ];
 
 /** How each kind of message reaches the person: an Email and a Push column. Each box saves right away. */
