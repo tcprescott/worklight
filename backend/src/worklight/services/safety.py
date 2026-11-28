@@ -37,7 +37,7 @@ from worklight.services.base import (
     text,
 )
 from worklight.services.schedule import _load_cast, content_of
-from worklight.services.tech import ATTENDANCE_TYPES, local_now
+from worklight.services.tech import ALWAYS_CALLED, local_now
 
 LOG_TTL_SECONDS = 365 * 24 * 60 * 60
 
@@ -193,7 +193,7 @@ def show_safety(ctx: Ctx, user: User, show_id: str) -> ShowSafetyPage:
     if minors:
         cast, _ = _load_cast(ctx, access.show)
         for call in ctx.store.list_calls(show_id, today, today):
-            content = call.published or (content_of(call) if call.type in ATTENDANCE_TYPES else None)
+            content = call.published or (content_of(call) if call.type in ALWAYS_CALLED else None)
             if not content:
                 continue
             for uid, entry in cast.called(content).items():

@@ -90,7 +90,7 @@ export type StaffTab =
   | "breakdown"
   | "people"
   | "safety"
-  | "tech"
+  | "attendance"
   | "callboard"
   | "notes"
   | "costumes"
@@ -104,7 +104,7 @@ interface Tab {
   path: string;
 }
 
-/** Tabs that exist so far. Tech shows from 7 days before tech week through closing. */
+/** Tabs that exist so far. */
 export function staffTabs(view: ShowView): Tab[] {
   const id = view.show.showId;
   const tabs: Tab[] = [
@@ -116,7 +116,7 @@ export function staffTabs(view: ShowView): Tab[] {
   tabs.push({ id: "callboard", label: "Callboard", icon: "megaphone", path: `/shows/${id}/callboard` });
   tabs.push({ id: "notes", label: "Notes", icon: "edit", path: `/shows/${id}/notes` });
   tabs.push({ id: "costumes", label: "Costumes", icon: "hanger", path: `/shows/${id}/costumes` });
-  if (view.show.techStart) tabs.push({ id: "tech", label: "Tech week", icon: "target", path: `/shows/${id}/tech` });
+  tabs.push({ id: "attendance", label: "Attendance", icon: "target", path: `/shows/${id}/attendance` });
   // Strike shows from a week before tech (or opening, or closing) on.
   const from = view.show.techStart ?? view.show.openingDate ?? view.show.endDate;
   if (todayIso() >= addDays(from, -7)) tabs.push({ id: "strike", label: "Strike", icon: "check", path: `/shows/${id}/strike` });
