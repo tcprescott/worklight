@@ -7,8 +7,8 @@ interface Session {
   expiresAt: number;
 }
 
-const SESSION_KEY = "worklight.session";
-const PKCE_KEY = "worklight.pkce";
+const SESSION_KEY = "places-please.session";
+const PKCE_KEY = "places-please.pkce";
 
 function readSession(): Session | undefined {
   try {

@@ -84,7 +84,7 @@ export function deviceLabel(): string {
         : /Safari\//.test(ua)
           ? "Safari"
           : "Browser";
-  return isIos() && isStandalone() ? `Worklight on ${os}` : `${browser} on ${os}`;
+  return isIos() && isStandalone() ? `Places, Please on ${os}` : `${browser} on ${os}`;
 }
 
 /**
@@ -97,7 +97,7 @@ export async function turnOnPush(publicKey: string): Promise<string> {
   if (permission !== "granted") {
     throw new Error(
       permission === "denied"
-        ? "Notifications are blocked for Worklight. Allow them in your browser's site settings, then try again."
+        ? "Notifications are blocked for Places, Please. Allow them in your browser's site settings, then try again."
         : "Notifications weren't allowed.",
     );
   }

@@ -2,7 +2,7 @@
 
 import pytest
 
-from worklight.models import (
+from places_please.models import (
     Act,
     Appearance,
     Character,
@@ -17,7 +17,7 @@ from worklight.models import (
     User,
     WeeklyConflict,
 )
-from worklight.store import DynamoStore
+from places_please.store import DynamoStore
 
 
 @pytest.fixture
@@ -190,6 +190,6 @@ def test_shows_saved_before_the_index_are_added_once(dynamo: DynamoStore) -> Non
 
 
 def _ddb(item: dict[str, object]) -> dict[str, object]:
-    from worklight.store import _to_ddb
+    from places_please.store import _to_ddb
 
     return _to_ddb(item)

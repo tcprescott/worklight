@@ -2,13 +2,13 @@ from datetime import UTC, datetime
 
 import pytest
 
+from places_please import clock
+from places_please.services.base import Ctx
+from places_please.services.notify import send_reminders
+from places_please.store import DynamoStore
 from tests.client import DIRECTOR, Client
 from tests.fakes import FakeMailer
 from tests.test_schedule import _show
-from worklight import clock
-from worklight.services.base import Ctx
-from worklight.services.notify import send_reminders
-from worklight.store import DynamoStore
 
 WEEK = {"from": "2026-11-09", "to": "2026-11-15"}
 
@@ -61,7 +61,7 @@ def test_day_before_reminders_go_once(
     call.ok(DIRECTOR, "POST", f"{show['base']}/schedule/2026-11-09/scenes", {"sceneId": show["s1"]})
     call.ok(DIRECTOR, "POST", f"{show['base']}/schedule/publish", WEEK)
     call.ok("jay@example.org", "PATCH", "/api/me", {"prefs": {"emailReminders": False}})
-    ctx = Ctx(store=store, mailer=mailer, app_url="https://worklight.test")
+    ctx = Ctx(store=store, mailer=mailer, app_url="https://places-please.test")
     mailer.sent.clear()
 
     # 7:00 PM Monday in Chicago is 01:00 UTC Tuesday. Two days out: nothing yet.
@@ -81,13 +81,13 @@ def test_calendar_feed(call: Client, mailer: FakeMailer) -> None:
     call.ok(DIRECTOR, "POST", f"{show['base']}/schedule/publish", WEEK)
 
     links = call.ok("maya@example.org", "GET", "/api/me/calendar")
-    assert links["webcalUrl"].startswith("webcal://worklight.test/api/public/calendar/")
+    assert links["webcalUrl"].startswith("webcal://places-please.test/api/public/calendar/")
     assert call.ok("maya@example.org", "GET", "/api/me/calendar") == links
-    path = links["url"].removeprefix("https://worklight.test")
+    path = links["url"].removeprefix("https://places-please.test")
     status, body = call(None, "GET", path)
     assert status == 200, (path, body)
     assert "BEGIN:VCALENDAR" in body and "\r\n" in body
-    assert f"UID:{made['callId']}@worklight" in body
+    assert f"UID:{made['callId']}@places-please" in body
     # 7:00 PM Chicago is 01:00 UTC the next day; Maya's block ends at 7:50.
     assert "DTSTART:20261110T010000Z" in body and "DTEND:20261110T015000Z" in body
     assert "SUMMARY:Our Town: 1.1 Theseus's palace" in body
@@ -144,7 +144,7 @@ def test_callboard(call: Client, mailer: FakeMailer) -> None:
 
 
 def test_ics_lines_fold_at_75_octets_without_splitting_characters() -> None:
-    from worklight.ics import _fold
+    from places_please.ics import _fold
 
     lines = _fold("DESCRIPTION:" + "é" * 100)
     assert all(len(line.encode()) <= 75 for line in lines)

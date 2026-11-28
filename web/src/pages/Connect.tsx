@@ -26,7 +26,7 @@ function requestFrom(search: string): AuthorizeRequest | undefined {
 }
 
 /**
- * /connect: an app such as Claude sends someone here to sign in with their Worklight account.
+ * /connect: an app such as Claude sends someone here to sign in with their Places, Please account.
  * They're signed in by the time this shows; they say yes or no, and go back to the app.
  */
 export function Connect(props: { search: string }) {
@@ -60,8 +60,8 @@ export function Connect(props: { search: string }) {
     body = (
       <>
         <div className="stack-sm">
-          <h1 className="title-md">Connect {info.clientName} to Worklight?</h1>
-          <p className="lede">{info.clientName} will be able to do what you can do in Worklight, as you, in every show you're in.</p>
+          <h1 className="title-md">Connect {info.clientName} to Places, Please?</h1>
+          <p className="lede">{info.clientName} will be able to do what you can do in Places, Please, as you, in every show you're in.</p>
         </div>
         <ul className="connect-list">
           <li>Read your calls, conflicts and callboard</li>
