@@ -229,7 +229,7 @@ class WorklightStack(Stack):
         create_challenge = fn("CreateAuthChallengeFunction", "auth.create_auth_challenge", sends_email=True)
         verify_challenge = fn("VerifyAuthChallengeFunction", "auth.verify_auth_challenge", sends_email=False)
 
-        # Hourly: the day-before call reminders. One Query for active shows plus a Query per show for its calls.
+        # Hourly: the day-before call reminders. One Query for live shows, then one per show for its calls.
         reminders_fn = fn("RemindersFunction", "jobs.reminders", sends_email=True, timeout=120)
         events.Rule(
             self,
