@@ -49,8 +49,8 @@ def rights(ctx: Ctx, user: User, theater_id: str) -> StockRights:
     if not (r.view_costumes and r.view_props):
         for m in ctx.store.list_memberships(user.user_id):
             if m.theater_id == theater_id:
-                r.view_costumes = r.view_costumes or m.costume_access
-                r.view_props = r.view_props or m.props_access
+                r.view_costumes = r.view_costumes or m.has("costumes")
+                r.view_props = r.view_props or m.has("props")
     if not (r.view_costumes or r.view_props):
         raise Forbidden(
             "Only the company's keepers, admins and people with costume or props access see stock"

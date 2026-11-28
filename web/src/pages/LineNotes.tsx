@@ -1,6 +1,7 @@
+import { api } from "../api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ShowPageProps } from "../App";
-import { api } from "../api";
+import { lineNotesApi } from "../features/linenotes/api";
 import { longDate, shortDate, todayIso } from "../lib/dates";
 import { firstName } from "../lib/people";
 import { Link, navigate } from "../router";
@@ -51,7 +52,7 @@ export function LineNotesPage(props: ShowPageProps) {
   const [error, setError] = useState<string>();
   const load = useCallback(async () => {
     try {
-      setHome(await api.lineNotes(showId));
+      setHome(await lineNotesApi.lineNotes(showId));
       setError(undefined);
     } catch (err) {
       setError((err as Error).message);
@@ -98,7 +99,7 @@ function SetList(props: ShowPageProps & { home: LineNotesHome }) {
     setBusy(true);
     setError(undefined);
     try {
-      const made = await api.createLineNoteSet(show.showId, { date, title: title.trim() || "Run" });
+      const made = await lineNotesApi.createLineNoteSet(show.showId, { date, title: title.trim() || "Run" });
       navigate(`/shows/${show.showId}/notes/${made.setId}`);
     } catch (err) {
       setError((err as Error).message);
@@ -176,7 +177,7 @@ function TakeNotes(props: ShowPageProps & { home: LineNotesHome; setId: string; 
 
   const load = useCallback(async () => {
     try {
-      setDetail(await api.lineNoteSet(showId, props.setId));
+      setDetail(await lineNotesApi.lineNoteSet(showId, props.setId));
       setError(undefined);
     } catch (err) {
       setError((err as Error).message);
@@ -197,7 +198,7 @@ function TakeNotes(props: ShowPageProps & { home: LineNotesHome; setId: string; 
   const remove = async (note: LineNoteView) => {
     setDetail((d) => (d ? { ...d, notes: d.notes.filter((n) => n.noteId !== note.noteId) } : d));
     try {
-      await api.deleteLineNote(showId, props.setId, note.noteId);
+      await lineNotesApi.deleteLineNote(showId, props.setId, note.noteId);
     } catch (err) {
       showToast(`Couldn't remove that: ${(err as Error).message}`);
     }
@@ -289,7 +290,7 @@ function NoteEntry(props: {
     setBusy(true);
     setError(undefined);
     try {
-      await api.addLineNotes(props.showId, props.setId, [
+      await lineNotesApi.addLineNotes(props.showId, props.setId, [
         {
           actorId,
           charId: charId ?? null,
@@ -432,7 +433,7 @@ function Release(props: {
     setBusy(true);
     setError(undefined);
     try {
-      const r = await api.releaseLineNotes(props.showId, set.setId);
+      const r = await lineNotesApi.releaseLineNotes(props.showId, set.setId);
       props.showToast(`Sent to ${plural(r.actorCount, "actor")}`);
       setConfirming(false);
       await props.onReleased();
@@ -445,7 +446,7 @@ function Release(props: {
 
   const remove = async () => {
     try {
-      await api.deleteLineNoteSet(props.showId, set.setId);
+      await lineNotesApi.deleteLineNoteSet(props.showId, set.setId);
       navigate(`/shows/${props.showId}/notes`);
     } catch (err) {
       props.showToast((err as Error).message);
@@ -602,7 +603,7 @@ function MyNotes(props: ShowPageProps & { setId: string }) {
   const [detail, setDetail] = useState<LineNoteSetDetail>();
   const [error, setError] = useState<string>();
   useEffect(() => {
-    api
+    lineNotesApi
       .lineNoteSet(showId, props.setId)
       .then(setDetail)
       .catch((err: Error) => setError(err.message));
@@ -636,7 +637,7 @@ export function LineNotesCard(props: { showId: string }) {
   const [home, setHome] = useState<LineNotesHome>();
   useEffect(() => {
     let live = true;
-    api
+    lineNotesApi
       .lineNotes(props.showId)
       .then((h) => live && setHome(h))
       .catch(() => undefined);

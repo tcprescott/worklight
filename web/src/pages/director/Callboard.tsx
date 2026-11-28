@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { callboardApi } from "../../features/callboard/api";
 import { addDays, daysBetween, dayOfMonth, monthName, shortDate, time12, todayIso } from "../../lib/dates";
 import { useIsPhone } from "../../lib/useMedia";
 import { useSession } from "../../session";
@@ -51,7 +52,7 @@ export function CallboardPage(props: ShowPageProps) {
     try {
       const today = todayIso();
       const [board, members, sched] = await Promise.all([
-        api.callboard(showId),
+        callboardApi.callboard(showId),
         api.members(showId).catch(() => [] as Member[]),
         archived ? Promise.resolve(undefined) : api.schedule(showId, today, addDays(today, 62)).catch(() => undefined),
       ]);
@@ -61,7 +62,7 @@ export function CallboardPage(props: ShowPageProps) {
       setError(undefined);
       // Staff read every notice in full here, so opening the callboard counts as reading it.
       const unread = board.notices.filter((n) => !n.read).map((n) => n.noticeId);
-      if (unread.length) void api.markNoticesRead(showId, unread).catch(() => undefined);
+      if (unread.length) void callboardApi.markNoticesRead(showId, unread).catch(() => undefined);
     } catch (err) {
       setError((err as Error).message);
     }
@@ -87,7 +88,7 @@ export function CallboardPage(props: ShowPageProps) {
   async function togglePin(n: NoticeView) {
     patchLocal((list) => list.map((x) => (x.noticeId === n.noticeId ? { ...x, pinned: !n.pinned } : x)));
     try {
-      await api.updateNotice(showId, n.noticeId, { pinned: !n.pinned });
+      await callboardApi.updateNotice(showId, n.noticeId, { pinned: !n.pinned });
       showToast(n.pinned ? "Unpinned" : "Pinned to the top");
       await load();
     } catch (err) {
@@ -371,10 +372,10 @@ function Compose(props: {
     setError(undefined);
     try {
       if (editing) {
-        await api.updateNotice(props.showId, editing.noticeId, { title: title.trim(), body: body.trim(), audience, pinned });
+        await callboardApi.updateNotice(props.showId, editing.noticeId, { title: title.trim(), body: body.trim(), audience, pinned });
         props.onDone("Notice updated");
       } else {
-        await api.postNotice(props.showId, { title: title.trim(), body: body.trim(), audience, pinned, email });
+        await callboardApi.postNotice(props.showId, { title: title.trim(), body: body.trim(), audience, pinned, email });
         props.onDone(email && n > 0 ? `Posted and emailed to ${people}` : "Posted");
       }
     } catch (err) {
@@ -566,7 +567,7 @@ function DeleteNotice(props: { showId: string; notice: NoticeView; onClose: () =
   async function go() {
     setBusy(true);
     try {
-      await api.deleteNotice(props.showId, props.notice.noticeId);
+      await callboardApi.deleteNotice(props.showId, props.notice.noticeId);
       props.onDone();
     } catch (err) {
       setError((err as Error).message);

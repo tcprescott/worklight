@@ -135,6 +135,7 @@ export function People(props: ShowPageProps) {
       readOnly={readOnly}
       phone={phoneSheet}
       reminding={reminding === p.member.userId}
+      accessOptions={props.view.accessOptions ?? []}
       onChangePart={() => setOpen({ kind: "parts", userId: p.member.userId })}
       onRemind={() => void remindOne(p)}
       onEdit={() => setOpen({ kind: "edit", userId: p.member.userId })}
@@ -219,6 +220,7 @@ export function People(props: ShowPageProps) {
           person={findPerson(open.userId)!}
           isMe={open.userId === myId}
           departments={departments}
+          accessOptions={props.view.accessOptions ?? []}
           onClose={() => setOpen(undefined)}
           onSaved={onSaved}
         />

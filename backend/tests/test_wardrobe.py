@@ -22,9 +22,9 @@ def _team(call: Client, mailer: FakeMailer) -> dict[str, Any]:
     base = show["base"]
     show["jo"] = join(call, mailer, show["id"], DESIGNER, role="crew", name="Jo Lane", department="Costumes")
     show["ren"] = join(call, mailer, show["id"], PROPS, role="crew", name="Ren Ito", department="Props")
-    jo = call.ok(DIRECTOR, "PATCH", f"{base}/members/{show['jo']}", {"costumeAccess": True})
-    assert jo["costumeAccess"] is True and jo["propsAccess"] is False
-    call.ok(DIRECTOR, "PATCH", f"{base}/members/{show['ren']}", {"propsAccess": True})
+    jo = call.ok(DIRECTOR, "PATCH", f"{base}/members/{show['jo']}", {"access": {"costumes": True}})
+    assert jo["access"] == ["costumes"]
+    call.ok(DIRECTOR, "PATCH", f"{base}/members/{show['ren']}", {"access": {"props": True}})
     breakdown = call.ok(DIRECTOR, "GET", f"{base}/breakdown")
     show["chars"] = {c["name"]: c["charId"] for c in breakdown["characters"]}
     return show
@@ -62,7 +62,7 @@ def test_access_ticks_decide_who_manages_what(call: Client, mailer: FakeMailer) 
 
     # The designer's own view of the show says what they can do.
     view = call.ok(DESIGNER, "GET", base)
-    assert view["costumeAccess"] is True and view["propsAccess"] is False
+    assert view["access"] == ["costumes"]
     # Unknown characters and scenes are refused.
     status, err = call(
         DESIGNER, "POST", f"{base}/wardrobe/items", {"kind": "costume", "name": "Cape", "charIds": ["nope"]}

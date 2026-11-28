@@ -12,6 +12,7 @@ export type User = Schemas["User"];
 export type Member = Schemas["Member"];
 export type Show = Schemas["Show"];
 export type ShowView = Schemas["ShowView"];
+export type AccessOption = Schemas["AccessOption"];
 export type Theater = Schemas["Theater"];
 export type TheaterView = Schemas["TheaterView"];
 export type ShowSummary = Schemas["ShowSummary"];

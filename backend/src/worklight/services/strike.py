@@ -97,7 +97,7 @@ def get_checklist(ctx: Ctx, user: User, show_id: str) -> StrikeChecklist:
     access = readable_show(ctx, show_id, user)
     part = ctx.store.load_show(show_id)
     staff = access.can("strike:edit")
-    tasks = _grouped(part.strike_tasks)
+    tasks = _grouped(part.of(StrikeTask))
     visible = tasks if staff else [t for t in tasks if user.user_id in t.assignee_ids]
     people = {u for t in visible for u in t.assignee_ids} | {t.done_by for t in visible if t.done_by}
     names = {u.user_id: u.name for u in ctx.store.get_users(people)}

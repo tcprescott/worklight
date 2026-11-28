@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { api } from "../../api";
+import { wardrobeApi } from "../../features/wardrobe/api";
 import type { ItemKind, ItemSource, ItemStatus, ItemView, Photo, Tracker } from "../../types";
 import { Dialog, FormError, Icon } from "../../ui";
 import { PhotoStrip } from "./PhotoStrip";
@@ -89,13 +89,13 @@ export function ItemDialog(props: {
     setError(undefined);
     try {
       if (it) {
-        await api.updateItem(props.showId, it.itemId, {
+        await wardrobeApi.updateItem(props.showId, it.itemId, {
           ...common,
           ...(loan ? { returned, depositBack: depositCents ? depositBack : null } : {}),
         });
         await props.onSaved(`Saved ${common.name}`);
       } else {
-        await api.createItem(props.showId, { ...common, kind });
+        await wardrobeApi.createItem(props.showId, { ...common, kind });
         await props.onSaved(`Added ${common.name}`);
       }
     } catch (err) {
@@ -108,7 +108,7 @@ export function ItemDialog(props: {
     if (!it) return;
     setBusy(true);
     try {
-      await api.deleteItem(props.showId, it.itemId);
+      await wardrobeApi.deleteItem(props.showId, it.itemId);
       await props.onSaved(fromStock ? `Removed ${it.name}; it's back in stock` : `Removed ${it.name}`);
     } catch (err) {
       setError((err as Error).message);
@@ -267,7 +267,7 @@ export function ItemDialog(props: {
           label="Photos"
           photos={photos}
           onChange={setPhotos}
-          upload={(blob) => api.uploadShowPhoto(props.showId, blob)}
+          upload={(blob) => wardrobeApi.uploadShowPhoto(props.showId, blob)}
         />
 
         <label className="field">

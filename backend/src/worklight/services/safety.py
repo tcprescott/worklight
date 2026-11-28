@@ -26,6 +26,7 @@ from worklight.models import (
     User,
 )
 from worklight.safety_store import SafetyStore
+from worklight.services import member_access
 from worklight.services.base import (
     Conflict,
     Ctx,
@@ -40,6 +41,28 @@ from worklight.services.schedule import _load_cast, content_of
 from worklight.services.tech import ALWAYS_CALLED, local_now
 
 LOG_TTL_SECONDS = 365 * 24 * 60 * 60
+
+
+def _may_grant_medical(ctx: Ctx, access: ShowAccess, user: User) -> bool:
+    """Staff who can see medical notes themselves, or a company admin, decide who else can."""
+    granter = access.membership
+    return bool(granter and granter.has("medical")) or ctx.store.is_theater_admin(
+        access.show.theater_id, user.user_id
+    )
+
+
+MEDICAL = member_access.register(
+    member_access.AccessGrant(
+        name="medical",
+        label="Can see medical notes",
+        hint="Granted from the Safety page",
+        roles=("staff",),
+        role_error="Only staff can see medical notes",
+        in_member_dialog=False,
+        may_change=_may_grant_medical,
+        forbidden="Only staff who can see medical notes can change who else can",
+    )
+)
 
 
 def _db(ctx: Ctx) -> SafetyStore:
@@ -201,7 +224,7 @@ def show_safety(ctx: Ctx, user: User, show_id: str) -> ShowSafetyPage:
                     ends[uid] = max(ends.get(uid, ""), entry.end)
     return ShowSafetyPage(
         members=rows,
-        medical_access=bool(access.membership and access.membership.medical_access),
+        medical_access=bool(access.membership and access.membership.has(MEDICAL.name)),
         tonight=[
             TonightPickup(user_id=uid, ends=end)
             for uid, end in sorted(ends.items(), key=lambda kv: kv[1], reverse=True)
@@ -212,7 +235,7 @@ def show_safety(ctx: Ctx, user: User, show_id: str) -> ShowSafetyPage:
 
 def member_medical(ctx: Ctx, user: User, show_id: str, member_id: str) -> MemberMedical:
     access = _staff_access(ctx, user, show_id)
-    if not (access.membership and access.membership.medical_access):
+    if not (access.membership and access.membership.has(MEDICAL.name)):
         raise Forbidden("You don't have access to medical notes on this show")
     member = ctx.store.get_membership(show_id, member_id)
     if not member or member.status != "joined":

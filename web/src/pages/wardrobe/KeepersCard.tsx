@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../../api";
+import { wardrobeApi } from "../../features/wardrobe/api";
 import { Link } from "../../router";
 import type { KeeperView } from "../../types";
 import { Avatar, Dialog, FormError } from "../../ui";
@@ -11,7 +11,7 @@ export function KeepersCard(props: { theaterId: string; showToast: (m: string) =
   const [keepers, setKeepers] = useState<KeeperView[]>();
   const [editing, setEditing] = useState<KeeperView | "new">();
   useEffect(() => {
-    api
+    wardrobeApi
       .keepers(props.theaterId)
       .then(setKeepers)
       .catch(() => setKeepers([]));
@@ -77,7 +77,7 @@ function KeeperDialog(props: {
     if (!costumes && !propsOn) return setError("Tick costumes, props or both.");
     setBusy(true);
     try {
-      const list = await api.putKeeper(props.theaterId, { email: email.trim(), name: name.trim() || null, costumes, props: propsOn });
+      const list = await wardrobeApi.putKeeper(props.theaterId, { email: email.trim(), name: name.trim() || null, costumes, props: propsOn });
       props.onDone(list, `${name.trim() || email.trim()} can now look after the stock`);
     } catch (err) {
       setError((err as Error).message);
@@ -88,7 +88,7 @@ function KeeperDialog(props: {
     if (!k) return;
     setBusy(true);
     try {
-      props.onDone(await api.removeKeeper(props.theaterId, k.userId), `${k.name || k.email} is no longer a keeper`);
+      props.onDone(await wardrobeApi.removeKeeper(props.theaterId, k.userId), `${k.name || k.email} is no longer a keeper`);
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

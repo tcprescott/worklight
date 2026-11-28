@@ -6,8 +6,7 @@ import { FormError, useToast } from "../ui";
 import type { NotifyPrefs, PushDevice } from "../types";
 import { pushSupport, thisDeviceId, turnOffPush, turnOnPush } from "../lib/push";
 import { CalendarLinks } from "./actor/CalendarLinks";
-import { SafetyCard } from "./SafetyCard";
-import { ConnectClaude } from "./ConnectClaude";
+import { withSlots } from "../features/registry";
 import "./actor/actor.css";
 
 export function Account() {
@@ -54,26 +53,33 @@ export function Account() {
             </button>
           </div>
         </form>
-        <div className="card stack">
-          <div className="field">
-            Email
-            <div className="actor-readonly">{me.user.email}</div>
-            <span className="hint">
-              This is the address you sign in with and where invites and reminders go. To use another address, ask your director
-              to invite it.
-            </span>
-          </div>
-        </div>
-        <SafetyCard onSaved={showToast} />
-        <Notifications onSaved={showToast} />
-        <div className="card stack">
-          <div className="stack-sm">
-            <h2 className="title-sm">Calendar</h2>
-            <p className="small muted">Every call you're in, for every show, in your own calendar app. It updates on its own.</p>
-          </div>
-          <CalendarLinks />
-        </div>
-        <ConnectClaude onSaved={showToast} />
+        {withSlots("accountCards", { onSaved: showToast }, [
+          // Feature cards fill in by order: safety info 20, connected apps 50.
+          [
+            10,
+            <div className="card stack">
+              <div className="field">
+                Email
+                <div className="actor-readonly">{me.user.email}</div>
+                <span className="hint">
+                  This is the address you sign in with and where invites and reminders go. To use another address, ask your director
+                  to invite it.
+                </span>
+              </div>
+            </div>,
+          ],
+          [30, <Notifications onSaved={showToast} />],
+          [
+            40,
+            <div className="card stack">
+              <div className="stack-sm">
+                <h2 className="title-sm">Calendar</h2>
+                <p className="small muted">Every call you're in, for every show, in your own calendar app. It updates on its own.</p>
+              </div>
+              <CalendarLinks />
+            </div>,
+          ],
+        ])}
       </main>
       {toast}
     </CompanyShell>

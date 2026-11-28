@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { attendanceApi } from "../../features/attendance/api";
 import { addDays, dateRange, dayOfMonth, hhmm, longDate, minutesOf, monthName, shortWeekday, time12, todayIso, weekStart } from "../../lib/dates";
 import { Link } from "../../router";
 import { useSession } from "../../session";
@@ -11,8 +12,7 @@ import { checkInHere, checkInOpen, ReportSheet, SeenPill, stillAhead, toldText }
 import { useAsync } from "../../useAsync";
 import { callWhat, directionsUrl, lowerFirst, useDirector, useStageManager } from "./actorLib";
 import { CalendarLinks, downloadCallIcs } from "./CalendarLinks";
-import { LineNotesCard } from "../LineNotes";
-import { MyStrikeTasks } from "./StrikeTasks";
+import { withSlots } from "../../features/registry";
 import "./actor.css";
 
 function weekLabel(monday: string): string {
@@ -50,7 +50,7 @@ export function MyCalls(props: ShowPageProps) {
         : Promise.all([
             api.myCalls(show.showId),
             api.myDays().catch(() => [] as ShowDay[]),
-            api.myAttendance(show.showId).catch(() => null),
+            attendanceApi.myAttendance(show.showId).catch(() => null),
           ]),
     [show.showId, archived],
   );
@@ -121,8 +121,7 @@ export function MyCalls(props: ShowPageProps) {
               </div>
             </div>
           )}
-          <LineNotesCard showId={show.showId} />
-          <MyStrikeTasks showId={show.showId} userId={me.user.userId} />
+          {withSlots("myCalls", { showId: show.showId, userId: me.user.userId }, [])}
           <div className="actor-section-head actor-calls-head">
             <h2>All your calls</h2>
             <button type="button" className="btn btn-sm btn-outline actor-cal-btn" onClick={() => setCalOpen(true)}>

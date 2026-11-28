@@ -7,6 +7,9 @@ from worklight.rest import UserDep
 from worklight.services import apikeys as service
 from worklight.services.base import Ctx
 
+# Managing keys (and signed-in apps) is only for people in the app, never for a key itself.
+PUBLIC_API = False
+
 
 def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
     r = APIRouter(prefix=base + "/theaters/{theater_id}/api-keys")
@@ -43,3 +46,7 @@ def connections_router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> A
         return Response(status_code=204)
 
     return r
+
+
+def extra_routers(ctx: Ctx, current_user: UserDep) -> list[APIRouter]:
+    return [connections_router(ctx, current_user)]

@@ -1,5 +1,5 @@
 import { conflictStatus, firstName, STATUS_LABEL, STATUS_TAG } from "../../../lib/people";
-import type { MemberConflicts } from "../../../types";
+import type { AccessOption, MemberConflicts } from "../../../types";
 import { Avatar } from "../../../ui";
 import { conflictLines, noConflictsText, type Person } from "./model";
 
@@ -18,6 +18,8 @@ export function PersonDetail(
     conflicts?: MemberConflicts;
     isMe: boolean;
     readOnly: boolean;
+    /** Labels for the access ticks this person has (see Member.access). */
+    accessOptions: AccessOption[];
     phone?: boolean;
     reminding?: boolean;
   },
@@ -58,10 +60,15 @@ export function PersonDetail(
         <span className="grow stack-sm sp-gap-2">
           <span className="sp-person-name">{p.name}</span>
           <span className="sp-person-sub">{sub}</span>
-          {(m.costumeAccess || m.propsAccess) && (
+          {props.accessOptions.some((o) => m.access?.includes(o.name)) && (
             <span className="row">
-              {m.costumeAccess && <span className="tag tag-plum">Costume access</span>}
-              {m.propsAccess && <span className="tag tag-plum">Props access</span>}
+              {props.accessOptions
+                .filter((o) => m.access?.includes(o.name))
+                .map((o) => (
+                  <span key={o.name} className="tag tag-plum">
+                    {o.label}
+                  </span>
+                ))}
             </span>
           )}
         </span>
