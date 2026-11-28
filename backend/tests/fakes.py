@@ -1,9 +1,9 @@
 import re
 
-from worklight.mailer import Email
-from worklight.models import PushDevice
-from worklight.push import PushMessage
-from worklight.webpush import SendResult
+from places_please.mailer import Email
+from places_please.models import PushDevice
+from places_please.push import PushMessage
+from places_please.webpush import SendResult
 
 
 class FakeMailer:

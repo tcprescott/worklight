@@ -301,7 +301,7 @@ function Prefs(props: { showId: string; me: Me }) {
   const [pushKey, setPushKey] = useState<string>();
   useEffect(() => {
     const support = pushSupport();
-    if (support === "ios-needs-install") return setPushLater("Add Worklight to your Home Screen first, then turn this on in your account");
+    if (support === "ios-needs-install") return setPushLater("Add Places, Please to your Home Screen first, then turn this on in your account");
     if (support === "unsupported") return setPushLater("Not available in this browser");
     api
       .pushStatus()

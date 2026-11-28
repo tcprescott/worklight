@@ -3,13 +3,13 @@ from typing import Any
 
 from mangum import Mangum
 
+from places_please.app import create_app
+from places_please.photos import MemoryPhotos
+from places_please.push import Pusher
+from places_please.safety_store import SafetyStore
+from places_please.services.base import Ctx
+from places_please.store import DynamoStore
 from tests.fakes import FakeMailer, FakePush
-from worklight.app import create_app
-from worklight.photos import MemoryPhotos
-from worklight.push import Pusher
-from worklight.safety_store import SafetyStore
-from worklight.services.base import Ctx
-from worklight.store import DynamoStore
 
 
 class Client:
@@ -20,10 +20,10 @@ class Client:
         self.ctx = Ctx(
             store=store,
             mailer=mailer,
-            app_url="https://worklight.test",
+            app_url="https://places-please.test",
             photos=self.photos,
             push=Pusher([push] if push else []),
-            safety=SafetyStore("worklight-safety", store.db),
+            safety=SafetyStore("places-please-safety", store.db),
         )
         self.handler = Mangum(create_app(self.ctx), lifespan="off")
 
@@ -48,7 +48,7 @@ class Client:
             "headers": {
                 "content-type": "application/json",
                 "accept": "application/json, text/event-stream",
-                "host": "worklight.test",
+                "host": "places-please.test",
                 **(headers or {}),
             },
             "requestContext": {
@@ -60,7 +60,7 @@ class Client:
                     "userAgent": "pytest",
                 },
                 "authorizer": {"jwt": {"claims": claims, "scopes": []}},
-                "domainName": "worklight.test",
+                "domainName": "places-please.test",
                 "stage": "$default",
             },
             "body": raw_body if raw_body is not None else (None if body is None else json.dumps(body)),

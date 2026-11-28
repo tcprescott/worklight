@@ -1,8 +1,8 @@
 """Scene readiness, milestones and rehearsal goals."""
 
-from worklight.models import User
-from worklight.services import readiness
-from worklight.services.base import Ctx
+from places_please.models import User
+from places_please.services import readiness
+from places_please.services.base import Ctx
 
 ORDER = 40
 

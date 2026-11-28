@@ -3,13 +3,13 @@ from typing import Any
 
 import pytest
 
+from places_please import clock
+from places_please.services.base import Ctx
+from places_please.services.notify import send_reminders
+from places_please.store import DynamoStore
 from tests.client import DIRECTOR, Client
 from tests.fakes import FakeMailer
 from tests.test_schedule import _show
-from worklight import clock
-from worklight.services.base import Ctx
-from worklight.services.notify import send_reminders
-from worklight.store import DynamoStore
 
 MAYA = "maya@example.org"
 
@@ -156,7 +156,7 @@ def test_call_reminder_mentions_an_off_book_date_within_a_week(
     )
     call.ok(DIRECTOR, "POST", f"{base}/schedule/2026-11-09/scenes", {"sceneId": show["s1"]})
     call.ok(DIRECTOR, "POST", f"{base}/schedule/publish", {"from": "2026-11-09", "to": "2026-11-15"})
-    ctx = Ctx(store=store, mailer=mailer, app_url="https://worklight.test")
+    ctx = Ctx(store=store, mailer=mailer, app_url="https://places-please.test")
     mailer.sent.clear()
     monkeypatch.setattr(clock, "now", lambda: datetime(2026, 11, 9, 1, 30, tzinfo=UTC))
     assert send_reminders(ctx) == 2

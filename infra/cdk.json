@@ -1,6 +1,6 @@
 {
   "app": "uv run --frozen python app.py",
-  "watch": { "include": ["app.py", "worklight_infra/**", "../backend/src/**"] },
+  "watch": { "include": ["app.py", "places_please_infra/**", "../backend/src/**"] },
   "context": {
     "stage": "staging",
     "fromEmail": "",
@@ -11,7 +11,7 @@
     "googleClientSecretName": "",
     "alertEmail": "",
     "monthlyBudgetUsd": 5,
-    "githubRepo": "tcprescott/worklight",
+    "githubRepo": "tcprescott/places-please",
     "githubOidcProviderArn": ""
   }
 }

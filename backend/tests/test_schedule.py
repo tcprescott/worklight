@@ -3,9 +3,9 @@ from typing import Any
 
 import pytest
 
+from places_please import clock
 from tests.client import DIRECTOR, Client, join, set_up_show
 from tests.fakes import FakeMailer
-from worklight import clock
 
 MIDSUMMER = {
     "slots": [{"weekday": d, "start": "19:00", "end": "21:30"} for d in (0, 1, 2, 3)],

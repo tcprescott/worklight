@@ -2,10 +2,10 @@
 
 import time
 
-from worklight.ids import now_iso
-from worklight.models import BlockingSeen, StageArrow, StageMark, StagePiece, User
-from worklight.services import blocking, notebook
-from worklight.services.base import Ctx
+from places_please.ids import now_iso
+from places_please.models import BlockingSeen, StageArrow, StageMark, StagePiece, User
+from places_please.services import blocking, notebook
+from places_please.services.base import Ctx
 
 ORDER = 40
 
