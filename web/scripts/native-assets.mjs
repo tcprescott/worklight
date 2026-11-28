@@ -65,8 +65,8 @@ await sharp({ create: { width: ICON, height: ICON, channels: 4, background: PLUM
 const logoWidth = 1100;
 const logoHeight = Math.round((logoWidth * 100) / 361);
 for (const [file, colour, svg] of [
-  ["splash.png", PAPER, "worklight-logo.svg"],
-  ["splash-dark.png", INK, "worklight-logo-on-dark.svg"],
+  ["splash.png", PAPER, "places-please-logo.svg"],
+  ["splash-dark.png", INK, "places-please-logo-on-dark.svg"],
 ]) {
   await sharp({ create: { width: SPLASH, height: SPLASH, channels: 4, background: colour } })
     .composite([

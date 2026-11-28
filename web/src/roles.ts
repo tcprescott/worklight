@@ -1,6 +1,6 @@
 import type { ShowRole } from "./types";
 
-// Mirrors backend/src/worklight/roles.py so the UI hides what the API won't allow.
+// Mirrors backend/src/places_please/roles.py so the UI hides what the API won't allow.
 export type ShowAction =
   | "show:read"
   | "show:edit"

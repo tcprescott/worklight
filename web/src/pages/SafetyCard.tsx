@@ -221,7 +221,7 @@ export function SafetyCard(props: { onSaved: (message: string) => void }) {
   );
 }
 
-const DISMISS_KEY = "worklight:safety-nudge-dismissed";
+const DISMISS_KEY = "places-please:safety-nudge-dismissed";
 
 /** On show home until the person has an emergency contact. Adults can dismiss it; minors can't. */
 export function SafetyNudge() {

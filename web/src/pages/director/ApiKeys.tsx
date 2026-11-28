@@ -84,7 +84,7 @@ export function ApiKeysCard(props: { theaterId: string; admins: Admin[]; showToa
         </div>
       </dl>
       <span className="ak-howto">
-        Send the key as <code>Authorization: Bearer wl_…</code>. Up to 120 requests a minute per key. REST routes are listed in the{" "}
+        Send the key as <code>Authorization: Bearer pp_…</code>. Up to 120 requests a minute per key. REST routes are listed in the{" "}
         <a href="/api/openapi.json" target="_blank" rel="noreferrer">
           OpenAPI schema
         </a>

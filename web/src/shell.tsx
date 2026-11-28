@@ -11,9 +11,9 @@ import { Avatar, Icon, type IconName } from "./ui";
 
 export function Wordmark(props: { to?: string }) {
   return (
-    <Link to={props.to ?? "/"} className="wordmark" aria-label="Worklight home">
-      <img src="/brand/worklight-mark-small.svg" alt="" />
-      Worklight
+    <Link to={props.to ?? "/"} className="wordmark" aria-label="Places, Please home">
+      <img src="/brand/places-please-mark-small.svg" alt="" />
+      Places, Please
     </Link>
   );
 }
