@@ -96,9 +96,7 @@ def send_reminders(ctx: Ctx) -> int:
     """Run hourly: emails everyone called for each published call starting in the next 24 hours, once."""
     now = clock.now()
     sent = 0
-    for show in ctx.store.all_shows():
-        if show.status == "archived":
-            continue
+    for show in ctx.store.active_shows():
         local_today = now.astimezone(ZoneInfo(show.timezone)).date()
         upcoming = [
             c

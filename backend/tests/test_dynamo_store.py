@@ -135,3 +135,61 @@ def test_magic_link_codes_are_consumed_once(dynamo: DynamoStore) -> None:
     assert not dynamo.consume_magic_link("pat@example.org", "other")
     assert dynamo.consume_magic_link("pat@example.org", "h1")
     assert not dynamo.consume_magic_link("pat@example.org", "h1")
+
+
+def _show(show_id: str) -> Show:
+    return Show(
+        show_id=show_id,
+        theater_id="t1",
+        name=f"Show {show_id}",
+        timezone="America/Chicago",
+        start_date="2026-11-02",
+        end_date="2027-01-17",
+        created_at=NOW,
+    )
+
+
+def test_active_shows_come_from_the_index_and_leave_it_when_archived(dynamo: DynamoStore) -> None:
+    staff = Membership(show_id="a1", theater_id="t1", user_id="u1", role="staff", joined_at=NOW)
+    dynamo.create_show(_show("a1"), staff)
+    dynamo.create_show(_show("a2"), staff.model_copy(update={"show_id": "a2"}))
+    assert sorted(s.show_id for s in dynamo.active_shows()) == ["a1", "a2"]
+
+    dynamo.put_show(_show("a2").model_copy(update={"status": "archived"}))
+    assert [s.show_id for s in dynamo.active_shows()] == ["a1"]
+
+    dynamo.put_show(_show("a2"))  # unarchived
+    assert sorted(s.show_id for s in dynamo.active_shows()) == ["a1", "a2"]
+
+
+def test_shows_saved_before_the_index_are_added_once(dynamo: DynamoStore) -> None:
+    # Shows written the old way, without the index attributes.
+    for show in (_show("old1"), _show("old2").model_copy(update={"status": "archived"})):
+        dynamo.db.put_item(
+            TableName=dynamo.table,
+            Item={
+                "PK": {"S": "THEATER#t1"},
+                "SK": {"S": f"SHOW#{show.show_id}"},
+                "entity": {"S": "show"},
+                **{k: dynamo_value for k, dynamo_value in _ddb(show.to_item()).items()},
+            },
+        )
+    assert [s.show_id for s in dynamo.active_shows()] == ["old1"]
+
+    # The marker stops a second scan: a legacy show written now stays out of the index.
+    dynamo.db.put_item(
+        TableName=dynamo.table,
+        Item={
+            "PK": {"S": "THEATER#t1"},
+            "SK": {"S": "SHOW#old3"},
+            "entity": {"S": "show"},
+            **_ddb(_show("old3").to_item()),
+        },
+    )
+    assert [s.show_id for s in dynamo.active_shows()] == ["old1"]
+
+
+def _ddb(item: dict[str, object]) -> dict[str, object]:
+    from worklight.store import _to_ddb
+
+    return _to_ddb(item)
