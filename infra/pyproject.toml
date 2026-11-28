@@ -1,5 +1,5 @@
 [project]
-name = "worklight-infra"
+name = "places-please-infra"
 version = "0.1.0"
 description = "AWS CDK app that deploys Places, Please"
 requires-python = ">=3.13"

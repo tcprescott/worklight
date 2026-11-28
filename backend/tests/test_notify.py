@@ -2,13 +2,13 @@ from datetime import UTC, datetime
 
 import pytest
 
-from tests.client import DIRECTOR, Client
-from tests.fakes import FakeMailer
-from tests.test_schedule import _show
 from places_please import clock
 from places_please.services.base import Ctx
 from places_please.services.notify import send_reminders
 from places_please.store import DynamoStore
+from tests.client import DIRECTOR, Client
+from tests.fakes import FakeMailer
+from tests.test_schedule import _show
 
 WEEK = {"from": "2026-11-09", "to": "2026-11-15"}
 
@@ -87,7 +87,7 @@ def test_calendar_feed(call: Client, mailer: FakeMailer) -> None:
     status, body = call(None, "GET", path)
     assert status == 200, (path, body)
     assert "BEGIN:VCALENDAR" in body and "\r\n" in body
-    assert f"UID:{made['callId']}@worklight" in body
+    assert f"UID:{made['callId']}@places-please" in body
     # 7:00 PM Chicago is 01:00 UTC the next day; Maya's block ends at 7:50.
     assert "DTSTART:20261110T010000Z" in body and "DTEND:20261110T015000Z" in body
     assert "SUMMARY:Our Town: 1.1 Theseus's palace" in body

@@ -10,13 +10,13 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from tests.client import DIRECTOR, Client
-from tests.fakes import FakeMailer, FakePush
-from tests.test_schedule import _show
 from places_please import clock
 from places_please.push import PushMessage
 from places_please.services.notify import send_reminders
 from places_please.webpush import VapidKey, b64url, encrypt, is_push_endpoint, unb64url
+from tests.client import DIRECTOR, Client
+from tests.fakes import FakeMailer, FakePush
+from tests.test_schedule import _show
 
 WEEK = {"from": "2026-11-09", "to": "2026-11-15"}
 FCM = "https://fcm.googleapis.com/fcm/send/"

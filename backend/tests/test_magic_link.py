@@ -2,7 +2,6 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from tests.fakes import FakeMailer
 from places_please import magic_link
 from places_please.handlers import auth
 from places_please.magic_link import (
@@ -12,6 +11,7 @@ from places_please.magic_link import (
     request_magic_link,
 )
 from places_please.store import DynamoStore
+from tests.fakes import FakeMailer
 
 
 class Clock:

@@ -38,7 +38,7 @@ class UvBundling:
                     "uv",
                     "export",
                     "--package",
-                    "worklight-backend",
+                    "places-please-backend",
                     "--no-dev",
                     "--no-emit-workspace",
                     "--no-hashes",

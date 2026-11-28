@@ -5,12 +5,12 @@ import boto3
 import pytest
 from moto import mock_aws
 
-from tests.client import Client
-from tests.fakes import FakeMailer, FakePush
 from places_please import clock
 from places_please.localdb import create_table
 from places_please.safety_store import SafetyStore, create_safety_table
 from places_please.store import DynamoStore
+from tests.client import Client
+from tests.fakes import FakeMailer, FakePush
 
 
 @pytest.fixture

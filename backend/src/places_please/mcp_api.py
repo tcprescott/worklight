@@ -21,11 +21,11 @@ from places_please.services.base import Ctx, ServiceError
 _principal: ContextVar[KeyPrincipal] = ContextVar("places_please_mcp_principal")
 
 INSTRUCTIONS = (
-    "Places, Please schedules rehearsals for a community theater company. Dates are YYYY-MM-DD and times HH:MM in "
-    "the show's timezone. Start with list_shows. When signed in as a person, you can do what they can "
-    "do in the app: use my_calls and my_line_notes for an actor's own schedule and notes. Conflicts: hard "
-    "means can't come, soft means would rather not, partial means arriving late or leaving early, "
-    "elsewhere means another show has called them."
+    "Places, Please schedules rehearsals for a community theater company. Dates are YYYY-MM-DD and times "
+    "HH:MM in the show's timezone. Start with list_shows. When signed in as a person, you can do what they "
+    "can do in the app: use my_calls and my_line_notes for an actor's own schedule and notes. Conflicts: hard"
+    " means can't come, soft means would rather not, partial means arriving late or leaving early, elsewhere "
+    "means another show has called them."
 )
 
 

@@ -3,7 +3,15 @@
 import contextlib
 
 from places_please.models import Model
-from places_please.photos import MAX_BYTES, MAX_PER_RECORD, PhotoStore, is_photo_id, key_for, new_photo_id, sniff
+from places_please.photos import (
+    MAX_BYTES,
+    MAX_PER_RECORD,
+    PhotoStore,
+    is_photo_id,
+    key_for,
+    new_photo_id,
+    sniff,
+)
 from places_please.services.base import Ctx, Invalid, ServiceError
 
 

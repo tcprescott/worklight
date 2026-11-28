@@ -1,10 +1,10 @@
 """Sign in to Places, Please from an app such as Claude (OAuth 2.1 with PKCE, as MCP expects).
 
-Places, Please is its own authorization server for /mcp. An app registers itself (dynamic client registration),
-sends the person to /connect in the web app, where they sign in as usual and allow it, and then swaps the
-one-time code for tokens. Each approval becomes a "connection": an ApiKeyRecord of kind "connection" under
-the person, whose secret is the current refresh token. Access tokens last an hour; refresh tokens rotate on
-every use and stop working when the person disconnects the app in Account.
+Places, Please is its own authorization server for /mcp. An app registers itself (dynamic client
+registration), sends the person to /connect in the web app, where they sign in as usual and allow it, and then
+swaps the one-time code for tokens. Each approval becomes a "connection": an ApiKeyRecord of kind "connection"
+under the person, whose secret is the current refresh token. Access tokens last an hour; refresh tokens rotate
+on every use and stop working when the person disconnects the app in Account.
 
 A connection acts as the person, with exactly what they can do in the app: the services check their role
 in each show, as they do for the web app.
@@ -22,8 +22,8 @@ from places_please.ids import new_id, new_token, now_iso, sha256
 from places_please.models import ApiKeyRecord, Model, OAuthClient, OAuthCode, OAuthToken, User
 from places_please.services.base import Ctx, Invalid, ServiceError, text
 
-ACCESS_PREFIX = "wla_"
-REFRESH_PREFIX = "wlr_"
+ACCESS_PREFIX = "ppa_"
+REFRESH_PREFIX = "ppr_"
 ACCESS_TTL = 3600
 CODE_TTL = 300
 # Apps one person can have connected at once.
@@ -240,7 +240,7 @@ def _issue(ctx: Ctx, record: ApiKeyRecord, refresh: str) -> dict[str, Any]:
         "token_type": "Bearer",
         "expires_in": ACCESS_TTL,
         "refresh_token": refresh,
-        "scope": "worklight",
+        "scope": "places-please",
     }
 
 

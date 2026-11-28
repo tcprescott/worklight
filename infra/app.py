@@ -4,7 +4,7 @@ from pathlib import Path
 import aws_cdk as cdk
 
 from places_please_infra.github import GithubDeployStack
-from places_please_infra.stack import GoogleSignIn, Settings, PlacesPleaseStack
+from places_please_infra.stack import GoogleSignIn, PlacesPleaseStack, Settings
 
 app = cdk.App()
 
@@ -27,12 +27,12 @@ env = cdk.Environment(
     region=os.environ.get("CDK_DEFAULT_REGION", "us-east-1"),
 )
 
-# Each environment is its own stack: Worklight-staging now, Worklight-production when it's ready.
+# Each environment is its own stack: PlacesPlease-staging now, PlacesPlease-production when it's ready.
 stage = ctx("stage") or "staging"
 
 PlacesPleaseStack(
     app,
-    f"Worklight-{stage}",
+    f"PlacesPlease-{stage}",
     env=env,
     settings=Settings(
         from_email=from_email,
@@ -49,10 +49,10 @@ PlacesPleaseStack(
 # One-time per environment: the role the Deploy workflow assumes (see README, "Deploying from GitHub").
 GithubDeployStack(
     app,
-    f"WorklightGithubDeploy-{stage}",
+    f"PlacesPleaseGithubDeploy-{stage}",
     env=env,
     environment=stage,
-    repo=ctx("githubRepo") or "tcprescott/worklight",
+    repo=ctx("githubRepo") or "tcprescott/places-please",
     existing_provider_arn=ctx("githubOidcProviderArn"),
 )
 

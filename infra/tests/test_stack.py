@@ -2,7 +2,7 @@ import aws_cdk as cdk
 import pytest
 from aws_cdk.assertions import Match, Template
 
-from places_please_infra.stack import GoogleSignIn, Settings, PlacesPleaseStack
+from places_please_infra.stack import GoogleSignIn, PlacesPleaseStack, Settings
 
 
 def synth(**overrides: object) -> Template:

@@ -1,8 +1,9 @@
 """API keys for the public REST (/api/v1), GraphQL (/api/graphql) and MCP (/mcp) APIs.
 
 A company key belongs to one company and acts as the admin who created it, limited to that company's shows.
-Read keys can only read. The secret is shown once; only its SHA-256 is stored. People connect apps such as
-Claude by signing in instead (see places_please.services.oauth); those connections are listed and removed here."""
+Read keys can only read. The secret is shown once; only its SHA-256 is stored. People connect apps
+such as Claude by signing in instead (see places_please.services.oauth); those connections are listed
+and removed here."""
 
 from dataclasses import dataclass
 from typing import Annotated
@@ -20,7 +21,7 @@ from places_please.services.base import (
     text,
 )
 
-SECRET_PREFIX = "wl_"
+SECRET_PREFIX = "pp_"
 # Requests per key per minute.
 RATE_LIMIT = 120
 
@@ -136,7 +137,7 @@ def principal_for(ctx: Ctx, authorization: str | None) -> KeyPrincipal:
     scheme, _, secret = (authorization or "").partition(" ")
     secret = secret.strip()
     if scheme.lower() != "bearer" or not secret.startswith((SECRET_PREFIX, oauth.ACCESS_PREFIX)):
-        raise Unauthorized("Sign in with Places, Please, or send an API key as Authorization: Bearer wl_...")
+        raise Unauthorized("Sign in with Places, Please, or send an API key as Authorization: Bearer pp_...")
     if secret.startswith(oauth.ACCESS_PREFIX):
         record = oauth.connection_for_access_token(ctx, secret)
         if not record:

@@ -62,7 +62,11 @@ def _validation_message(exc: RequestValidationError) -> str:
 
 def create_app(ctx: Ctx) -> FastAPI:
     app = FastAPI(
-        title="Places, Please API", version="1", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json"
+        title="Places, Please API",
+        version="1",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
     )
 
     @app.exception_handler(ServiceError)

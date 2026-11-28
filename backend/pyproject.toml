@@ -1,5 +1,5 @@
 [project]
-name = "worklight-backend"
+name = "places-please-backend"
 version = "0.1.0"
 description = "Places, Please API and Cognito triggers (FastAPI on AWS Lambda)"
 requires-python = ">=3.13"

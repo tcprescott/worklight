@@ -1,7 +1,7 @@
-from tests.client import DIRECTOR, Client, join, set_up_show
-from tests.fakes import FakeMailer
 from places_please.calendar import availability_on, show_days
 from places_please.models import DateConflict, RehearsalSlot, Show, WeeklyConflict
+from tests.client import DIRECTOR, Client, join, set_up_show
+from tests.fakes import FakeMailer
 
 MIDSUMMER = {
     "slots": [{"weekday": d, "start": "19:00", "end": "21:30"} for d in (0, 1, 2, 3)]

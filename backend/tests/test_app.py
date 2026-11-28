@@ -2,9 +2,9 @@ from typing import Any
 
 import pytest
 
+from places_please.store import DynamoStore
 from tests.client import DIRECTOR, Client, invite, join, set_up_show
 from tests.fakes import FakeMailer
-from places_please.store import DynamoStore
 
 
 class TestIdentity:

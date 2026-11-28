@@ -53,7 +53,7 @@ def _event(ctx: Ctx, c: MyCall) -> ics.Event:
         details.append(c.note)
     where = ", ".join(x for x in (c.location, c.address) if x) or None
     return ics.Event(
-        uid=f"{c.call_id}@worklight",
+        uid=f"{c.call_id}@places-please",
         day=c.date,
         start=c.start,
         end=c.end,

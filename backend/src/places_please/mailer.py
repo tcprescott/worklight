@@ -82,8 +82,8 @@ def invite_email(
         html=_layout(
             f"Join {show_name}",
             f"{escape(hello)}{escape(inviter_name)} invited you to <strong>{escape(show_name)}</strong> on "
-            "Places, Please, where you'll enter your conflicts and see your rehearsal calls. The button signs you "
-            "in, no password needed. This invite expires in 30 days.",
+            "Places, Please, where you'll enter your conflicts and see your rehearsal calls. "
+            "The button signs you in, no password needed. This invite expires in 30 days.",
             "Join the show",
             url,
         ),
@@ -116,8 +116,8 @@ def admin_added_email(to: str, theater_name: str, sender_name: str, url: str) ->
         to=to,
         subject=f"You're now an admin of {theater_name} on Places, Please",
         text=(
-            f"{sender_name} made you a company admin of {theater_name} on Places, Please. You can see and run "
-            f"every show.\n\n{url}"
+            f"{sender_name} made you a company admin of {theater_name} on Places, Please. "
+            f"You can see and run every show.\n\n{url}"
         ),
         html=_layout(
             f"Welcome to {theater_name}",

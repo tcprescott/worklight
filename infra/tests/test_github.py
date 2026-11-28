@@ -67,7 +67,12 @@ def test_reuses_an_existing_github_provider() -> None:
     arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
     template = Template.from_stack(
         GithubDeployStack(
-            cdk.App(), "Gh", env=ENV, repo="acme/places-please", environment="staging", existing_provider_arn=arn
+            cdk.App(),
+            "Gh",
+            env=ENV,
+            repo="acme/places-please",
+            environment="staging",
+            existing_provider_arn=arn,
         )
     )
     template.resource_count_is("Custom::AWSCDKOpenIdConnectProvider", 0)

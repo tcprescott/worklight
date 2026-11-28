@@ -1,7 +1,7 @@
 """The role GitHub Actions assumes to deploy, through OIDC, so no AWS keys are stored in GitHub.
 
-Deployed once per environment by hand (`cdk deploy WorklightGithubDeploy-staging`). Only workflow runs in the
-repository's GitHub environment of the same name can assume the role, and it can only do what CDK needs:
+Deployed once per environment by hand (`cdk deploy PlacesPleaseGithubDeploy-staging`). Only workflow runs in
+the repository's GitHub environment of the same name can assume the role, and it can only do what CDK needs:
 assume the bootstrap roles, which do the actual deploying."""
 
 from aws_cdk import CfnOutput, Stack

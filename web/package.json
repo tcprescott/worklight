@@ -1,5 +1,5 @@
 {
-  "name": "worklight-web",
+  "name": "places-please-web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "gen:api": "cd .. && uv run --frozen python -m places_please.openapi > backend/openapi.json && cd web && openapi-typescript ../backend/openapi.json -o src/api-types.ts",
     "predev:local": "npm run gen:api",
-    "dev:local": "WORKLIGHT_LOCAL=1 vite"
+    "dev:local": "PLACES_PLEASE_LOCAL=1 vite"
   },
   "dependencies": {
     "react": "^19.2.0",

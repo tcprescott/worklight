@@ -3,13 +3,13 @@ from typing import Any
 
 from mangum import Mangum
 
-from tests.fakes import FakeMailer, FakePush
 from places_please.app import create_app
 from places_please.photos import MemoryPhotos
 from places_please.push import Pusher
 from places_please.safety_store import SafetyStore
 from places_please.services.base import Ctx
 from places_please.store import DynamoStore
+from tests.fakes import FakeMailer, FakePush
 
 
 class Client:
