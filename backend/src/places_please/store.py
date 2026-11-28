@@ -882,6 +882,19 @@ class DynamoStore:
     def put_measurements(self, m: Measurements) -> None:
         self._put_item(keys.measurements(m.user_id), "measurements", m)
 
+    # ---- any feature's records under a show ---------------------------------------------------
+
+    def put_show_record(self, record: Model, sort_id: str = "") -> None:
+        """Stores a model that sets SHOW_PREFIX at SHOW#<showId> / <prefix><sort_id>. It needs a show_id."""
+        prefix = type(record).__dict__.get("SHOW_PREFIX")
+        assert prefix, f"{type(record).__name__} has no SHOW_PREFIX"
+        show_id = str(getattr(record, "show_id"))  # noqa: B009 (any feature model)
+        kind = type(record).__name__[0].lower() + type(record).__name__[1:]
+        self._put_item({"PK": f"SHOW#{show_id}", "SK": f"{prefix}{sort_id}"}, kind, record)
+
+    def delete_show_record(self, model: type[Model], show_id: str, sort_id: str = "") -> None:
+        self._delete({"PK": f"SHOW#{show_id}", "SK": f"{model.__dict__['SHOW_PREFIX']}{sort_id}"})
+
     # ---- check-ins ----------------------------------------------------------------------------
 
     def list_checkins(self, show_id: str, date: str | None = None) -> list[CheckIn]:
