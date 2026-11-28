@@ -1,9 +1,9 @@
 """Auditions: The Music Man is next, with sign-ups open for Saturday Dec 12 and a few people signed up."""
 
-from worklight.ids import now_iso
-from worklight.models import Character, Membership, RehearsalSlot, Show, User
-from worklight.services import auditions
-from worklight.services.base import Ctx
+from places_please.ids import now_iso
+from places_please.models import Character, Membership, RehearsalSlot, Show, User
+from places_please.services import auditions
+from places_please.services.base import Ctx
 
 ORDER = 50
 

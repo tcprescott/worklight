@@ -94,7 +94,7 @@ export function MyShows() {
           <div className="empty" style={{ alignItems: "flex-start", textAlign: "left" }}>
             <strong style={{ color: "var(--ink)", fontSize: 16 }}>You're not in any shows yet</strong>
             <span>
-              When a director adds you to a show, you'll get an email from Worklight. The link in it brings you straight to the
+              When a director adds you to a show, you'll get an email from Places, Please. The link in it brings you straight to the
               show. Signed in with a different address? Sign out and use the one your director has.
             </span>
             {!admin && (

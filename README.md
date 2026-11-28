@@ -1,4 +1,6 @@
-# Worklight
+# Places, Please
+
+Places, Please is show management for community theaters and schools.
 
 Low-cost rehearsal scheduling for community theater. Directors break a script into scenes, cast and crew enter
 conflicts from their phones, and everyone gets their calls in their own calendar.
@@ -26,7 +28,7 @@ root). The web app's API types are generated from the backend's OpenAPI schema, 
 ## Sign-in
 
 - **Magic link:** the user enters an email, gets a one-time link (15 minutes), and can open it on any device.
-  Requests are limited to one per minute per address. See `backend/src/worklight/handlers/auth.py` for the
+  Requests are limited to one per minute per address. See `backend/src/places_please/handlers/auth.py` for the
   Cognito challenge sequence.
 - **Google:** optional, through the Cognito hosted sign-in page.
 
@@ -83,7 +85,7 @@ Docker isn't needed.
    | `googleClientSecretName` | for Google | Secrets Manager secret holding the Google client secret (about $0.40/month) |
 
 4. **Deploy:** build the web app (`cd web && npm run build`), then from `infra/` run
-   `npx aws-cdk@2.1146.1 deploy Worklight-staging`. The site URL is in the `SiteUrl` output.
+   `npx aws-cdk@2.1146.1 deploy PlacesPlease-staging`. The site URL is in the `SiteUrl` output.
 
 Each environment is its own stack, named by the `stage` context value (default `staging`). A production stack later
 is `-c stage=production`, deployed beside staging in the same or another account.
@@ -98,7 +100,7 @@ in to AWS through OIDC, so no AWS keys are stored in GitHub. One-time setup per 
 
 1. Bootstrap CDK in the account (step 1 above).
 2. From `infra/`, with your own AWS credentials, create the role the workflow assumes:
-   `npx aws-cdk@2.1146.1 deploy WorklightGithubDeploy-staging -c fromEmail=you@example.org`. If the account already has
+   `npx aws-cdk@2.1146.1 deploy PlacesPleaseGithubDeploy-staging -c fromEmail=you@example.org`. If the account already has
    a GitHub OIDC provider (from another project, or from staging when adding production), pass its ARN with
    `-c githubOidcProviderArn=...`. Copy the `DeployRoleArn` output.
 3. In GitHub, Settings > Environments, create an environment named `staging` and add these **variables**:
