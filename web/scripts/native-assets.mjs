@@ -44,9 +44,14 @@ async function onBackground(colour, size, overlay, overlaySize, file) {
     .toFile(join(out, file));
 }
 
+// The wordmark logo's size, from its viewBox (both logo files share it).
+const [, , LOGO_W, LOGO_H] = /viewBox="([^"]+)"/
+  .exec(brand("places-please-logo.svg").toString())[1]
+  .split(/\s+/)
+  .map(Number);
+
 async function logo(svg, width) {
-  // The wordmark logo is 361 x 100.
-  return sharp(brand(svg), { density: 72 * (width / 361) })
+  return sharp(brand(svg), { density: 72 * (width / LOGO_W) })
     .resize(width)
     .png()
     .toBuffer();
@@ -62,8 +67,8 @@ await sharp({ create: { width: ICON, height: ICON, channels: 4, background: PLUM
   .png()
   .toFile(join(out, "icon-background.png"));
 // Splash: the full logo, centred, on paper (light) and ink (dark), as in the app itself.
-const logoWidth = 1100;
-const logoHeight = Math.round((logoWidth * 100) / 361);
+const logoWidth = 1300;
+const logoHeight = Math.round((logoWidth * LOGO_H) / LOGO_W);
 for (const [file, colour, svg] of [
   ["splash.png", PAPER, "places-please-logo.svg"],
   ["splash-dark.png", INK, "places-please-logo-on-dark.svg"],
