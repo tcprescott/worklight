@@ -12,3 +12,6 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 dev/.vapid.pem
+# Generated from the backend (npm run gen:api, run before dev, build and typecheck).
+backend/openapi.json
+web/src/api-types.ts

@@ -47,12 +47,9 @@ npm run typecheck
 npm run build              # builds the web app into web/dist
 ```
 
-After changing an API route or model, regenerate the schema and the web app's types (CI checks both):
-
-```sh
-uv run python -m worklight.openapi > backend/openapi.json
-cd web && npm run gen:api
-```
+The web app's API types (`web/src/api-types.ts`) and the schema they come from (`backend/openapi.json`)
+are generated, not committed: `npm run dev`, `build` and `typecheck` regenerate them from the backend first,
+so the web app needs `uv` too. To regenerate by hand after changing a route or model: `cd web && npm run gen:api`.
 
 To run the web app locally against a deployed stack, copy `web/public/config.example.json` to
 `web/public/config.json`, fill in the stack outputs, and run:
