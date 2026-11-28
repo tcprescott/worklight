@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { attendanceApi } from "../../features/attendance/api";
 import { useMedia } from "../../lib/useMedia";
 import { StaffShell } from "../../shell";
 import type { Show, UpdateShowBody } from "../../types";
@@ -253,7 +254,7 @@ function VenueSpot(props: { view: ShowPageProps["view"]; reloadView: () => Promi
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
-          await api.setVenueLocation(show.showId, pos.coords.latitude, pos.coords.longitude);
+          await attendanceApi.setVenueLocation(show.showId, pos.coords.latitude, pos.coords.longitude);
           await props.reloadView();
           props.onDone("Venue saved. \"I'm here\" now checks people are nearby.");
         } catch (err) {
@@ -274,7 +275,7 @@ function VenueSpot(props: { view: ShowPageProps["view"]; reloadView: () => Promi
     setBusy(true);
     setError(undefined);
     try {
-      await api.clearVenueLocation(show.showId);
+      await attendanceApi.clearVenueLocation(show.showId);
       await props.reloadView();
       props.onDone("Venue location cleared.");
     } catch (err) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { withSlots } from "../../features/registry";
 import { api } from "../../api";
 import { dateRange, daysBetween, monthName, todayIso } from "../../lib/dates";
 import { Link, navigate } from "../../router";
@@ -308,20 +309,7 @@ function Home(props: { view: TheaterView; reload: () => Promise<void>; setView: 
 
         <aside>
           <AdminsPanel admins={view.admins} meId={me.user.userId} theaterId={theaterId} />
-          <section className="co-panel" aria-label="Strike list">
-            <h2 className="co-panel-title">Strike list</h2>
-            <span className="co-panel-sub">The standard strike tasks every new show starts from.</span>
-            <Link to={`/c/${theaterId}/strike-template`} className="btn btn-dashed">
-              Edit the strike list
-            </Link>
-          </section>
-          <section className="co-panel" aria-label="Costume and props stock">
-            <h2 className="co-panel-title">Costume and props stock</h2>
-            <span className="co-panel-sub">What the company owns, with photos and where it's kept. Shows pull from it.</span>
-            <Link to={`/c/${theaterId}/stock`} className="btn btn-dashed">
-              Open the stock
-            </Link>
-          </section>
+          {withSlots("companyPanels", { theaterId }, [])}
         </aside>
       </main>
       {archiving && (

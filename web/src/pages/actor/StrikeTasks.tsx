@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../../api";
+import { strikeApi } from "../../features/strike/api";
 import { longDate, time12 } from "../../lib/dates";
 import { firstName } from "../../lib/people";
 import type { StrikeChecklist, StrikeTaskView } from "../../types";
@@ -13,7 +13,7 @@ export function MyStrikeTasks(props: { showId: string; userId: string; readOnly?
 
   useEffect(() => {
     let live = true;
-    api
+    strikeApi
       .strike(props.showId)
       .then((l) => live && setList(l))
       .catch(() => undefined);
@@ -30,7 +30,7 @@ export function MyStrikeTasks(props: { showId: string; userId: string; readOnly?
       setList((l) => (l ? { ...l, tasks: l.tasks.map((x) => (x.taskId === task.taskId ? flip(x, doneAt) : x)) } : l));
     swap(task.doneAt ? null : new Date().toISOString());
     try {
-      await api.updateStrikeTask(props.showId, task.taskId, { done: !task.doneAt });
+      await strikeApi.updateStrikeTask(props.showId, task.taskId, { done: !task.doneAt });
     } catch (err) {
       swap(task.doneAt ?? null);
       showToast(`Couldn't save that: ${(err as Error).message}`);

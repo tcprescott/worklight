@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api";
+import { strikeApi } from "../../features/strike/api";
 import { Link } from "../../router";
 import { CompanyShell } from "../../shell";
 import type { StrikeTemplateLine } from "../../types";
@@ -29,7 +30,7 @@ function toAreas(lines: StrikeTemplateLine[]): Area[] {
 /** Company admins keep the standard strike list: areas and tasks, no people. Each show gets its own copy. */
 export function StrikeTemplatePage(props: { theaterId: string }) {
   const theater = useAsync(() => api.theater(props.theaterId), [props.theaterId]);
-  const template = useAsync(() => api.strikeTemplate(props.theaterId), [props.theaterId]);
+  const template = useAsync(() => strikeApi.strikeTemplate(props.theaterId), [props.theaterId]);
   const [areas, setAreas] = useState<Area[]>();
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -70,7 +71,7 @@ export function StrikeTemplatePage(props: { theaterId: string }) {
     }
     setSaving(true);
     try {
-      const saved = await api.saveStrikeTemplate(props.theaterId, lines);
+      const saved = await strikeApi.saveStrikeTemplate(props.theaterId, lines);
       setAreas(toAreas(saved.tasks));
       setDirty(false);
       showToast("Strike list saved. New strike calls start from it.");

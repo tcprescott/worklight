@@ -72,13 +72,13 @@ def test_medical_access_is_granted_by_someone_who_has_it(call: Client, mailer: F
     c = _company(call, mailer)
     member = f"{c['base']}/members"
     # Dev doesn't have it, so can't hand it out, even to himself.
-    assert call(DEV, "PATCH", f"{member}/{c['dev']}", {"medicalAccess": True})[0] == 403
-    assert call(DIRECTOR, "PATCH", f"{member}/{c['maya']}", {"medicalAccess": True})[0] == 400
+    assert call(DEV, "PATCH", f"{member}/{c['dev']}", {"access": {"medical": True}})[0] == 403
+    assert call(DIRECTOR, "PATCH", f"{member}/{c['maya']}", {"access": {"medical": True}})[0] == 400
 
-    granted = call.ok(DIRECTOR, "PATCH", f"{member}/{c['jess']}", {"medicalAccess": True})
-    assert granted["medicalAccess"] is True
+    granted = call.ok(DIRECTOR, "PATCH", f"{member}/{c['jess']}", {"access": {"medical": True}})
+    assert granted["access"] == ["medical"]
     # Jess can now grant it, and editing a title leaves it alone.
-    call.ok(JESS, "PATCH", f"{member}/{c['dev']}", {"medicalAccess": True})
+    call.ok(JESS, "PATCH", f"{member}/{c['dev']}", {"access": {"medical": True}})
     call.ok(DIRECTOR, "PATCH", f"{member}/{c['dev']}", {"title": "Assistant SM"})
     assert call.ok(DEV, "GET", f"{c['base']}/safety")["medicalAccess"] is True
 
@@ -86,9 +86,9 @@ def test_medical_access_is_granted_by_someone_who_has_it(call: Client, mailer: F
     call.ok(DIRECTOR, "PATCH", f"{member}/{c['dev']}", {"role": "crew"})
     call.ok(DIRECTOR, "PATCH", f"{member}/{c['dev']}", {"role": "staff"})
     members = call.ok(DIRECTOR, "GET", member)
-    assert next(m for m in members if m["userId"] == c["dev"])["medicalAccess"] is False
+    assert "medical" not in next(m for m in members if m["userId"] == c["dev"])["access"]
     # Cast don't see who has it.
-    assert all("medicalAccess" not in m for m in call.ok(MAYA, "GET", member))
+    assert all("access" not in m for m in call.ok(MAYA, "GET", member))
 
 
 def test_every_look_is_logged_for_the_person(call: Client, mailer: FakeMailer) -> None:

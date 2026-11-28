@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../../api";
+import { wardrobeApi } from "../../features/wardrobe/api";
 import { Link } from "../../router";
 import { CompanyShell } from "../../shell";
 import type { ItemKind, Photo, StockItemView } from "../../types";
@@ -11,7 +11,7 @@ import "./wardrobe.css";
 /** The company's costume and props stock, which carries over from show to show. Keepers add and edit it;
  * admins and people with costume or props access on a show can look. */
 export function StockPage(props: { theaterId: string }) {
-  const { data, error, reload } = useAsync(() => api.stock(props.theaterId), [props.theaterId]);
+  const { data, error, reload } = useAsync(() => wardrobeApi.stock(props.theaterId), [props.theaterId]);
   const [kind, setKind] = useState<ItemKind>("costume");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>();
@@ -191,8 +191,8 @@ function StockDialog(props: {
     setBusy(true);
     setError(undefined);
     try {
-      if (it) await api.updateStock(props.theaterId, it.itemId, body);
-      else await api.createStock(props.theaterId, { ...body, kind });
+      if (it) await wardrobeApi.updateStock(props.theaterId, it.itemId, body);
+      else await wardrobeApi.createStock(props.theaterId, { ...body, kind });
       await props.onSaved(it ? `Saved ${body.name}` : `Added ${body.name} to stock`);
     } catch (err) {
       setError((err as Error).message);
@@ -204,7 +204,7 @@ function StockDialog(props: {
     if (!it) return;
     setBusy(true);
     try {
-      await api.deleteStock(props.theaterId, it.itemId);
+      await wardrobeApi.deleteStock(props.theaterId, it.itemId);
       await props.onSaved(`Removed ${it.name} from stock`);
     } catch (err) {
       setError((err as Error).message);
@@ -237,7 +237,7 @@ function StockDialog(props: {
         Where it's kept <span className="hint">Like Rack B or Bin 12</span>
         <input value={location} maxLength={120} onChange={(e) => setLocation(e.target.value)} />
       </label>
-      <PhotoStrip label="Photos" photos={photos} onChange={setPhotos} upload={(blob) => api.uploadStockPhoto(props.theaterId, blob)} />
+      <PhotoStrip label="Photos" photos={photos} onChange={setPhotos} upload={(blob) => wardrobeApi.uploadStockPhoto(props.theaterId, blob)} />
       <label className="field">
         Notes
         <textarea value={notes} maxLength={1000} rows={2} onChange={(e) => setNotes(e.target.value)} />

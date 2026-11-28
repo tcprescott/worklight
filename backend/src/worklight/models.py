@@ -1,8 +1,8 @@
 """Domain records and API shapes. Fields are camelCase on the wire and in DynamoDB."""
 
-from typing import Literal
+from typing import Any, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 Plan = Literal["free", "paid"]
@@ -18,6 +18,10 @@ DateAnswer = Literal["free", "hard", "soft", "partial"]
 
 class Model(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="ignore")
+
+    # Records kept under a show (PK SHOW#<showId>) set the sort key prefix they're stored with, and
+    # store.load_show then hands them out with part.of(TheModel): no shared list to add to.
+    SHOW_PREFIX: ClassVar[str | None] = None
 
     def to_item(self) -> dict[str, object]:
         """The record as stored in DynamoDB (and sent to the browser): camelCase, no empty fields."""
@@ -85,14 +89,35 @@ class Membership(Model):
     joined_at: str | None = None
     # When the person last pressed Send on their conflicts for this show.
     conflicts_submitted_at: str | None = None
-    # Staff only: may read people's medical notes on this show. On for the show's creator; staff with
-    # it (or a company admin) turn it on for others.
-    medical_access: bool = False
-    # Crew only: may take line notes (as drafts that staff release), e.g. an ASM on book.
-    note_taker: bool = False
-    # Ticked by staff: manages the show's costumes (and sees cast measurements), or its props.
-    costume_access: bool = False
-    props_access: bool = False
+    # What they may do beyond their role, by name: each feature declares its own (see
+    # services.member_access), e.g. "notes" (crew who take line notes), "costumes", "props", "medical".
+    access: list[str] = []
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fold_old_flags(cls, data: Any) -> Any:
+        """Memberships saved before the access list had a yes/no field per kind of access."""
+        if not isinstance(data, dict):
+            return data
+        names = [name for key, name in _OLD_ACCESS_FLAGS.items() if data.get(key)]
+        if not names:
+            return data
+        return {**data, "access": sorted({*(data.get("access") or []), *names})}
+
+    def has(self, name: str) -> bool:
+        return name in self.access
+
+
+_OLD_ACCESS_FLAGS = {
+    "medicalAccess": "medical",
+    "noteTaker": "notes",
+    "costumeAccess": "costumes",
+    "propsAccess": "props",
+    "medical_access": "medical",
+    "note_taker": "notes",
+    "costume_access": "costumes",
+    "props_access": "props",
+}
 
 
 class NotifyPrefs(Model):
@@ -355,6 +380,8 @@ class StrikeTemplateTask(Model):
 class StrikeTask(Model):
     """One job on a show's strike checklist, done by the named people (crew or staff)."""
 
+    SHOW_PREFIX = "STRIKE#"
+
     task_id: str
     show_id: str
     area: str
@@ -380,6 +407,8 @@ LineNoteKind = Literal["dropped", "paraphrase", "added", "called", "jumped", "la
 class LineNoteSet(Model):
     """The line notes from one run or rehearsal. Drafts until staff release them to the actors."""
 
+    SHOW_PREFIX = "NOTESET#"
+
     set_id: str
     show_id: str
     date: str
@@ -395,6 +424,8 @@ class LineNoteSet(Model):
 
 class LineNote(Model):
     """One note for one actor. Only that actor (and staff and note-takers) ever see it."""
+
+    SHOW_PREFIX = "LINENOTE#"
 
     note_id: str
     show_id: str
@@ -418,6 +449,8 @@ class LineNote(Model):
 class LineNoteRead(Model):
     """When an actor first opened their notes from a set."""
 
+    SHOW_PREFIX = "NOTEREAD#"
+
     show_id: str
     set_id: str
     user_id: str
@@ -435,6 +468,8 @@ ItemSource = Literal["stock", "bought", "built", "rented", "borrowed", "actor"]
 
 class ShowItem(Model):
     """One costume piece or prop a show needs, who wears or uses it, and in which scenes."""
+
+    SHOW_PREFIX = "ITEM#"
 
     item_id: str
     show_id: str
@@ -635,8 +670,8 @@ class MyShow(Model):
     title: str | None = None
     status: MemberStatus = "joined"
     conflicts_submitted_at: str | None = None
-    costume_access: bool = False
-    props_access: bool = False
+    # My own access on the show beyond my role (see Membership.access).
+    access: list[str] = []
 
 
 class MyTheater(Model):
@@ -669,9 +704,20 @@ class ShowView(Model):
     title: str | None = None
     # True for company admins who aren't in the show themselves.
     via_admin: bool = False
-    # Ticked by staff: manages costumes (and sees measurements) or props.
-    costume_access: bool = False
-    props_access: bool = False
+    # My own access on the show beyond my role (see Membership.access).
+    access: list[str] = []
+    # For people who manage the show's people: the kinds of access they can tick for someone.
+    access_options: list["AccessOption"] | None = None
+
+
+class AccessOption(Model):
+    """A kind of access a feature adds, as the People edit dialog shows it."""
+
+    name: str
+    label: str
+    hint: str
+    # The roles that can have it; None for any.
+    roles: list[ShowRole] | None = None
 
 
 class Member(Model):
@@ -684,12 +730,8 @@ class Member(Model):
     department: str | None = None
     status: MemberStatus
     conflicts_submitted_at: str | None = None
-    # Only staff see this.
-    medical_access: bool | None = None
-    note_taker: bool = False
-    # Only staff see these.
-    costume_access: bool | None = None
-    props_access: bool | None = None
+    # Only staff see this: what they may do beyond their role (see Membership.access).
+    access: list[str] | None = None
 
 
 class InviteSent(Model):

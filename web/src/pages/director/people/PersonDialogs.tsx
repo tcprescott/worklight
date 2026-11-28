@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../../../api";
-import type { Breakdown, Member, ShowRole } from "../../../types";
+import type { AccessOption, Breakdown, Member, ShowRole } from "../../../types";
 import { Dialog, FormError, Icon } from "../../../ui";
 import { errorText } from "../breakdown/Confirm";
 import { ROLE_LABEL, type Person } from "./model";
@@ -84,12 +84,13 @@ export function PartsDialog(props: {
   );
 }
 
-/** Role, title, department, and costume and props access. */
+/** Role, title, department, and the access features add (line notes, costumes, props...). */
 export function EditMemberDialog(props: {
   showId: string;
   person: Person;
   isMe: boolean;
   departments: string[];
+  accessOptions: AccessOption[];
   onClose: () => void;
   onSaved: (message: string) => Promise<void> | void;
 }) {
@@ -97,9 +98,9 @@ export function EditMemberDialog(props: {
   const [role, setRole] = useState<ShowRole>(m.role);
   const [title, setTitle] = useState(m.title ?? "");
   const [department, setDepartment] = useState(m.department ?? "");
-  const [noteTaker, setNoteTaker] = useState(Boolean(m.noteTaker));
-  const [costumes, setCostumes] = useState(Boolean(m.costumeAccess));
-  const [props_, setProps] = useState(Boolean(m.propsAccess));
+  const [access, setAccess] = useState<Set<string>>(() => new Set(m.access ?? []));
+  // Only the kinds of access this role can have (line notes are for crew, for example).
+  const options = props.accessOptions.filter((o) => !o.roles || o.roles.includes(role));
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -111,9 +112,7 @@ export function EditMemberDialog(props: {
         role,
         title: title.trim() || null,
         department: department.trim() || null,
-        noteTaker: role === "crew" && noteTaker,
-        costumeAccess: costumes,
-        propsAccess: props_,
+        access: Object.fromEntries(options.map((o) => [o.name, access.has(o.name)])),
       });
       await props.onSaved(`Saved ${props.person.name}`);
       props.onClose();
@@ -170,30 +169,28 @@ export function EditMemberDialog(props: {
           </label>
         </div>
         {role === "cast" && <span className="hint">Cast are listed under Cast. Department only groups crew and staff.</span>}
-        {role === "crew" && (
-          <label className="check-row">
-            <input type="checkbox" checked={noteTaker} onChange={(e) => setNoteTaker(e.target.checked)} />
-            <span>
-              Can take line notes
-              <span className="hint"> Their notes stay drafts until staff release them.</span>
-            </span>
-          </label>
+        {options.length > 0 && (
+          <div className="field">
+            Access
+            {options.map((o) => (
+              <label key={o.name} className="check">
+                <input
+                  type="checkbox"
+                  checked={access.has(o.name)}
+                  onChange={(e) => {
+                    const next = new Set(access);
+                    if (e.target.checked) next.add(o.name);
+                    else next.delete(o.name);
+                    setAccess(next);
+                  }}
+                />
+                <span>
+                  {o.label} <span className="hint">{o.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
         )}
-        <div className="field">
-          Costumes and props
-          <label className="check">
-            <input type="checkbox" checked={costumes} onChange={(e) => setCostumes(e.target.checked)} />
-            <span>
-              Costume access <span className="hint">Manages costumes and sees the cast's measurements</span>
-            </span>
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={props_} onChange={(e) => setProps(e.target.checked)} />
-            <span>
-              Props access <span className="hint">Manages props</span>
-            </span>
-          </label>
-        </div>
         <FormError error={error} />
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={props.onClose}>

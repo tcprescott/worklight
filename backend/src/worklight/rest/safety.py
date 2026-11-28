@@ -10,6 +10,9 @@ from worklight.rest import UserDep
 from worklight.services import safety as service
 from worklight.services.base import Ctx
 
+# Never under /api/v1: API keys don't reach safety info.
+PUBLIC_API = False
+
 
 def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
     r = APIRouter(prefix=base)

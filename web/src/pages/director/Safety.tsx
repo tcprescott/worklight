@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { safetyApi } from "../../features/safety/api";
 import { time12 } from "../../lib/dates";
 import { firstName } from "../../lib/people";
 import { useIsPhone } from "../../lib/useMedia";
@@ -40,7 +41,7 @@ export function Safety(props: ShowPageProps) {
 
   const load = useCallback(async () => {
     try {
-      const [p, members] = await Promise.all([api.showSafety(showId), api.members(showId)]);
+      const [p, members] = await Promise.all([safetyApi.showSafety(showId), api.members(showId)]);
       setPage(p);
       setStaff(members.filter((m) => m.role === "staff" && m.status === "joined"));
       setError(undefined);
@@ -73,7 +74,7 @@ export function Safety(props: ShowPageProps) {
 
   async function setAccess(m: Member, on: boolean) {
     try {
-      await api.updateMember(showId, m.userId, { medicalAccess: on });
+      await api.updateMember(showId, m.userId, { access: { medical: on } });
       showToast(on ? `${m.name ?? m.email} can now see medical notes` : "Medical access removed");
       await load();
     } catch (err) {
@@ -182,7 +183,7 @@ export function Safety(props: ShowPageProps) {
                 <span className="grow">
                   <strong>{m.name ?? m.email}</strong> <span className="muted small">{m.title}</span>
                 </span>
-                <input type="checkbox" checked={Boolean(m.medicalAccess)} onChange={(e) => void setAccess(m, e.target.checked)} />
+                <input type="checkbox" checked={Boolean(m.access?.includes("medical"))} onChange={(e) => void setAccess(m, e.target.checked)} />
               </label>
             ))}
           </div>
@@ -211,7 +212,7 @@ function PersonSafety(props: { showId: string; member: MemberSafety; medicalAcce
 
   async function reveal() {
     try {
-      setMedical((await api.memberMedical(props.showId, m.userId)).medical ?? null);
+      setMedical((await safetyApi.memberMedical(props.showId, m.userId)).medical ?? null);
     } catch (err) {
       setError((err as Error).message);
     }

@@ -121,11 +121,27 @@ class ShowPartition:
     checkins: list[CheckIn] = field(default_factory=list)
     notices: list[Notice] = field(default_factory=list)
     reads: list[NoticeRead] = field(default_factory=list)
-    strike_tasks: list[StrikeTask] = field(default_factory=list)
-    line_note_sets: list[LineNoteSet] = field(default_factory=list)
-    line_notes: list[LineNote] = field(default_factory=list)
-    line_note_reads: list[LineNoteRead] = field(default_factory=list)
-    items: list[ShowItem] = field(default_factory=list)
+    # Everything else under the show, by model: a feature's records (models with SHOW_PREFIX).
+    features: dict[type[Model], list[Model]] = field(default_factory=dict)
+
+    def of[M: Model](self, model: type[M]) -> list[M]:
+        """A feature's records in this show, e.g. part.of(StrikeTask)."""
+        return self.features.setdefault(model, [])  # type: ignore[return-value]
+
+
+def _show_models() -> dict[str, type[Model]]:
+    """Every model kept under a show, by its sort key prefix (subclasses of subclasses too).
+
+    Only the class that sets SHOW_PREFIX itself counts, not views that subclass it."""
+    found: dict[str, type[Model]] = {}
+    pending: list[type[Model]] = [Model]
+    while pending:
+        cls = pending.pop()
+        pending.extend(cls.__subclasses__())
+        prefix = cls.__dict__.get("SHOW_PREFIX")
+        if prefix:
+            found[prefix] = cls
+    return found
 
 
 class DynamoStore:
@@ -495,6 +511,8 @@ class DynamoStore:
 
     def load_show(self, show_id: str) -> ShowPartition:
         part = ShowPartition()
+        # Longest prefix first, so one prefix that starts another can't take its records.
+        features = sorted(_show_models().items(), key=lambda kv: -len(kv[0]))
         for item in self._query_raw(keys.show_pointer(show_id)["PK"], ""):
             sk = str(item["SK"])
             data = {k: v for k, v in item.items() if k not in _KEY_ATTRS}
@@ -516,20 +534,13 @@ class DynamoStore:
                 part.notices.append(Notice.model_validate(data))
             elif sk.startswith(keys.READ_PREFIX):
                 part.reads.append(NoticeRead.model_validate(data))
-            elif sk.startswith(keys.STRIKE_PREFIX):
-                part.strike_tasks.append(StrikeTask.model_validate(data))
-            elif sk.startswith(keys.NOTESET_PREFIX):
-                part.line_note_sets.append(LineNoteSet.model_validate(data))
-            elif sk.startswith(keys.LINENOTE_PREFIX):
-                part.line_notes.append(LineNote.model_validate(data))
-            elif sk.startswith(keys.NOTEREAD_PREFIX):
-                part.line_note_reads.append(LineNoteRead.model_validate(data))
-            elif sk.startswith(keys.ITEM_PREFIX):
-                part.items.append(ShowItem.model_validate(data))
+            else:
+                model = next((m for prefix, m in features if sk.startswith(prefix)), None)
+                if model:
+                    part.of(model).append(model.model_validate(data))
         part.acts.sort(key=lambda a: a.order)
         part.scenes.sort(key=lambda s: s.order)
         part.characters.sort(key=lambda c: c.order)
-        part.strike_tasks.sort(key=lambda t: t.order)
         return part
 
     # ---- memberships --------------------------------------------------------------------------

@@ -23,6 +23,7 @@ from worklight.models import (
     StrikeTask,
     User,
 )
+from worklight.services import member_access
 from worklight.services.base import (
     Conflict,
     Ctx,
@@ -50,13 +51,23 @@ Cents = Annotated[int, Field(ge=0, le=MAX_CENTS)]
 # ---- Who can do what --------------------------------------------------------------------------------
 
 
+COSTUMES = member_access.register(
+    member_access.AccessGrant(
+        name="costumes", label="Costume access", hint="Manages costumes and sees the cast's measurements"
+    )
+)
+PROPS = member_access.register(
+    member_access.AccessGrant(name="props", label="Props access", hint="Manages props")
+)
+
+
 def edit_kinds(access: ShowAccess) -> set[ItemKind]:
     """The sides of the tracker this person manages, from the ticks on their membership."""
     m = access.membership
     kinds: set[ItemKind] = set()
-    if m and m.costume_access:
+    if m and m.has(COSTUMES.name):
         kinds.add("costume")
-    if m and m.props_access:
+    if m and m.has(PROPS.name):
         kinds.add("prop")
     return kinds
 
@@ -249,7 +260,7 @@ def _item_views(ctx: Ctx, show: Show, items: list[ShowItem]) -> list[ItemView]:
 def get_tracker(ctx: Ctx, user: User, show_id: str) -> Tracker:
     access = _tracker_access(ctx, show_id, user)
     part = ctx.store.load_show(show_id)
-    items = sorted(part.items, key=lambda i: (i.kind, i.name.lower()))
+    items = sorted(part.of(ShowItem), key=lambda i: (i.kind, i.name.lower()))
     open_ = access.show.status != "archived"
     kinds = edit_kinds(access) if open_ else set()
     return Tracker(
@@ -335,7 +346,7 @@ def create_item(ctx: Ctx, user: User, show_id: str, body: CreateItemBody) -> Ite
     if body.source == "stock":
         raise Invalid("Pull a company item from stock to add it from there")
     part = ctx.store.load_show(show_id)
-    if len(part.items) >= MAX_ITEMS:
+    if len(part.of(ShowItem)) >= MAX_ITEMS:
         raise Invalid(f"A show can track at most {MAX_ITEMS} costumes and props")
     char_ids, scene_ids = _check_refs(part, body.char_ids, body.scene_ids)
     stamp = now_iso()
@@ -485,7 +496,7 @@ def pull_from_stock(ctx: Ctx, user: User, show_id: str, body: PullBody) -> ItemV
         where = ctx.store.get_show(stock.in_show_id)
         raise Conflict(f"{stock.name} is already out with {where.name if where else 'another show'}")
     part = ctx.store.load_show(show_id)
-    if len(part.items) >= MAX_ITEMS:
+    if len(part.of(ShowItem)) >= MAX_ITEMS:
         raise Invalid(f"A show can track at most {MAX_ITEMS} costumes and props")
     char_ids, scene_ids = _check_refs(part, body.char_ids, body.scene_ids)
     stamp = now_iso()
@@ -540,7 +551,7 @@ def my_items(ctx: Ctx, user: User, show_id: str) -> MyItems:
     access = readable_show(ctx, show_id, user)
     part = ctx.store.load_show(show_id)
     mine = {c.char_id: c.name for c in part.characters if user.user_id in c.cast_user_ids}
-    items = [i for i in part.items if set(i.char_ids) & mine.keys()]
+    items = [i for i in part.of(ShowItem) if set(i.char_ids) & mine.keys()]
     scene_order = {s.scene_id: s.order for s in part.scenes}
     items.sort(
         key=lambda i: (min((scene_order.get(s, 9999) for s in i.scene_ids), default=9999), i.kind, i.name)
@@ -607,7 +618,7 @@ def _task_note(key: str, items: list[ShowItem]) -> str | None:
 
 
 def _strike_started(part: ShowPartition) -> bool:
-    return bool(part.strike_tasks) or any(c.type == "strike" and not c.cancelled for c in part.calls)
+    return bool(part.of(StrikeTask)) or any(c.type == "strike" and not c.cancelled for c in part.calls)
 
 
 def sync_return_tasks(ctx: Ctx, show: Show) -> None:
@@ -619,13 +630,13 @@ def sync_return_tasks(ctx: Ctx, show: Show) -> None:
     if not _strike_started(part):
         return
     groups: dict[str, list[ShowItem]] = {}
-    for item in part.items:
+    for item in part.of(ShowItem):
         key = return_key(item)
         if key and not item.returned_at:
             groups.setdefault(key, []).append(item)
-    existing = {t.return_key: t for t in part.strike_tasks if t.return_key}
+    existing = {t.return_key: t for t in part.of(StrikeTask) if t.return_key}
     stamp = now_iso()
-    order = max((t.order for t in part.strike_tasks), default=0)
+    order = max((t.order for t in part.of(StrikeTask)), default=0)
     puts: list[StrikeTask] = []
     for key, items in sorted(groups.items(), key=lambda kv: (kv[0] == RESTOCK, kv[0])):
         text_, note = _task_text(key, items), _task_note(key, items)
@@ -667,7 +678,7 @@ def sync_return_tasks(ctx: Ctx, show: Show) -> None:
 def return_items_for(part: ShowPartition) -> dict[str, list[str]]:
     """Item names under each return key, for the strike checklist."""
     out: dict[str, list[str]] = {}
-    for item in sorted(part.items, key=lambda i: i.name.lower()):
+    for item in sorted(part.of(ShowItem), key=lambda i: i.name.lower()):
         key = return_key(item)
         if key:
             out.setdefault(key, []).append(item.name)

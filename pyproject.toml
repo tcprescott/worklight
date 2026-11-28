@@ -33,7 +33,7 @@ mypy_path = ["backend/src", "infra"]
 
 [[tool.mypy.overrides]]
 # Strawberry's field and mutation decorators aren't typed when given arguments.
-module = "worklight.graphql_api"
+module = ["worklight.graphql_api", "worklight.gql.*"]
 disallow_untyped_decorators = false
 
 [tool.ruff.lint.isort]

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { strikeApi } from "../../features/strike/api";
 import { addDays, longDate, time12 } from "../../lib/dates";
 import { displayName, firstName } from "../../lib/people";
 import { StaffShell } from "../../shell";
@@ -26,7 +27,7 @@ export function Strike(props: ShowPageProps) {
 
   const load = useCallback(async () => {
     try {
-      const next = await api.strike(showId);
+      const next = await strikeApi.strike(showId);
       // Don't let a poll undo a box someone is ticking right now.
       if (pending.current === 0) setList(next);
       setError(undefined);
@@ -72,19 +73,19 @@ export function Strike(props: ShowPageProps) {
 
   const toggle = (task: StrikeTaskView) =>
     change(task, { doneAt: task.doneAt ? null : new Date().toISOString() }, () =>
-      api.updateStrikeTask(showId, task.taskId, { done: !task.doneAt }),
+      strikeApi.updateStrikeTask(showId, task.taskId, { done: !task.doneAt }),
     );
 
   const assign = async (task: StrikeTaskView, ids: string[]) => {
     setAssigning(undefined);
     await change(task, { assigneeIds: ids, assignees: ids.map((u) => ({ userId: u, name: nameOf.get(u) })) }, () =>
-      api.updateStrikeTask(showId, task.taskId, { assigneeIds: ids }),
+      strikeApi.updateStrikeTask(showId, task.taskId, { assigneeIds: ids }),
     );
   };
 
   const copyTemplate = async () => {
     try {
-      setList(await api.copyStrikeTemplate(showId));
+      setList(await strikeApi.copyStrikeTemplate(showId));
       showToast("Copied the company's strike list");
     } catch (err) {
       showToast((err as Error).message);
@@ -430,10 +431,10 @@ function TaskDialog(props: {
     setError(undefined);
     try {
       if (t) {
-        await api.updateStrikeTask(props.showId, t.taskId, { area: chosen, text: text.trim(), note: note.trim() || null, assigneeIds: ids });
+        await strikeApi.updateStrikeTask(props.showId, t.taskId, { area: chosen, text: text.trim(), note: note.trim() || null, assigneeIds: ids });
         await props.onSaved("Task saved");
       } else {
-        await api.addStrikeTask(props.showId, { area: chosen, text: text.trim(), note: note.trim() || null, assigneeIds: ids });
+        await strikeApi.addStrikeTask(props.showId, { area: chosen, text: text.trim(), note: note.trim() || null, assigneeIds: ids });
         await props.onSaved(`Added to ${chosen}`);
       }
     } catch (err) {
@@ -446,7 +447,7 @@ function TaskDialog(props: {
     if (!t) return;
     setBusy(true);
     try {
-      await api.deleteStrikeTask(props.showId, t.taskId);
+      await strikeApi.deleteStrikeTask(props.showId, t.taskId);
       await props.onSaved("Task removed");
     } catch (err) {
       setError((err as Error).message);

@@ -24,6 +24,7 @@ from worklight.models import (
     User,
 )
 from worklight.push import PushMessage
+from worklight.services import member_access
 from worklight.services.base import (
     Conflict,
     Ctx,
@@ -55,9 +56,20 @@ KIND_LABELS: dict[LineNoteKind, str] = {
 # ---- Who can do what ------------------------------------------------------------------------------
 
 
+NOTE_TAKER = member_access.register(
+    member_access.AccessGrant(
+        name="notes",
+        label="Can take line notes",
+        hint="Their notes stay drafts until staff release them.",
+        roles=("crew",),
+        role_error="Only crew can be marked as note-takers; staff can take line notes already",
+    )
+)
+
+
 def _is_note_taker(access: ShowAccess) -> bool:
     m = access.membership
-    return bool(m and m.role == "crew" and m.note_taker)
+    return bool(m and m.role == "crew" and m.has(NOTE_TAKER.name))
 
 
 def can_take(access: ShowAccess) -> bool:
@@ -214,10 +226,10 @@ def get_home(ctx: Ctx, user: User, show_id: str) -> LineNotesHome:
     names = _names(ctx, part)
     staff = access.can("notes:release")
     taker = can_take(access)
-    opened = {r.set_id: r.at for r in part.line_note_reads if r.user_id == user.user_id}
+    opened = {r.set_id: r.at for r in part.of(LineNoteRead) if r.user_id == user.user_id}
     sets = []
-    for s in part.line_note_sets:
-        notes = [n for n in part.line_notes if n.set_id == s.set_id]
+    for s in part.of(LineNoteSet):
+        notes = [n for n in part.of(LineNote) if n.set_id == s.set_id]
         if staff or (taker and not s.released_at):
             sets.append(_summary(s, notes, names))
         elif s.released_at:
@@ -238,14 +250,14 @@ def get_set(ctx: Ctx, user: User, show_id: str, set_id: str) -> LineNoteSetDetai
     """One set. An actor opening their released notes is recorded, so staff can see it was read."""
     access = readable_show(ctx, show_id, user)
     part = ctx.store.load_show(show_id)
-    note_set = next((s for s in part.line_note_sets if s.set_id == set_id), None)
+    note_set = next((s for s in part.of(LineNoteSet) if s.set_id == set_id), None)
     staff = access.can("notes:release")
     taker = can_take(access)
     if not note_set or (not staff and not (taker and not note_set.released_at) and not note_set.released_at):
         raise NotFound("Those line notes weren't found")
     names = _names(ctx, part)
-    notes = [n for n in part.line_notes if n.set_id == set_id]
-    reads = {r.user_id: r.at for r in part.line_note_reads if r.set_id == set_id}
+    notes = [n for n in part.of(LineNote) if n.set_id == set_id]
+    reads = {r.user_id: r.at for r in part.of(LineNoteRead) if r.set_id == set_id}
     open_show = access.show.status != "archived"
     if staff or (taker and not note_set.released_at):
         actors = []
@@ -403,7 +415,7 @@ def add_notes(ctx: Ctx, user: User, show_id: str, set_id: str, body: AddNotesBod
     access = _taker(ctx, show_id, user)
     _editable_set(ctx, access, set_id)
     part = ctx.store.load_show(show_id)
-    existing = sum(1 for n in part.line_notes if n.set_id == set_id)
+    existing = sum(1 for n in part.of(LineNote) if n.set_id == set_id)
     if existing + len(body.notes) > MAX_NOTES_PER_SET:
         raise Invalid(f"One set can hold at most {MAX_NOTES_PER_SET} notes")
     stamp = now_iso()

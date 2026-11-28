@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ShowPageProps } from "../../App";
-import { api } from "../../api";
+import { wardrobeApi } from "../../features/wardrobe/api";
 import { shortDate } from "../../lib/dates";
 import { Link } from "../../router";
 import { ActorShell, StaffShell } from "../../shell";
@@ -53,7 +53,7 @@ export function MeasurementForm(props: ShowPageProps) {
 
   useEffect(() => {
     if (!userId) return;
-    api
+    wardrobeApi
       .measurements(showId, userId)
       .then(take)
       .catch((e: Error) => setError(e.message));
@@ -76,7 +76,7 @@ export function MeasurementForm(props: ShowPageProps) {
     setBusy(true);
     setSaveError(undefined);
     try {
-      take(await api.saveMeasurements(showId, userId, body));
+      take(await wardrobeApi.saveMeasurements(showId, userId, body));
       showToast("Measurements saved");
       after?.();
     } catch (err) {
@@ -230,7 +230,7 @@ export function MeasurementForm(props: ShowPageProps) {
                                 label="Idea pictures"
                                 photos={photos}
                                 onChange={editable ? setPhotos : undefined}
-                                upload={editable ? (blob) => api.uploadShowPhoto(showId, blob) : undefined}
+                                upload={editable ? (blob) => wardrobeApi.uploadShowPhoto(showId, blob) : undefined}
                               />
                             </>
                           )}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { safetyApi } from "../features/safety/api";
 import { Link } from "../router";
 import type { ApprovedPickup, EmergencyContact, MedicalNotes, SafetyAccessView, SafetyInfo } from "../types";
 import { FormError } from "../ui";
@@ -43,7 +43,7 @@ export function SafetyCard(props: { onSaved: (message: string) => void }) {
   }
 
   useEffect(() => {
-    void Promise.all([api.mySafety(), api.mySafetyViews()])
+    void Promise.all([safetyApi.mySafety(), safetyApi.mySafetyViews()])
       .then(([i, v]) => {
         fill(i);
         setViews(v);
@@ -59,7 +59,7 @@ export function SafetyCard(props: { onSaved: (message: string) => void }) {
     setSaving(true);
     setError(undefined);
     try {
-      const saved = await api.saveMySafety({
+      const saved = await safetyApi.saveMySafety({
         minor,
         contacts: filled,
         pickups: minor ? pickups.filter((p) => p.name.trim()) : [],
@@ -234,7 +234,7 @@ export function SafetyNudge() {
     }
   });
   useEffect(() => {
-    void api.mySafety().then(setInfo, () => undefined);
+    void safetyApi.mySafety().then(setInfo, () => undefined);
   }, []);
   if (!info || info.contacts.length > 0) return null;
   if (dismissed && !info.minor) return null;

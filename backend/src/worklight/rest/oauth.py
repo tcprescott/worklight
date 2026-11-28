@@ -16,6 +16,8 @@ from worklight.rest import UserDep
 from worklight.services import oauth
 from worklight.services.base import Ctx
 
+PUBLIC_API = False
+
 _NO_STORE = {"cache-control": "no-store", "pragma": "no-cache"}
 
 
@@ -90,3 +92,8 @@ def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
         return oauth.authorize(ctx, user, body)
 
     return r
+
+
+def extra_routers(ctx: Ctx, current_user: UserDep) -> list[APIRouter]:
+    # Apps such as Claude sign people in here (OAuth discovery, registration, tokens).
+    return [public_router(ctx)]
