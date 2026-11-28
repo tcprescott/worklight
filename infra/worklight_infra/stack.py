@@ -356,11 +356,17 @@ class WorklightStack(Stack):
             integration=integrations.HttpLambdaIntegration("ApiIntegration", api_fn),
             authorizer=authorizer,
         )
-        # Public reads that work before sign-in, such as what an invite link is for. The more specific
-        # route wins over /api/{proxy+}; the app itself never trusts a caller on these paths.
+        # Public routes that work before sign-in, such as what an invite link is for, and the audition
+        # sign-up form. The more specific route wins over /api/{proxy+}; the app itself never trusts a
+        # caller on these paths.
         http_api.add_routes(
             path="/api/public/{proxy+}",
-            methods=[apigw.HttpMethod.GET],
+            methods=[
+                apigw.HttpMethod.GET,
+                apigw.HttpMethod.POST,
+                apigw.HttpMethod.PUT,
+                apigw.HttpMethod.DELETE,
+            ],
             integration=integrations.HttpLambdaIntegration("PublicApiIntegration", api_fn),
         )
         # The public APIs sign in with an API key, which the app checks itself (by its hash, with a
