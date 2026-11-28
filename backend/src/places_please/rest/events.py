@@ -1,4 +1,4 @@
-"""POST /api/events: screens and key actions the web app reports for usage telemetry (see places_please.usage)."""
+"""POST /api/events: screens and key actions the web app reports (see places_please.usage)."""
 
 from typing import Annotated
 

@@ -100,7 +100,8 @@ def create_app(ctx: Ctx) -> FastAPI:
 
     @app.middleware("http")
     async def usage_log(request: Request, call_next: Any) -> Any:
-        # Usage telemetry: one record per API call (places_please.usage). The user dependencies note who called.
+        # Usage telemetry: one record per API call (places_please.usage).
+        # The user dependencies note who called.
         if request.url.path == "/api/events":
             return await call_next(request)
         request.state.usage_user = None

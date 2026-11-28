@@ -30,7 +30,7 @@ export function UsageCard(props: { onSaved: (message: string) => void }) {
         <p className="small muted">
           To learn what to improve, Places, Please records which screens you open and which features you use, such as publishing a
           schedule or saving conflicts. It's tied to your account but never includes what you type, or your contact or safety
-          details. It stays in Places, Please's own systems, isn't shared or sold, and is deleted after 90 days.
+          details. It stays within Places, Please, isn't shared or sold, and is deleted after 90 days.
           Places, Please also keeps a basic log of requests to run and fix the service, even with this off.
         </p>
       </div>

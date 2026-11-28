@@ -887,3 +887,84 @@ class MemberMedical(Model):
     user_id: str
     name: str | None = None
     medical: MedicalNotes | None = None
+
+
+# ---- Rehearsal goals and scene readiness ---------------------------------------------------------
+
+# The checklist item that off-book deadlines hang off. Every show's checklist has it (it can be renamed).
+OFF_BOOK_ITEM = "offbook"
+MarkState = Literal["done", "todo", "not_needed"]
+
+
+class ReadinessItem(Model):
+    """One column of a show's readiness checklist, e.g. Blocked, Off-book, Music."""
+
+    item_id: str
+    label: str
+    # Column heading on the grid, e.g. "Blk".
+    short: str
+
+
+class ReadinessChecklist(Model):
+    """The show's checklist columns. Shows that never saved one use the play preset."""
+
+    SHOW_PREFIX = "READYLIST"
+
+    show_id: str
+    items: list[ReadinessItem]
+    updated_at: str
+
+
+class SceneReadiness(Model):
+    """Which checklist items a scene has ticked, and which it doesn't need (no music in 1.1)."""
+
+    SHOW_PREFIX = "READINESS#"
+
+    show_id: str
+    scene_id: str
+    done: list[str] = []
+    not_needed: list[str] = []
+    updated_at: str
+    updated_by: str
+
+
+class Milestone(Model):
+    """A dated target for the show, e.g. "Act 1 off-book" or "First stumble-through".
+
+    With an item and scenes (or whole acts), it's met when those scenes have that item ticked. An
+    off-book milestone is how scenes get their off-book date."""
+
+    SHOW_PREFIX = "MILESTONE#"
+
+    milestone_id: str
+    show_id: str
+    title: str
+    date: str
+    item_id: str | None = None
+    # Whole acts (including scenes added to them later) and/or single scenes.
+    act_ids: list[str] = []
+    scene_ids: list[str] = []
+    note: str | None = None
+    created_at: str
+    updated_at: str
+
+
+class CallGoal(Model):
+    """One goal for one rehearsal, e.g. "Block 2.2". Cast see them on the call once it's published."""
+
+    SHOW_PREFIX = "GOAL#"
+
+    goal_id: str
+    show_id: str
+    call_id: str
+    text: str
+    order: int
+    # Ticking the goal ticks this scene's item on the readiness board.
+    scene_id: str | None = None
+    item_id: str | None = None
+    # The milestone this goal works toward.
+    milestone_id: str | None = None
+    done_at: str | None = None
+    done_by: str | None = None
+    created_at: str
+    updated_at: str
