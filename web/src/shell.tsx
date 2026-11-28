@@ -89,6 +89,7 @@ export type StaffTab =
   | "schedule"
   | "breakdown"
   | "people"
+  | "safety"
   | "attendance"
   | "callboard"
   | "notes"
@@ -111,6 +112,7 @@ export function staffTabs(view: ShowView): Tab[] {
     { id: "breakdown", label: "Breakdown", icon: "lines", path: `/shows/${id}/breakdown` },
     { id: "people", label: "People", icon: "people", path: `/shows/${id}/people` },
   ];
+  if (view.show.status === "active") tabs.push({ id: "safety", label: "Safety", icon: "shield", path: `/shows/${id}/safety` });
   tabs.push({ id: "callboard", label: "Callboard", icon: "megaphone", path: `/shows/${id}/callboard` });
   tabs.push({ id: "notes", label: "Notes", icon: "edit", path: `/shows/${id}/notes` });
   tabs.push({ id: "costumes", label: "Costumes", icon: "hanger", path: `/shows/${id}/costumes` });
