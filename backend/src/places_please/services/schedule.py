@@ -598,6 +598,13 @@ def _check_content(cast: ShowCast, content: CallContent) -> None:
             raise Invalid(
                 f"Strike has to fall between the first rehearsal and {STRIKE_DAYS_AFTER} days after closing"
             )
+    elif content.type == "meeting":
+        # Production meetings start before rehearsals do, and can run up to strike.
+        last = (date.fromisoformat(show.end_date) + timedelta(days=STRIKE_DAYS_AFTER)).isoformat()
+        if content.date > last:
+            raise Invalid(
+                f"A production meeting has to be no later than {STRIKE_DAYS_AFTER} days after closing"
+            )
     elif not show.start_date <= content.date <= show.end_date:
         raise Invalid("Calls have to fall between the first rehearsal and closing night")
     if content.end <= content.start:

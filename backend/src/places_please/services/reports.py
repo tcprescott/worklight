@@ -65,6 +65,7 @@ CALL_LABELS: dict[CallType, str] = {
     "performance": "Performance",
     "strike": "Strike",
     "fitting": "Fittings",
+    "meeting": "Production meeting",
 }
 KIND_LABELS: dict[ReportKind, str] = {"rehearsal": "Rehearsal report", "performance": "Performance report"}
 
@@ -225,7 +226,7 @@ def _calls(ctx: Ctx, part: ShowPartition, show: Show) -> list[CallOption]:
         content = call.published or content_of(call)
         if content.cancelled or not (earliest <= content.date <= today):
             continue
-        if content.type in ("strike", "fitting"):
+        if content.type in ("strike", "fitting", "meeting"):
             continue
         out.append(
             CallOption(

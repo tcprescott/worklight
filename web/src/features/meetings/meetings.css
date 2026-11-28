@@ -1,0 +1,39 @@
+/* Production meetings reuse the reports sheet (rp-*); these are the few extras. */
+.mt-pad {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.mt-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--plum);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.mt-link:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
+.mt-notice {
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--warn-bg, #fdf1d6);
+  color: var(--warn-text, #6e4a00);
+  border-bottom: 1px solid var(--rule);
+}
+.mt-minutes {
+  min-height: 2.4em;
+  field-sizing: content;
+}
+.mt-add {
+  flex-wrap: wrap;
+}
+.mt-add select {
+  max-width: 12rem;
+}
+.mt-count {
+  cursor: default;
+}

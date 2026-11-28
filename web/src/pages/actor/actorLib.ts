@@ -72,6 +72,7 @@ export const TYPE_LABEL: Record<MyCall["type"], string> = {
   performance: "Performance",
   strike: "Strike",
   fitting: "Costume fitting",
+  meeting: "Production meeting",
 };
 
 /** "Script and a pencil" -> "script and a pencil" for "Bring ..." */
