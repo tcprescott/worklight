@@ -74,7 +74,7 @@ export function Safety(props: ShowPageProps) {
 
   async function setAccess(m: Member, on: boolean) {
     try {
-      await api.updateMember(showId, m.userId, { medicalAccess: on });
+      await api.updateMember(showId, m.userId, { access: { medical: on } });
       showToast(on ? `${m.name ?? m.email} can now see medical notes` : "Medical access removed");
       await load();
     } catch (err) {
@@ -183,7 +183,7 @@ export function Safety(props: ShowPageProps) {
                 <span className="grow">
                   <strong>{m.name ?? m.email}</strong> <span className="muted small">{m.title}</span>
                 </span>
-                <input type="checkbox" checked={Boolean(m.medicalAccess)} onChange={(e) => void setAccess(m, e.target.checked)} />
+                <input type="checkbox" checked={Boolean(m.access?.includes("medical"))} onChange={(e) => void setAccess(m, e.target.checked)} />
               </label>
             ))}
           </div>

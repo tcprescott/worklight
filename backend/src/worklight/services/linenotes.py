@@ -24,6 +24,7 @@ from worklight.models import (
     User,
 )
 from worklight.push import PushMessage
+from worklight.services import member_access
 from worklight.services.base import (
     Conflict,
     Ctx,
@@ -55,9 +56,20 @@ KIND_LABELS: dict[LineNoteKind, str] = {
 # ---- Who can do what ------------------------------------------------------------------------------
 
 
+NOTE_TAKER = member_access.register(
+    member_access.AccessGrant(
+        name="notes",
+        label="Can take line notes",
+        hint="Their notes stay drafts until staff release them.",
+        roles=("crew",),
+        role_error="Only crew can be marked as note-takers; staff can take line notes already",
+    )
+)
+
+
 def _is_note_taker(access: ShowAccess) -> bool:
     m = access.membership
-    return bool(m and m.role == "crew" and m.note_taker)
+    return bool(m and m.role == "crew" and m.has(NOTE_TAKER.name))
 
 
 def can_take(access: ShowAccess) -> bool:

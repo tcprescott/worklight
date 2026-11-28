@@ -9,7 +9,7 @@ const wardrobe: Feature = {
   showPages: [
     {
       page: "costumes",
-      allowed: (view, staff) => staff || Boolean(view.costumeAccess || view.propsAccess),
+      allowed: (view, staff) => staff || view.access.includes("costumes") || view.access.includes("props"),
       render: (p) => <WardrobePage {...p} />,
     },
     { page: "measurements", allowed: () => true, render: (p) => <MeasurementForm {...p} /> },

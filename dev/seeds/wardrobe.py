@@ -245,7 +245,8 @@ def seed(ctx: Ctx, director: User, users: dict[str, User]) -> None:
     for person, costumes, props in ((lin, True, False), (priya, False, True)):
         m = store.get_membership(show_id, person.user_id)
         assert m
-        store.put_membership(m.model_copy(update={"costume_access": costumes, "props_access": props}))
+        access = (["costumes"] if costumes else []) + (["props"] if props else [])
+        store.put_membership(m.model_copy(update={"access": access}))
     store.put_keeper(Keeper(theater_id=theater_id, user_id=lin.user_id, costumes=True))
     store.put_keeper(Keeper(theater_id=theater_id, user_id=sam.user_id, props=True))
 

@@ -23,6 +23,7 @@ from worklight.models import (
     StrikeTask,
     User,
 )
+from worklight.services import member_access
 from worklight.services.base import (
     Conflict,
     Ctx,
@@ -50,13 +51,23 @@ Cents = Annotated[int, Field(ge=0, le=MAX_CENTS)]
 # ---- Who can do what --------------------------------------------------------------------------------
 
 
+COSTUMES = member_access.register(
+    member_access.AccessGrant(
+        name="costumes", label="Costume access", hint="Manages costumes and sees the cast's measurements"
+    )
+)
+PROPS = member_access.register(
+    member_access.AccessGrant(name="props", label="Props access", hint="Manages props")
+)
+
+
 def edit_kinds(access: ShowAccess) -> set[ItemKind]:
     """The sides of the tracker this person manages, from the ticks on their membership."""
     m = access.membership
     kinds: set[ItemKind] = set()
-    if m and m.costume_access:
+    if m and m.has(COSTUMES.name):
         kinds.add("costume")
-    if m and m.props_access:
+    if m and m.has(PROPS.name):
         kinds.add("prop")
     return kinds
 

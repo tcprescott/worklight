@@ -18,6 +18,7 @@ from worklight.models import (
     ShowView,
     User,
 )
+from worklight.services import member_access
 from worklight.services.base import (
     Conflict,
     Ctx,
@@ -141,7 +142,7 @@ def create_show(ctx: Ctx, user: User, theater_id: str, body: CreateShowBody) -> 
         title=body.creator_title or "Director",
         department="Production",
         joined_at=now_iso(),
-        medical_access=True,
+        access=["medical"],
     )
     ctx.store.create_show(show, creator)
     return show
@@ -157,8 +158,8 @@ def get_show(ctx: Ctx, user: User, show_id: str) -> ShowView:
         role=access.role,
         title=access.membership.title if access.membership else "Company admin",
         via_admin=access.via_admin,
-        costume_access=bool(access.membership and access.membership.costume_access),
-        props_access=bool(access.membership and access.membership.props_access),
+        access=access.membership.access if access.membership else [],
+        access_options=member_access.options() if access.can("members:invite") else None,
     )
 
 
@@ -199,10 +200,7 @@ def _member_view(m: Membership, user: User | None, sees_email: bool) -> Member:
         department=m.department,
         status=m.status,
         conflicts_submitted_at=m.conflicts_submitted_at,
-        note_taker=m.note_taker,
-        costume_access=m.costume_access if sees_email else None,
-        props_access=m.props_access if sees_email else None,
-        medical_access=(m.medical_access if m.role == "staff" else None) if sees_email else None,
+        access=m.access if sees_email else None,
     )
 
 
@@ -291,13 +289,8 @@ class UpdateMemberBody(Model):
     role: ShowRole | None = None
     title: optional_text(60) = None  # type: ignore[valid-type]
     department: optional_text(60) = None  # type: ignore[valid-type]
-    # Crew only: let them take line notes as drafts for staff to release.
-    note_taker: bool | None = None
-    # Manages the show's costumes (and sees cast measurements) / its props.
-    costume_access: bool | None = None
-    props_access: bool | None = None
-    # Staff only. Set by staff who have it themselves, or by a company admin.
-    medical_access: bool | None = None
+    # Access to turn on (true) or off (false) by name, e.g. {"costumes": true}. Others stay as they are.
+    access: dict[str, bool] | None = None
 
 
 def update_member(ctx: Ctx, user: User, show_id: str, member_id: str, body: UpdateMemberBody) -> Member:
@@ -308,29 +301,12 @@ def update_member(ctx: Ctx, user: User, show_id: str, member_id: str, body: Upda
     fields = {
         k: getattr(body, k)
         for k in body.model_fields_set
-        if not (
-            k in ("role", "note_taker", "costume_access", "props_access", "medical_access")
-            and getattr(body, k) is None
-        )
+        if k != "access" and not (k == "role" and body.role is None)
     }
     if membership.user_id == user.user_id and fields.get("role", "staff") != "staff":
         raise Invalid("You can't remove your own staff access")
     role = fields.get("role", membership.role)
-    if fields.get("note_taker") and role != "crew":
-        raise Invalid("Only crew can be marked as note-takers; staff can take line notes already")
-    if role != "crew":
-        # Moving someone out of crew ends their note-taking.
-        fields["note_taker"] = False
-    if "medical_access" in fields and fields["medical_access"] != membership.medical_access:
-        granter = access.membership
-        if not (granter and granter.medical_access) and not ctx.store.is_theater_admin(
-            access.show.theater_id, user.user_id
-        ):
-            raise Forbidden("Only staff who can see medical notes can change who else can")
-        if fields["medical_access"] and role != "staff":
-            raise Invalid("Only staff can see medical notes")
-    if role != "staff":
-        fields["medical_access"] = False
+    fields["access"] = member_access.change(ctx, access, user, membership, role, body.access or {})
     membership = membership.model_copy(update=fields)
     ctx.store.put_membership(membership)
     return _member_view(membership, ctx.store.get_user(member_id), True)

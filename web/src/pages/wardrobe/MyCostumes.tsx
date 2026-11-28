@@ -18,7 +18,9 @@ export function MyCostumes(props: { view: ShowView }) {
     () => (cast ? wardrobeApi.myItems(showId).catch(() => undefined) : Promise.resolve(undefined)),
     [showId, cast],
   );
-  const tracker = view.role !== "staff" && (view.costumeAccess || view.propsAccess);
+  const hasCostumes = view.access.includes("costumes");
+  const hasProps = view.access.includes("props");
+  const tracker = view.role !== "staff" && (hasCostumes || hasProps);
 
   if (!cast && !tracker) return null;
   return (
@@ -33,7 +35,7 @@ export function MyCostumes(props: { view: ShowView }) {
             <span className="actor-todo-text">
               <strong>Open the tracker</strong>
               <span>
-                You have {view.costumeAccess && view.propsAccess ? "costume and props" : view.costumeAccess ? "costume" : "props"} access for this
+                You have {hasCostumes && hasProps ? "costume and props" : hasCostumes ? "costume" : "props"} access for this
                 show.
               </span>
             </span>

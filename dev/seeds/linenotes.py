@@ -16,7 +16,7 @@ def seed(ctx: Ctx, director: User, users: dict[str, User]) -> None:
     scenes = {s.number: s.scene_id for s in part.scenes}
     priya = users["Priya Nair"]
     ana = users["Ana Ruiz"]
-    shows.update_member(ctx, director, "midsummer", ana.user_id, shows.UpdateMemberBody(note_taker=True))
+    shows.update_member(ctx, director, "midsummer", ana.user_id, shows.UpdateMemberBody(access={"notes": True}))
 
     def note(char: str, kind: str, page: str, scene: str, **text: str) -> linenotes.NoteFields:
         return linenotes.NoteFields.model_validate(

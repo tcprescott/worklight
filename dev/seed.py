@@ -171,7 +171,7 @@ def seed(ctx: Ctx) -> None:
             title="Director",
             department="Production",
             joined_at=now,
-            medical_access=True,
+            access=["medical"],
         ),
     )
 
@@ -216,7 +216,7 @@ def seed(ctx: Ctx) -> None:
                 invited_at=now,
                 joined_at=None if status == "invited" else now,
                 conflicts_submitted_at=now if status == "ready" else None,
-                medical_access=name == "Priya Nair",
+                access=["medical"] if name == "Priya Nair" else [],
             )
         )
     for c in chars.values():
