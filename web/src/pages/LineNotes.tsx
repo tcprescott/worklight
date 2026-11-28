@@ -2,6 +2,7 @@ import { api } from "../api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ShowPageProps } from "../App";
 import { lineNotesApi } from "../features/linenotes/api";
+import { Notebook } from "../features/notebook/Notebook";
 import { longDate, shortDate, todayIso } from "../lib/dates";
 import { firstName } from "../lib/people";
 import { Link, navigate } from "../router";
@@ -69,7 +70,7 @@ export function LineNotesPage(props: ShowPageProps) {
   else if (taker && props.sub) body = <TakeNotes {...props} home={home} setId={props.sub} onChanged={load} />;
   else if (taker) body = <SetList {...props} home={home} />;
   else if (props.sub) body = <MyNotes {...props} setId={props.sub} />;
-  else body = <MySets {...props} home={home} />;
+  else body = <MyNotebook {...props} />;
 
   if (staff) {
     return (
@@ -565,35 +566,12 @@ function ActorHead(props: ShowPageProps & { title: string; back?: boolean }) {
   );
 }
 
-function MySets(props: ShowPageProps & { home: LineNotesHome }) {
-  const showId = props.view.show.showId;
+/** Cast and crew: their notebook, with stage management's released notes and their own mixed in. */
+function MyNotebook(props: ShowPageProps) {
   return (
     <>
-      <ActorHead {...props} title="Your line notes" />
-      <div className="actor-section">
-        {props.home.sets.length === 0 ? (
-          <div className="actor-empty">
-            <strong>No line notes yet</strong>
-            After a run, stage management may send you notes on your lines. They show up here, and only you can see them.
-          </div>
-        ) : (
-          <div className="ln-sets">
-            {props.home.sets.map((s) => (
-              <Link key={s.setId} to={`/shows/${showId}/notes/${s.setId}`} className="ln-set">
-                <span className="ln-set-date cond">{shortDate(s.date)}</span>
-                <span className="ln-set-main">
-                  <strong>{s.title}</strong>
-                  <span className="small muted">
-                    {plural(s.noteCount, "note")}
-                    {s.takenByName ? ` · from ${firstName(s.takenByName)}` : ""}
-                  </span>
-                </span>
-                {!s.openedAt && <span className="ln-tag ln-tag-new">New</span>}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
+      <ActorHead {...props} title="Your notes" />
+      <Notebook showId={props.view.show.showId} />
     </>
   );
 }
@@ -659,12 +637,22 @@ export function LineNotesCard(props: { showId: string }) {
     );
   }
   const fresh: LineNoteSetSummary[] = home.sets.filter((s) => !s.openedAt);
-  if (home.sets.length === 0) return null;
+  if (home.sets.length === 0) {
+    return (
+      <Link to={to} className="ln-card">
+        <Icon name="edit" />
+        <span>
+          <strong>Your notes</strong>
+          <span className="small muted">Keep your own line and rehearsal notes</span>
+        </span>
+      </Link>
+    );
+  }
   return (
     <Link to={fresh.length === 1 ? `${to}/${fresh[0]!.setId}` : to} className="ln-card">
       <Icon name="edit" />
       <span>
-        <strong>{fresh.length ? `New line notes from ${fresh[0]!.title}` : "Your line notes"}</strong>
+        <strong>{fresh.length ? `New line notes from ${fresh[0]!.title}` : "Your notes"}</strong>
         <span className="small muted">
           {fresh.length ? plural(fresh.reduce((t, s) => t + s.noteCount, 0), "note") : plural(home.sets.length, "set")}
         </span>

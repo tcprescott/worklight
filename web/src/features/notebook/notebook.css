@@ -1,0 +1,107 @@
+/* The notebook: stage management's line notes and your own, by rehearsal, like a page of a script binder. */
+
+.nb {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+}
+.nb-add {
+  align-self: flex-start;
+}
+.nb-day {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.nb-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 8px 14px;
+  background: var(--sand-2);
+  border-bottom: 1px solid var(--rule);
+}
+.nb-entry {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.nb-entry:last-child {
+  border-bottom: none;
+}
+.nb-pg {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.nb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.nb-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.nb-src,
+.nb-kind {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--sand);
+  color: var(--ink-2);
+}
+.nb-kind {
+  background: none;
+  padding: 0;
+  color: var(--muted);
+}
+.nb-src-mine {
+  background: var(--plum-tint);
+  color: var(--plum);
+}
+.nb-said {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.nb-comment {
+  font-size: 13px;
+}
+.nb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.nb-form textarea,
+.nb-form input:not([type="date"]),
+.nb-form select {
+  width: 100%;
+  box-sizing: border-box;
+}
+.nb-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.nb-page input {
+  width: 80px;
+}

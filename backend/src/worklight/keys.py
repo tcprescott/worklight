@@ -19,6 +19,10 @@ SHOW#<showId>  LINENOTE#<setId>#<noteId>  one line note for one actor
 SHOW#<showId>  NOTEREAD#<setId>#<userId>  when an actor opened their notes from a set
 SHOW#<showId>  ITEM#<itemId>              costume or prop the show needs
 SHOW#<showId>  NEEDS#<userId>             a person's costume needs and idea pictures for the show
+SHOW#<showId>  BEAT#<beatId>              one beat of blocking in a scene
+SHOW#<showId>  BEATSEEN#<userId>#<sceneId>  when a person last opened a scene's blocking
+SHOW#<showId>  MYBLOCK#<userId>#<noteId>  a person's own blocking note (private unless sent to staff)
+SHOW#<showId>  MYNOTE#<userId>#<noteId>   a person's own line or rehearsal note (private)
 USER#<id>      PROFILE           user
 USER#<id>      CONFLICT#WEEKLY#<weekday>   usual-week conflict rule
 USER#<id>      CONFLICT#DATE#<date>        answer for one date
@@ -267,3 +271,27 @@ def primary(key: Key) -> Key:
 
 def push_device(user_id: str, device_id: str) -> Key:
     return {"PK": f"USER#{user_id}", "SK": f"DEVICE#{device_id}"}
+
+
+# ---- blocking and the personal notebook ----
+
+BEAT_PREFIX = "BEAT#"
+BEATSEEN_PREFIX = "BEATSEEN#"
+MYBLOCK_PREFIX = "MYBLOCK#"
+MYNOTE_PREFIX = "MYNOTE#"
+
+
+def blocking_beat(show_id: str, beat_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{BEAT_PREFIX}{beat_id}"}
+
+
+def blocking_seen(show_id: str, user_id: str, scene_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{BEATSEEN_PREFIX}{user_id}#{scene_id}"}
+
+
+def my_blocking_note(show_id: str, user_id: str, note_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{MYBLOCK_PREFIX}{user_id}#{note_id}"}
+
+
+def personal_note(show_id: str, user_id: str, note_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{MYNOTE_PREFIX}{user_id}#{note_id}"}
