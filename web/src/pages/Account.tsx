@@ -225,12 +225,12 @@ function ThisDevice(props: { push: PushDevices; onSaved: (message: string) => vo
 
   let body: React.ReactNode;
   if (!push.loaded) body = <span className="muted">Checking...</span>;
-  else if (!push.publicKey) body = <span className="muted">Push notifications aren't switched on for Worklight yet.</span>;
+  else if (!push.publicKey) body = <span className="muted">Push notifications aren't switched on for Places, Please yet.</span>;
   else if (support === "ios-needs-install")
     body = (
       <p className="acct-device-note">
-        On iPhone and iPad, push works once Worklight is on your Home Screen. In Safari, tap Share, then <strong>Add to Home Screen</strong>,
-        open Worklight from there, and come back to this page.
+        On iPhone and iPad, push works once Places, Please is on your Home Screen. In Safari, tap Share, then <strong>Add to Home Screen</strong>,
+        open Places, Please from there, and come back to this page.
       </p>
     );
   else if (support === "unsupported") body = <span className="muted">This browser can't show push notifications. Try Chrome, Edge, Firefox, or Safari.</span>;
@@ -257,7 +257,7 @@ function ThisDevice(props: { push: PushDevices; onSaved: (message: string) => vo
       </>
     );
   else if (Notification.permission === "denied")
-    body = <span className="muted">Notifications are blocked for Worklight in this browser. Allow them in the site settings, then reload.</span>;
+    body = <span className="muted">Notifications are blocked for Places, Please in this browser. Allow them in the site settings, then reload.</span>;
   else
     body = (
       <>

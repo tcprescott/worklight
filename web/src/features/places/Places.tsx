@@ -98,7 +98,7 @@ export function usePlaces(m: TechModel): Places | undefined {
 }
 
 function phones(reached: number, of: number, pushOn: boolean): string {
-  if (!pushOn) return "Push isn't set up on this Worklight, so nobody's phone was told.";
+  if (!pushOn) return "Push isn't set up on this Places, Please, so nobody's phone was told.";
   if (reached === of) return `It reached all ${of === 1 ? "1 phone" : `${of} phones`}.`;
   return `${reached} of ${of} have notifications on; tell the rest in person.`;
 }

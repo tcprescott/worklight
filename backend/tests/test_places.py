@@ -2,11 +2,11 @@ from datetime import UTC, datetime
 
 import pytest
 
+from places_please import clock
 from tests.client import DIRECTOR, Client
 from tests.fakes import FakeMailer, FakePush
 from tests.test_push import FCM, _subscribe
 from tests.test_schedule import _show
-from worklight import clock
 
 OPENING = "2026-12-04"
 

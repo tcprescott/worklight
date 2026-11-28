@@ -2,16 +2,16 @@
 
 from seed import SCENES
 
-from worklight.ids import now_iso
-from worklight.models import (
+from places_please.ids import now_iso
+from places_please.models import (
     Keeper,
     Measurements,
     ShowItem,
     StockItem,
     User,
 )
-from worklight.services import schedule
-from worklight.services.base import Ctx
+from places_please.services import schedule
+from places_please.services.base import Ctx
 
 ORDER = 10
 
@@ -238,7 +238,7 @@ STOCK = [
 def seed(ctx: Ctx, director: User, users: dict[str, User]) -> None:
     """Lin runs costumes and Priya props; Lin and Sam keep the company stock. Midsummer has a costume plot
     half done, two rentals, two loans, measurements for a few of the cast, and fittings."""
-    from worklight.photos import key_for
+    from places_please.photos import key_for
 
     store, now, show_id, theater_id = ctx.store, now_iso(), "midsummer", "maplewood"
     lin, priya, sam = users["Lin Park"], users["Priya Nair"], users["Sam Whitfield"]

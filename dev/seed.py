@@ -3,8 +3,8 @@
 Everyone's email is <first name>@example.org, so you can sign in as anyone on the dev server.
 """
 
-from worklight.ids import now_iso
-from worklight.models import (
+from places_please.ids import now_iso
+from places_please.models import (
     Act,
     Appearance,
     Character,
@@ -20,8 +20,8 @@ from worklight.models import (
     User,
     WeeklyConflict,
 )
-from worklight.services import schedule
-from worklight.services.base import Ctx, user_for_email
+from places_please.services import schedule
+from places_please.services.base import Ctx, user_for_email
 
 # (name, part or title, role, department, status) where status is invited, joined or ready.
 PEOPLE = [

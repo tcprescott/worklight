@@ -3,14 +3,14 @@ import { defineConfig } from "vite";
 
 // `npm run dev` talks to a deployed stack: set VITE_API_PROXY to its CloudFront URL.
 // `npm run dev:local` talks to dev/devserver.py on port 8787 and serves public/config.local.json.
-const local = process.env.WORKLIGHT_LOCAL === "1";
-const target = local ? `http://127.0.0.1:${process.env.WORKLIGHT_API_PORT ?? "8787"}` : process.env.VITE_API_PROXY;
+const local = process.env.PLACES_PLEASE_LOCAL === "1";
+const target = local ? `http://127.0.0.1:${process.env.PLACES_PLEASE_API_PORT ?? "8787"}` : process.env.VITE_API_PROXY;
 
 export default defineConfig({
   plugins: [
     react(),
     {
-      name: "worklight-local-config",
+      name: "places-please-local-config",
       configureServer(server) {
         if (!local) return;
         server.middlewares.use("/config.json", (_req, res) => {
