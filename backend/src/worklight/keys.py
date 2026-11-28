@@ -17,9 +17,12 @@ SHOW#<showId>  STRIKE#<taskId>            strike checklist task
 SHOW#<showId>  NOTESET#<setId>            line notes from one run
 SHOW#<showId>  LINENOTE#<setId>#<noteId>  one line note for one actor
 SHOW#<showId>  NOTEREAD#<setId>#<userId>  when an actor opened their notes from a set
+SHOW#<showId>  ITEM#<itemId>              costume or prop the show needs
+SHOW#<showId>  NEEDS#<userId>             a person's costume needs and idea pictures for the show
 USER#<id>      PROFILE           user
 USER#<id>      CONFLICT#WEEKLY#<weekday>   usual-week conflict rule
 USER#<id>      CONFLICT#DATE#<date>        answer for one date
+USER#<id>      MEASURE                     sizes and body measurements
 USER#<id>      DEVICE#<deviceId>           a device that gets push notifications
 EMAIL#<email>  USER              email -> userId lookup
 INVITE#<token> META              pending invite (TTL)
@@ -32,6 +35,8 @@ APIKEY#<hash>  META              secret hash -> theaterId or userId, keyId
 OAUTHCLIENT#<id>  META            app that registered to sign people in
 OAUTHCODE#<hash>  META            one-time authorization code (TTL)
 OAUTHTOKEN#<hash> META            access token -> userId, connection keyId (TTL)
+THEATER#<id>   STOCK#<itemId>    costume or prop the company owns
+THEATER#<id>   KEEPER#<userId>   costume/props stock keeper   (GSI1: USER#<userId> / KEEPER#<id>)
 RATE#<keyId>#<minute>  META      API key request count for one minute (TTL)
 """
 
@@ -57,6 +62,10 @@ STRIKE_PREFIX = "STRIKE#"
 NOTESET_PREFIX = "NOTESET#"
 LINENOTE_PREFIX = "LINENOTE#"
 NOTEREAD_PREFIX = "NOTEREAD#"
+ITEM_PREFIX = "ITEM#"
+NEEDS_PREFIX = "NEEDS#"
+STOCK_PREFIX = "STOCK#"
+KEEPER_PREFIX = "KEEPER#"
 DEVICE_PREFIX = "DEVICE#"
 
 
@@ -151,6 +160,31 @@ def line_note_read(show_id: str, set_id: str, user_id: str) -> Key:
 
 def strike_template_task(theater_id: str, task_id: str) -> Key:
     return {"PK": f"THEATER#{theater_id}", "SK": f"STRIKE#{task_id}"}
+
+
+def show_item(show_id: str, item_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"ITEM#{item_id}"}
+
+
+def costume_needs(show_id: str, user_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"NEEDS#{user_id}"}
+
+
+def stock_item(theater_id: str, item_id: str) -> Key:
+    return {"PK": f"THEATER#{theater_id}", "SK": f"STOCK#{item_id}"}
+
+
+def keeper(theater_id: str, user_id: str) -> Key:
+    return {
+        "PK": f"THEATER#{theater_id}",
+        "SK": f"KEEPER#{user_id}",
+        "GSI1PK": user_gsi(user_id),
+        "GSI1SK": f"KEEPER#{theater_id}",
+    }
+
+
+def measurements(user_id: str) -> Key:
+    return {"PK": f"USER#{user_id}", "SK": "MEASURE"}
 
 
 def api_key(theater_id: str, key_id: str) -> Key:
