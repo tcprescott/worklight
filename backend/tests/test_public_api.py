@@ -145,7 +145,7 @@ def test_mcp(call: Client, mailer: FakeMailer) -> None:
 
 
 def test_keys_are_rate_limited(call: Client, mailer: FakeMailer, monkeypatch: Any) -> None:
-    from worklight.services import apikeys
+    from places_please.services import apikeys
 
     show = _show(call, mailer)
     key = _key(call, show)

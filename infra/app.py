@@ -3,8 +3,8 @@ from pathlib import Path
 
 import aws_cdk as cdk
 
-from worklight_infra.github import GithubDeployStack
-from worklight_infra.stack import GoogleSignIn, Settings, WorklightStack
+from places_please_infra.github import GithubDeployStack
+from places_please_infra.stack import GoogleSignIn, Settings, PlacesPleaseStack
 
 app = cdk.App()
 
@@ -30,7 +30,7 @@ env = cdk.Environment(
 # Each environment is its own stack: Worklight-staging now, Worklight-production when it's ready.
 stage = ctx("stage") or "staging"
 
-WorklightStack(
+PlacesPleaseStack(
     app,
     f"Worklight-{stage}",
     env=env,

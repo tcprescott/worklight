@@ -7,10 +7,10 @@ from moto import mock_aws
 
 from tests.client import Client
 from tests.fakes import FakeMailer, FakePush
-from worklight import clock
-from worklight.localdb import create_table
-from worklight.safety_store import SafetyStore, create_safety_table
-from worklight.store import DynamoStore
+from places_please import clock
+from places_please.localdb import create_table
+from places_please.safety_store import SafetyStore, create_safety_table
+from places_please.store import DynamoStore
 
 
 @pytest.fixture
@@ -23,12 +23,12 @@ def store(monkeypatch: pytest.MonkeyPatch) -> Iterator[DynamoStore]:
         client = boto3.client("dynamodb")
         create_table(client)
         create_safety_table(client)
-        yield DynamoStore("worklight", client)
+        yield DynamoStore("places-please", client)
 
 
 @pytest.fixture
 def safety_store(store: DynamoStore) -> SafetyStore:
-    return SafetyStore("worklight-safety", store.db)
+    return SafetyStore("places-please-safety", store.db)
 
 
 @pytest.fixture

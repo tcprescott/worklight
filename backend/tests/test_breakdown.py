@@ -1,7 +1,7 @@
 from tests.client import DIRECTOR, Client, join, set_up_show
 from tests.fakes import FakeMailer
-from worklight.models import Scene, Show
-from worklight.services.breakdown import scene_minutes
+from places_please.models import Scene, Show
+from places_please.services.breakdown import scene_minutes
 
 
 def test_builds_acts_scenes_and_the_character_grid(call: Client, mailer: FakeMailer) -> None:

@@ -4,7 +4,7 @@ import pytest
 
 from tests.client import DIRECTOR, Client, join, set_up_show
 from tests.fakes import FakeMailer
-from worklight import clock
+from places_please import clock
 
 MAYA = "maya@example.org"
 JESS = "jess@example.org"  # stage manager

@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: "worklight-local-config",
+      name: "places-please-local-config",
       configureServer(server) {
         if (!local) return;
         server.middlewares.use("/config.json", (_req, res) => {

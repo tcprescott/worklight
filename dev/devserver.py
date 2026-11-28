@@ -32,19 +32,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from seed import seed  # noqa: E402
 
-from worklight import clock  # noqa: E402
-from worklight.app import create_app  # noqa: E402
-from worklight.keys import normalize_email  # noqa: E402
-from worklight.localdb import create_table  # noqa: E402
-from worklight.mailer import Email  # noqa: E402
-from worklight.models import PushDevice  # noqa: E402
-from worklight.photos import MemoryPhotos  # noqa: E402
-from worklight.push import Pusher, PushMessage, WebPushChannel  # noqa: E402
-from worklight.safety_store import SafetyStore, create_safety_table  # noqa: E402
-from worklight.services.base import Ctx  # noqa: E402
-from worklight.services.shows import invite_sign_in_ok  # noqa: E402
-from worklight.store import DynamoStore  # noqa: E402
-from worklight.webpush import SendResult, VapidKey, WebPushSender  # noqa: E402
+from places_please import clock  # noqa: E402
+from places_please.app import create_app  # noqa: E402
+from places_please.keys import normalize_email  # noqa: E402
+from places_please.localdb import create_table  # noqa: E402
+from places_please.mailer import Email  # noqa: E402
+from places_please.models import PushDevice  # noqa: E402
+from places_please.photos import MemoryPhotos  # noqa: E402
+from places_please.push import Pusher, PushMessage, WebPushChannel  # noqa: E402
+from places_please.safety_store import SafetyStore, create_safety_table  # noqa: E402
+from places_please.services.base import Ctx  # noqa: E402
+from places_please.services.shows import invite_sign_in_ok  # noqa: E402
+from places_please.store import DynamoStore  # noqa: E402
+from places_please.webpush import SendResult, VapidKey, WebPushSender  # noqa: E402
 
 VAPID_FILE = Path(__file__).resolve().parent / ".vapid.pem"
 
@@ -115,12 +115,12 @@ def build(seeded: bool, app_url: str) -> Any:
     outbox = Outbox()
     photos = MemoryPhotos()
     ctx = Ctx(
-        store=DynamoStore("worklight", client),
+        store=DynamoStore("places-please", client),
         mailer=outbox,
         app_url=app_url,
         photos=photos,
         push=Pusher([DevPush(outbox)]),
-        safety=SafetyStore("worklight-safety", client),
+        safety=SafetyStore("places-please-safety", client),
     )
     if seeded:
         seed(ctx)

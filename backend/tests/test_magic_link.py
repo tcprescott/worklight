@@ -3,15 +3,15 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 
 from tests.fakes import FakeMailer
-from worklight import magic_link
-from worklight.handlers import auth
-from worklight.magic_link import (
+from places_please import magic_link
+from places_please.handlers import auth
+from places_please.magic_link import (
     MAGIC_LINK_RESEND_SECONDS,
     MagicLinkDeps,
     redeem_magic_link,
     request_magic_link,
 )
-from worklight.store import DynamoStore
+from places_please.store import DynamoStore
 
 
 class Clock:
@@ -30,7 +30,7 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
 
 @pytest.fixture
 def deps(store: DynamoStore, mailer: FakeMailer) -> MagicLinkDeps:
-    return MagicLinkDeps(store=store, mailer=mailer, app_url="https://worklight.test")
+    return MagicLinkDeps(store=store, mailer=mailer, app_url="https://places-please.test")
 
 
 def code_from_email(mailer: FakeMailer) -> tuple[str, str, str | None]:
@@ -122,8 +122,8 @@ class TestChallengeTriggers:
     def _wire(self, monkeypatch: pytest.MonkeyPatch, store: DynamoStore, mailer: FakeMailer) -> None:
         monkeypatch.setattr(auth, "_store", lambda: store)
         monkeypatch.setattr(auth, "SesMailer", lambda _sender: mailer)
-        monkeypatch.setattr(auth, "get_app_url", lambda: "https://worklight.test")
-        monkeypatch.setenv("FROM_EMAIL", "no-reply@worklight.test")
+        monkeypatch.setattr(auth, "get_app_url", lambda: "https://places-please.test")
+        monkeypatch.setenv("FROM_EMAIL", "no-reply@places-please.test")
 
     @staticmethod
     def event(
