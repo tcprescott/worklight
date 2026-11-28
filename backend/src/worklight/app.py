@@ -25,6 +25,7 @@ from worklight.rest import (
     shows,
     strike,
     theaters,
+    wardrobe,
 )
 from worklight.services.accounts import user_from_claims
 from worklight.services.apikeys import principal_for
@@ -118,6 +119,7 @@ def create_app(ctx: Ctx) -> FastAPI:
         notify,
         strike,
         linenotes,
+        wardrobe,
         apikeys,
     ):
         app.include_router(module.router(ctx, current_user))
@@ -143,7 +145,18 @@ def create_app(ctx: Ctx) -> FastAPI:
             principal.require_write()
         return principal.user
 
-    for module in (theaters, shows, people, breakdown, conflicts, schedule, notify, strike, linenotes):
+    for module in (
+        theaters,
+        shows,
+        people,
+        breakdown,
+        conflicts,
+        schedule,
+        notify,
+        strike,
+        linenotes,
+        wardrobe,
+    ):
         app.include_router(module.router(ctx, key_user, base="/api/v1"), include_in_schema=False)
 
     from starlette.routing import Route
