@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { api } from "./api";
 import { isSignedIn } from "./auth";
-import { companyPage, showPage } from "./features/registry";
+import { companyPage, publicPage, showPage } from "./features/registry";
 import { Account } from "./pages/Account";
 import { GuidedSetup } from "./pages/actor/GuidedSetup";
 import { Join } from "./pages/actor/Join";
@@ -35,6 +35,8 @@ export function App() {
   if (path === "/auth/callback") return <AuthCallback />;
   const join = match("/join/{token}", path);
   if (join) return <Join token={join.token!} />;
+  const pub = publicPage(path);
+  if (pub) return pub;
   if (!isSignedIn()) {
     const heading = path === "/connect" ? "Sign in to connect an app" : undefined;
     return <SignIn next={path === "/sign-in" ? "/" : path + search} heading={heading} />;

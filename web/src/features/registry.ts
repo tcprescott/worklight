@@ -5,6 +5,7 @@
  */
 import { createElement, Fragment, type ReactNode } from "react";
 import type { ShowPageProps } from "../App";
+import { match } from "../router";
 import type { ShowView } from "../types";
 import type { IconName } from "../ui";
 
@@ -38,7 +39,16 @@ export interface Slot<P> {
   render: (props: P) => ReactNode;
 }
 
+/** A page anyone can open without signing in, such as a public sign-up form. */
+export interface PublicPage {
+  /** A router pattern, e.g. "/audition/{token}". */
+  path: string;
+  render: (params: Record<string, string | undefined>) => ReactNode;
+}
+
 export interface Feature {
+  /** Pages outside sign-in, matched before anything else. */
+  publicPages?: PublicPage[];
   showPages?: ShowPage[];
   staffTabs?: StaffTab[];
   companyPages?: CompanyPage[];
@@ -60,6 +70,15 @@ export const features: Feature[] = Object.keys(modules)
 export function showPage(page: string): ShowPage | undefined {
   for (const f of features)
     for (const p of f.showPages ?? []) if (p.page === page || (Array.isArray(p.page) && p.page.includes(page))) return p;
+  return undefined;
+}
+
+export function publicPage(path: string): ReactNode | undefined {
+  for (const f of features)
+    for (const p of f.publicPages ?? []) {
+      const m = match(p.path, path);
+      if (m) return p.render(m);
+    }
   return undefined;
 }
 

@@ -887,6 +887,114 @@ class MemberMedical(Model):
     medical: MedicalNotes | None = None
 
 
+# ---- Auditions -----------------------------------------------------------------------------------
+# Kept in their own partition (PK AUDITION#<showId>, see audition_store.py), not under the show, so
+# auditioners' details never load with the show and expire on their own after it closes.
+
+# short = one line, paragraph = several, yesno, one = pick one, many = pick several.
+AuditionQuestionKind = Literal["short", "paragraph", "yesno", "one", "many"]
+
+
+class AuditionQuestion(Model):
+    """A question the director adds to the audition form, under the built-in ones."""
+
+    question_id: str
+    label: str
+    kind: AuditionQuestionKind
+    help: str | None = None
+    required: bool = False
+    # Choices for "one" and "many".
+    options: list[str] = []
+
+
+class AuditionSetup(Model):
+    """A show's audition settings: whether sign-ups are open, the public link, and the form's questions."""
+
+    show_id: str
+    theater_id: str
+    open: bool = False
+    # The public sign-up link is /audition/<linkToken>. Changing it turns the old link off.
+    link_token: str
+    intro: str | None = None
+    location: str | None = None
+    questions: list[AuditionQuestion] = []
+    # What the callback email says: when and where, and what to prepare.
+    callback_when: str | None = None
+    callback_note: str | None = None
+    cast_posted_at: str | None = None
+    created_at: str
+    updated_at: str
+    expires_at: int | None = None
+
+
+class AuditionSlot(Model):
+    """One audition time people can sign up for."""
+
+    slot_id: str
+    show_id: str
+    date: str
+    start: str
+    capacity: int = 1
+    location: str | None = None
+    expires_at: int | None = None
+
+
+AuditionerStatus = Literal["signed_up", "cancelled"]
+
+
+class Auditioner(Model):
+    """Someone who signed up to audition (or walked in). No account: they're matched by email when cast."""
+
+    person_id: str
+    show_id: str
+    name: str
+    email: str
+    phone: str | None = None
+    minor: bool = False
+    age: int | None = None
+    guardian_name: str | None = None
+    guardian_phone: str | None = None
+    guardian_email: str | None = None
+    # Parts they'd like (breakdown character ids), and whether they'd take any part.
+    char_ids: list[str] = []
+    any_role: bool = False
+    # Rehearsal dates they can't make, from the show's calendar.
+    conflict_dates: list[str] = []
+    conflict_note: str | None = None
+    # Answers to the director's questions, by question id. Single answers are a one-item list.
+    answers: dict[str, list[str]] = {}
+    slot_id: str | None = None
+    walk_in: bool = False
+    status: AuditionerStatus = "signed_up"
+    checked_in_at: str | None = None
+    seen: bool = False
+    callback: bool = False
+    # Parts to read for at callbacks; empty means "the parts they asked for".
+    callback_char_ids: list[str] = []
+    callback_sent_at: str | None = None
+    cast_char_ids: list[str] = []
+    # Set once the cast list is posted and they've been invited to the show.
+    invited_user_id: str | None = None
+    thanked_at: str | None = None
+    # Hash of the token in their "change or cancel" link.
+    edit_hash: str
+    created_at: str
+    updated_at: str
+    expires_at: int | None = None
+
+
+class AuditionNote(Model):
+    """One staff member's private note and 0-3 star rating on one auditioner."""
+
+    show_id: str
+    person_id: str
+    user_id: str
+    text: str | None = None
+    stars: int = Field(default=0, ge=0, le=3)
+    updated_at: str
+    expires_at: int | None = None
+
+
 # ---- Rehearsal goals and scene readiness ---------------------------------------------------------
 
 # The checklist item that off-book deadlines hang off. Every show's checklist has it (it can be renamed).
