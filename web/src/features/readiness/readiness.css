@@ -1,0 +1,399 @@
+/* Scene readiness board and rehearsal goals. Light only, like the rest of the app. */
+.rd-page {
+  max-width: 760px;
+  gap: 16px;
+}
+.rd-head {
+  display: grid;
+  gap: 4px;
+}
+.rd-countdown {
+  margin: 0;
+  font-size: 16px;
+}
+.rd-tabs {
+  align-self: flex-start;
+}
+.rd-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rd-empty {
+  margin: 0;
+  padding: 12px 14px;
+}
+.rd-miles,
+.rd-mine {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.rd-mine {
+  background: var(--plum-tint);
+  border: 1px solid var(--plum-line);
+  border-radius: 8px;
+}
+.rd-mile {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.rd-mile-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.rd-mile-btn:hover .rd-mile-text strong {
+  text-decoration: underline;
+}
+.rd-mile-text {
+  min-width: 0;
+}
+.rd-mile-text strong {
+  font-weight: 600;
+}
+.rd-pill {
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--sand-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: none;
+}
+.rd-pill-due {
+  background: var(--soft-bg);
+  color: var(--soft-text);
+  border-color: var(--soft-edge);
+}
+.rd-pill-late {
+  background: var(--hard-bg);
+  color: var(--hard-text);
+  border-color: #e3b8a6;
+}
+.rd-pill-done {
+  background: #e3efe3;
+  color: #2f6b3a;
+  border-color: #9fc4a3;
+}
+
+/* The grid */
+.rd-grid-wrap {
+  overflow-x: auto;
+}
+.rd-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rd-grid thead th {
+  font-family: var(--cond);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+  white-space: nowrap;
+}
+.rd-grid thead th:first-child,
+.rd-grid tbody th {
+  text-align: left;
+  padding-left: 14px;
+}
+.rd-grid tbody th {
+  font-weight: 400;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.rd-grid td {
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 2px;
+  text-align: center;
+  width: 52px;
+}
+.rd-grid td:last-child {
+  padding-right: 10px;
+}
+.rd-num {
+  font-weight: 600;
+  font-size: 16px;
+  margin-right: 8px;
+}
+.rd-name {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.rd-act td {
+  background: var(--sand-2);
+  font-family: var(--cond);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 4px 14px;
+  text-align: left;
+}
+.rd-row-mine th,
+.rd-row-mine td {
+  background: var(--plum-tint);
+}
+.rd-cell {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1.5px solid var(--ink-2);
+  background: var(--surface);
+  font-size: 15px;
+  font-style: normal;
+  color: #fff;
+  padding: 0;
+  vertical-align: middle;
+}
+button.rd-cell {
+  cursor: pointer;
+}
+.rd-cell-done {
+  background: #2f6b3a;
+  border-color: #2f6b3a;
+}
+.rd-cell-na {
+  border: 1px dashed var(--rule-input);
+  background: transparent;
+  color: var(--muted);
+}
+.rd-cell-due {
+  border-color: var(--soft-edge);
+  background: var(--soft-bg);
+}
+.rd-cell-late {
+  border-color: var(--hard);
+  background: var(--hard-bg);
+}
+.rd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+.rd-legend > span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.rd-legend .rd-cell {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+.rd-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Dialogs */
+.rd-form {
+  display: grid;
+  gap: 14px;
+}
+.rd-form select {
+  width: 100%;
+}
+.rd-pick {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 8px 12px 10px;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.rd-pick legend {
+  font-size: 14px;
+  padding: 0 4px;
+}
+.rd-pick-scenes {
+  display: grid;
+  gap: 2px;
+  padding-left: 26px;
+}
+.rd-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  min-height: 30px;
+}
+.rd-spacer {
+  flex: 1;
+}
+.rd-presets {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.rd-items {
+  display: grid;
+  gap: 6px;
+}
+.rd-item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px auto;
+  gap: 6px;
+  align-items: center;
+}
+.rd-item-row input {
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-input);
+  border-radius: 6px;
+  font: inherit;
+}
+.rd-item-tools {
+  display: flex;
+  gap: 4px;
+}
+.rd-item-tools .btn {
+  padding: 0 8px;
+}
+
+/* Goals */
+.rd-callpick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rd-callpick select {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid var(--rule-input);
+  border-radius: 6px;
+  padding: 0 8px;
+  font: inherit;
+  background: var(--surface);
+}
+.rd-sec {
+  padding: 5px 14px 3px;
+  font-family: var(--cond);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--sand-2);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.rd-goal {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.rd-goal-box {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: #2f6b3a;
+}
+.rd-goal-mark {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+.rd-goal.done .rd-goal-mark {
+  color: #2f6b3a;
+}
+.rd-goal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.rd-goal.done .rd-goal-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.rd-goal-link {
+  font-size: 12px;
+  color: var(--plum);
+}
+.rd-goal .link-btn {
+  padding: 0;
+  min-height: 24px;
+}
+.rd-add {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.rd-add input,
+.rd-add select {
+  min-height: 38px;
+  border: 1px solid var(--rule-input);
+  border-radius: 6px;
+  padding: 0 10px;
+  font: inherit;
+  background: var(--surface);
+  min-width: 0;
+}
+.rd-add-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rd-add-row select {
+  flex: 1 1 180px;
+}
+
+@media (max-width: 600px) {
+  .rd-page {
+    padding: 16px 0 32px;
+  }
+  .rd-page > :not(.rd-card):not(.rd-grid-wrap) {
+    margin-inline: 16px;
+  }
+  .rd-card {
+    border-radius: 0;
+    border-inline: none;
+  }
+  .rd-grid td {
+    width: 40px;
+  }
+  .rd-cell {
+    width: 28px;
+    height: 28px;
+  }
+  .rd-name {
+    font-size: 13px;
+  }
+}

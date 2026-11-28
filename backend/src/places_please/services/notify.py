@@ -1,5 +1,8 @@
 """Telling people about their calls: calendar feeds, the day-before reminder, and change emails on publish."""
 
+import importlib
+import pkgutil
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -92,6 +95,20 @@ def _starts_at(day: str, hhmm: str, timezone: str) -> datetime:
     return datetime.fromisoformat(f"{day}T{hhmm}").replace(tzinfo=ZoneInfo(timezone)).astimezone(UTC)
 
 
+# Features add lines to the day-before reminder: given the show, a function from user id to lines like
+# "Off-book for 1.1 by Friday, December 12." Each feature appends its own from its service module.
+REMINDER_EXTRAS: list[Callable[[Ctx, Show], Callable[[str], list[str]]]] = []
+
+
+def _reminder_extras() -> list[Callable[[Ctx, Show], Callable[[str], list[str]]]]:
+    """Imports the service modules first, so every feature has added its own."""
+    import places_please.services as package
+
+    for info in pkgutil.iter_modules(package.__path__):
+        importlib.import_module(f"{package.__name__}.{info.name}")
+    return REMINDER_EXTRAS
+
+
 def send_reminders(ctx: Ctx) -> int:
     """Run hourly: emails everyone called for each published call starting in the next 24 hours, once."""
     now = clock.now()
@@ -108,6 +125,7 @@ def send_reminders(ctx: Ctx) -> int:
         if not upcoming:
             continue
         cast, _ = _load_cast(ctx, show)
+        extras = [extra(ctx, show) for extra in _reminder_extras()]
         users: dict[str, User] = {}
         for call in upcoming:
             content = call.published
@@ -125,6 +143,7 @@ def send_reminders(ctx: Ctx) -> int:
                 if not person:
                     continue
                 what = ", ".join(entry.labels) or content.title or _default_label(content)
+                more = [line for lines in extras for line in lines(uid)]
                 email = mailer.call_reminder_email(
                     to=person.email,
                     show_name=show.name,
@@ -135,10 +154,12 @@ def send_reminders(ctx: Ctx) -> int:
                     where=where,
                     bring=content.bring,
                     url=url,
+                    extra_lines=more,
                 )
                 body = what + (f" at {where}" if where else "") + "."
                 if content.bring:
                     body += f" Bring: {content.bring}."
+                body = " ".join([body, *more])
                 message = PushMessage(
                     title=f"{show.name} · tomorrow {mailer.pretty_time(entry.start)}",
                     body=body,
