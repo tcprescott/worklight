@@ -1,4 +1,4 @@
-import { api } from "../../api";
+import { wardrobeApi } from "../../features/wardrobe/api";
 import { shortDate, time12 } from "../../lib/dates";
 import { Link } from "../../router";
 import type { MyItems, ShowView } from "../../types";
@@ -15,7 +15,7 @@ export function MyCostumes(props: { view: ShowView }) {
   const archived = view.show.status === "archived";
   const cast = view.role === "cast";
   const { data } = useAsync<MyItems | undefined>(
-    () => (cast ? api.myItems(showId).catch(() => undefined) : Promise.resolve(undefined)),
+    () => (cast ? wardrobeApi.myItems(showId).catch(() => undefined) : Promise.resolve(undefined)),
     [showId, cast],
   );
   const tracker = view.role !== "staff" && (view.costumeAccess || view.propsAccess);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { safetyApi } from "../../features/safety/api";
 import { time12 } from "../../lib/dates";
 import { firstName } from "../../lib/people";
 import { useIsPhone } from "../../lib/useMedia";
@@ -40,7 +41,7 @@ export function Safety(props: ShowPageProps) {
 
   const load = useCallback(async () => {
     try {
-      const [p, members] = await Promise.all([api.showSafety(showId), api.members(showId)]);
+      const [p, members] = await Promise.all([safetyApi.showSafety(showId), api.members(showId)]);
       setPage(p);
       setStaff(members.filter((m) => m.role === "staff" && m.status === "joined"));
       setError(undefined);
@@ -211,7 +212,7 @@ function PersonSafety(props: { showId: string; member: MemberSafety; medicalAcce
 
   async function reveal() {
     try {
-      setMedical((await api.memberMedical(props.showId, m.userId)).medical ?? null);
+      setMedical((await safetyApi.memberMedical(props.showId, m.userId)).medical ?? null);
     } catch (err) {
       setError((err as Error).message);
     }

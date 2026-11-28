@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { callboardApi } from "../../features/callboard/api";
 import { daysBetween, longDate, longWeekday, monthName, dayOfMonth, time12, todayIso, dateRange } from "../../lib/dates";
 import { Link } from "../../router";
 import { useSession } from "../../session";
@@ -10,8 +11,7 @@ import { DateMark, Icon } from "../../ui";
 import { useAsync } from "../../useAsync";
 import { callWhat, KIND_LABEL, useDirector } from "./actorLib";
 import { AUDIENCE_LABEL, excerpt, postedWhen } from "../callboardLib";
-import { SafetyNudge } from "../SafetyCard";
-import { MyCostumes } from "../wardrobe/MyCostumes";
+import { withSlots } from "../../features/registry";
 import "./actor.css";
 
 function opensLine(opening: string | null | undefined, start: string, end: string): string {
@@ -94,42 +94,39 @@ export function ShowHome(props: ShowPageProps) {
         )}
       </header>
 
-      {!archived && <SafetyNudge />}
-
-      {archived && (
-        <div className="actor-section" style={{ paddingTop: 18 }}>
-          <div className="actor-empty">
-            <strong>This show is archived</strong>
-            {show.venue ? `${show.venue}, ` : ""}
-            {dateRange(show.startDate, show.endDate)}. You can look back at it, but nothing here can be changed now.
+      {withSlots("showHome", { view }, [
+        // Feature sections fill in by order: the safety reminder 15, costumes 40.
+        [20, archived && (
+          <div className="actor-section" style={{ paddingTop: 18 }}>
+            <div className="actor-empty">
+              <strong>This show is archived</strong>
+              {show.venue ? `${show.venue}, ` : ""}
+              {dateRange(show.startDate, show.endDate)}. You can look back at it, but nothing here can be changed now.
+            </div>
           </div>
-        </div>
-      )}
-
-      {needsConflicts && (
-        <>
-          <div className="actor-section-head">
-            <h2>To do</h2>
-          </div>
-          <div className="actor-section" style={{ paddingBottom: 4 }}>
-            <Link to={`/shows/${show.showId}/${hasAny ? "conflicts" : "setup"}`} className="actor-todo">
-              <span className="actor-todo-text">
-                <strong>Send your conflicts</strong>
-                <span>
-                  {show.conflictDeadline
-                    ? `${director.Name} needs them by ${longDate(show.conflictDeadline)}.`
-                    : `${director.Name} needs them to build the schedule.`}
+        )],
+        [30, needsConflicts && (
+          <>
+            <div className="actor-section-head">
+              <h2>To do</h2>
+            </div>
+            <div className="actor-section" style={{ paddingBottom: 4 }}>
+              <Link to={`/shows/${show.showId}/${hasAny ? "conflicts" : "setup"}`} className="actor-todo">
+                <span className="actor-todo-text">
+                  <strong>Send your conflicts</strong>
+                  <span>
+                    {show.conflictDeadline
+                      ? `${director.Name} needs them by ${longDate(show.conflictDeadline)}.`
+                      : `${director.Name} needs them to build the schedule.`}
+                  </span>
                 </span>
-              </span>
-              <Icon name="right" />
-            </Link>
-          </div>
-        </>
-      )}
-
-      <MyCostumes view={view} />
-
-      <Announcements showId={show.showId} archived={archived} directorName={director.name} />
+                <Icon name="right" />
+              </Link>
+            </div>
+          </>
+        )],
+        [50, <Announcements showId={show.showId} archived={archived} directorName={director.name} />],
+      ])}
     </ActorShell>
   );
 }
@@ -138,7 +135,7 @@ export function ShowHome(props: ShowPageProps) {
 const SEEN_MS = 2000;
 
 function Announcements(props: { showId: string; archived: boolean; directorName: string }) {
-  const { data: board } = useAsync<Callboard | undefined>(() => api.callboard(props.showId).catch(() => undefined), [props.showId]);
+  const { data: board } = useAsync<Callboard | undefined>(() => callboardApi.callboard(props.showId).catch(() => undefined), [props.showId]);
   const [open, setOpen] = useState<string>();
   // Tapped this visit: no longer marked new. Sent: already told the server.
   const [tapped, setTapped] = useState<Set<string>>(new Set());
@@ -149,7 +146,7 @@ function Announcements(props: { showId: string; archived: boolean; directorName:
     (id: string) => {
       if (sent.current.has(id)) return;
       sent.current.add(id);
-      void api.markNoticesRead(showId, [id]).catch(() => sent.current.delete(id));
+      void callboardApi.markNoticesRead(showId, [id]).catch(() => sent.current.delete(id));
     },
     [showId],
   );

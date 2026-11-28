@@ -1,7 +1,8 @@
+import { callboardApi } from "./features/callboard/api";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { signOut } from "./auth";
-import { addDays, todayIso } from "./lib/dates";
+import { featureTabs, type StaffTab as FeatureTab } from "./features/registry";
 import { useIsPhone } from "./lib/useMedia";
 import { Link, navigate } from "./router";
 import { useSession } from "./session";
@@ -85,17 +86,8 @@ export function CompanyShell(props: { context?: string; children: ReactNode }) {
   );
 }
 
-export type StaffTab =
-  | "schedule"
-  | "breakdown"
-  | "people"
-  | "safety"
-  | "attendance"
-  | "callboard"
-  | "notes"
-  | "costumes"
-  | "strike"
-  | "settings";
+/** A staff tab's id: one of the core tabs here or a feature's (see src/features). */
+export type StaffTab = string;
 
 interface Tab {
   id: StaffTab;
@@ -104,23 +96,16 @@ interface Tab {
   path: string;
 }
 
-/** Tabs that exist so far. */
+/** Core tabs, then each feature's, by order. Settings lives in the account menu. */
 export function staffTabs(view: ShowView): Tab[] {
-  const id = view.show.showId;
-  const tabs: Tab[] = [
-    { id: "schedule", label: "Schedule", icon: "calendar", path: `/shows/${id}/schedule` },
-    { id: "breakdown", label: "Breakdown", icon: "lines", path: `/shows/${id}/breakdown` },
-    { id: "people", label: "People", icon: "people", path: `/shows/${id}/people` },
+  const core: FeatureTab[] = [
+    { id: "schedule", label: "Schedule", icon: "calendar", order: 10 },
+    { id: "breakdown", label: "Breakdown", icon: "lines", order: 20 },
+    { id: "people", label: "People", icon: "people", order: 30 },
   ];
-  if (view.show.status === "active") tabs.push({ id: "safety", label: "Safety", icon: "shield", path: `/shows/${id}/safety` });
-  tabs.push({ id: "callboard", label: "Callboard", icon: "megaphone", path: `/shows/${id}/callboard` });
-  tabs.push({ id: "notes", label: "Notes", icon: "edit", path: `/shows/${id}/notes` });
-  tabs.push({ id: "costumes", label: "Costumes", icon: "hanger", path: `/shows/${id}/costumes` });
-  tabs.push({ id: "attendance", label: "Attendance", icon: "target", path: `/shows/${id}/attendance` });
-  // Strike shows from a week before tech (or opening, or closing) on.
-  const from = view.show.techStart ?? view.show.openingDate ?? view.show.endDate;
-  if (todayIso() >= addDays(from, -7)) tabs.push({ id: "strike", label: "Strike", icon: "check", path: `/shows/${id}/strike` });
-  return tabs;
+  return [...core, ...featureTabs(view)]
+    .sort((a, b) => a.order - b.order)
+    .map((t) => ({ id: t.id, label: t.label, icon: t.icon, path: `/shows/${view.show.showId}/${t.id}` }));
 }
 
 /** Director and staff pages: top nav on web, top bar plus bottom tabs on phone. */
@@ -190,7 +175,7 @@ export function ActorShell(props: { showId: string; current: ActorTab; children:
   useEffect(() => {
     if (!away) return setUnread(0);
     let live = true;
-    api
+    callboardApi
       .callboard(props.showId)
       .then((b) => live && setUnread(b.unread))
       .catch(() => undefined);

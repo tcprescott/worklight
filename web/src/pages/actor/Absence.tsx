@@ -1,6 +1,6 @@
 // Telling stage management ahead of time ("Can't make it?"), and the "I'm here" button.
 import { useState } from "react";
-import { api } from "../../api";
+import { attendanceApi } from "../../features/attendance/api";
 import { hhmm, minutesOf, shortWeekday, dayOfMonth, monthName, time12 } from "../../lib/dates";
 import type { AbsenceKind, MyCall, MyCheckIn } from "../../types";
 import { FormError, Sheet } from "../../ui";
@@ -75,7 +75,7 @@ function where(): Promise<{ lat?: number; lng?: number; accuracy?: number }> {
 
 /** "I'm here": asks the phone where it is once (when the venue is saved), then checks in. */
 export async function checkInHere(showId: string, venueSet: boolean) {
-  return api.checkIn(showId, venueSet ? await where() : {});
+  return attendanceApi.checkIn(showId, venueSet ? await where() : {});
 }
 
 /** The "Can't make it?" sheet for one call, which can also cover more of their calls. */
@@ -112,7 +112,7 @@ export function ReportSheet(props: {
     setBusy(true);
     try {
       const dates = [c.date, ...extra];
-      await api.reportAbsence(props.showId, { dates, kind, time, note: note.trim() || null });
+      await attendanceApi.reportAbsence(props.showId, { dates, kind, time, note: note.trim() || null });
       props.onSent(`${props.smName} will get a heads-up${dates.length > 1 ? ` about ${dates.length} calls` : ""}.`);
     } catch (err) {
       setError((err as Error).message);
@@ -125,7 +125,7 @@ export function ReportSheet(props: {
     setBusy(true);
     setError(undefined);
     try {
-      await api.takeBack(props.showId, c.date);
+      await attendanceApi.takeBack(props.showId, c.date);
       props.onSent("Got it, you'll be there after all.");
     } catch (err) {
       setError((err as Error).message);
