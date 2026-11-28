@@ -9,13 +9,21 @@
     "typecheck": "tsc -p .",
     "preview": "vite preview",
     "gen:api": "openapi-typescript ../backend/openapi.json -o src/api-types.ts",
-    "dev:local": "WORKLIGHT_LOCAL=1 vite"
+    "dev:local": "WORKLIGHT_LOCAL=1 vite",
+    "build:native": "npm run build && cap sync",
+    "cap:sync": "cap sync",
+    "native:assets": "node scripts/native-assets.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
     "@types/node": "^22.20.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

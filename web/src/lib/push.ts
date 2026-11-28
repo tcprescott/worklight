@@ -1,5 +1,6 @@
 /** Web push on this device: the service worker, the browser's permission, and this browser's subscription. */
 import { api } from "../api";
+import { isNative } from "./native";
 
 export type PushSupport =
   | "ok"
@@ -16,6 +17,8 @@ function isStandalone(): boolean {
 }
 
 export function pushSupport(): PushSupport {
+  // The iOS and Android apps can't use web push from their WebView; they need native push instead.
+  if (isNative()) return "unsupported";
   const capable = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   if (isIos() && !isStandalone()) return "ios-needs-install";
   return capable ? "ok" : "unsupported";
@@ -24,7 +27,7 @@ export function pushSupport(): PushSupport {
 /** Registers the service worker once per page load. Safe to call from anywhere. */
 let registration: Promise<ServiceWorkerRegistration> | undefined;
 export function registerServiceWorker(): Promise<ServiceWorkerRegistration> | undefined {
-  if (!("serviceWorker" in navigator)) return undefined;
+  if (isNative() || !("serviceWorker" in navigator)) return undefined;
   registration ??= navigator.serviceWorker.register("/sw.js", { scope: "/" });
   return registration;
 }
