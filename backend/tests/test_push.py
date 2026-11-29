@@ -101,7 +101,11 @@ def _subscribe(call: Client, email: str, endpoint: str) -> str:
 
 def test_devices_can_be_added_tested_and_removed(call: Client, pusher: FakePush) -> None:
     me = "maya@example.org"
-    assert call.ok(me, "GET", "/api/me/push") == {"publicKey": "BFakePublicKey", "devices": []}
+    assert call.ok(me, "GET", "/api/me/push") == {
+        "publicKey": "BFakePublicKey",
+        "native": False,
+        "devices": [],
+    }
 
     status, err = call(me, "PUT", "/api/me/push/devices", {
         "endpoint": "https://example.org/collect", "keys": {"p256dh": _browser()[1], "auth": _browser()[2]}
@@ -168,7 +172,7 @@ def test_publish_reminders_and_notices_push_by_preference(
 
 def test_without_push_set_up_devices_cant_be_added(store, mailer: FakeMailer) -> None:  # type: ignore[no-untyped-def]
     call = Client(store, mailer)
-    assert call.ok("maya@example.org", "GET", "/api/me/push") == {"devices": []}
+    assert call.ok("maya@example.org", "GET", "/api/me/push") == {"native": False, "devices": []}
     _, p256dh, auth = _browser()
     status, _ = call("maya@example.org", "PUT", "/api/me/push/devices", {
         "endpoint": FCM + "x", "keys": {"p256dh": p256dh, "auth": auth}

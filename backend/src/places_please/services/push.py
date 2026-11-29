@@ -6,13 +6,13 @@ to deliver(); the person's preferences and devices decide what actually goes out
 
 import hashlib
 import logging
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Discriminator, Field, Tag
 
 from places_please.ids import now_iso
 from places_please.mailer import Email
-from places_please.models import Model, PushDevice, PushDeviceView, User
+from places_please.models import Model, NativePlatform, PushDevice, PushDeviceView, User
 from places_please.push import PushMessage
 from places_please.services.base import Ctx, Invalid, NotFound, optional_text
 from places_please.webpush import is_push_endpoint
@@ -69,8 +69,10 @@ def push_to(ctx: Ctx, user_id: str, message: PushMessage, device_id: str | None 
 
 
 class PushStatus(Model):
-    # The key browsers subscribe with. None when push isn't set up for this deployment.
+    # The key browsers subscribe with. None when web push isn't set up for this deployment.
     public_key: str | None = None
+    # Whether the iOS and Android apps can turn push on (the server has a sender for them).
+    native: bool = False
     devices: list[PushDeviceView]
 
 
@@ -79,13 +81,35 @@ class WebPushKeys(Model):
     auth: str = Field(min_length=16, max_length=32)
 
 
-class AddDeviceBody(Model):
+class WebPushDeviceBody(Model):
     """A browser's PushSubscription.toJSON(), plus a label for the settings list."""
 
     kind: Literal["webpush"] = "webpush"
     endpoint: str = Field(max_length=1000)
     keys: WebPushKeys
     label: optional_text(80) = None  # type: ignore[valid-type]
+
+
+class NativeDeviceBody(Model):
+    """The iOS or Android app's push token, plus a label for the settings list."""
+
+    kind: Literal["native"]
+    platform: NativePlatform
+    # FCM tokens are about 160 characters; leave room for the format to grow.
+    token: str = Field(min_length=20, max_length=4096, pattern=r"^[A-Za-z0-9_:\-.]+$")
+    label: optional_text(80) = None  # type: ignore[valid-type]
+
+
+def _device_kind(body: object) -> str:
+    # Browsers built before the apps existed don't always send a kind.
+    kind = body.get("kind", "webpush") if isinstance(body, dict) else getattr(body, "kind", "webpush")
+    return str(kind)
+
+
+AddDeviceBody = Annotated[
+    Annotated[WebPushDeviceBody, Tag("webpush")] | Annotated[NativeDeviceBody, Tag("native")],
+    Discriminator(_device_kind),
+]
 
 
 class TestPushBody(Model):
@@ -100,37 +124,42 @@ def _view(device: PushDevice) -> PushDeviceView:
     return PushDeviceView.model_validate(device.model_dump())
 
 
-def device_id_for(endpoint: str) -> str:
-    """Stable per subscription, so subscribing the same browser again updates its row."""
-    return hashlib.sha256(endpoint.encode()).hexdigest()[:20]
+def device_id_for(endpoint_or_token: str) -> str:
+    """Stable per subscription (or app token), so subscribing the same device again updates its row."""
+    return hashlib.sha256(endpoint_or_token.encode()).hexdigest()[:20]
 
 
 def status(ctx: Ctx, user: User) -> PushStatus:
     return PushStatus(
         public_key=ctx.push.web_public_key,
+        native=ctx.push.can_send("native"),
         devices=[_view(d) for d in ctx.store.list_push_devices(user.user_id)],
     )
 
 
-def add_device(ctx: Ctx, user: User, body: AddDeviceBody) -> PushDeviceView:
-    if not ctx.push.enabled:
+def add_device(ctx: Ctx, user: User, body: WebPushDeviceBody | NativeDeviceBody) -> PushDeviceView:
+    if not ctx.push.can_send(body.kind):
         raise Invalid("Push notifications aren't set up on this server yet")
-    if not is_push_endpoint(body.endpoint):
+    if isinstance(body, WebPushDeviceBody) and not is_push_endpoint(body.endpoint):
         raise Invalid("That isn't a push service this app can send to")
-    device_id = device_id_for(body.endpoint)
+    device_id = device_id_for(body.endpoint if isinstance(body, WebPushDeviceBody) else body.token)
     existing = ctx.store.list_push_devices(user.user_id)
     same = next((d for d in existing if d.device_id == device_id), None)
     if not same and len(existing) >= MAX_DEVICES:
         # Make room by forgetting the device that has gone longest without a notification.
         stalest = min(existing, key=lambda d: d.last_sent_at or d.created_at)
         ctx.store.delete_push_device(user.user_id, stalest.device_id)
+    web = body if isinstance(body, WebPushDeviceBody) else None
+    native = body if isinstance(body, NativeDeviceBody) else None
     device = PushDevice(
         device_id=device_id,
         user_id=user.user_id,
         kind=body.kind,
-        endpoint=body.endpoint,
-        p256dh=body.keys.p256dh,
-        auth=body.keys.auth,
+        endpoint=web.endpoint if web else "",
+        p256dh=web.keys.p256dh if web else "",
+        auth=web.keys.auth if web else "",
+        token=native.token if native else None,
+        platform=native.platform if native else None,
         label=body.label,
         created_at=same.created_at if same else now_iso(),
         last_sent_at=same.last_sent_at if same else None,

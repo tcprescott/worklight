@@ -86,7 +86,7 @@ export type CalendarLinks = Schemas["CalendarLinks"];
 export type NotifyPrefs = Schemas["NotifyPrefs"];
 export type PushStatus = Schemas["PushStatus"];
 export type PushDevice = Schemas["PushDeviceView"];
-export type AddPushDeviceBody = Schemas["AddDeviceBody"];
+export type AddPushDeviceBody = Schemas["WebPushDeviceBody"] | Schemas["NativeDeviceBody"];
 
 export type ApiKey = Schemas["ApiKey"];
 export type ApiKeyScope = ApiKey["scope"];

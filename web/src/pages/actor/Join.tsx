@@ -3,10 +3,10 @@ import { api, ApiError } from "../../api";
 import { isSignedIn, signedInEmail, signInWithInvite, signOut } from "../../auth";
 import { longDate, time12 } from "../../lib/dates";
 import { firstName } from "../../lib/people";
-import { pushSupport, turnOnPush } from "../../lib/push";
+import { pushAvailable, pushSupport, turnOnPush } from "../../lib/push";
 import { navigate } from "../../router";
 import { Wordmark } from "../../shell";
-import type { InvitePreview, Me, ShowDay, ShowView } from "../../types";
+import type { InvitePreview, Me, PushStatus, ShowDay, ShowView } from "../../types";
 import { FormError } from "../../ui";
 import { SignIn } from "../SignIn";
 import { CalendarLinks } from "./CalendarLinks";
@@ -298,7 +298,7 @@ function Prefs(props: { showId: string; me: Me }) {
   const [step, setStep] = useState<"pick" | "calendar">("pick");
   // Why push can't be picked on this device, if it can't.
   const [pushLater, setPushLater] = useState<string | undefined>("Checking...");
-  const [pushKey, setPushKey] = useState<string>();
+  const [pushStatus, setPushStatus] = useState<PushStatus>();
   useEffect(() => {
     const support = pushSupport();
     if (support === "ios-needs-install") return setPushLater("Add Places, Please to your Home Screen first, then turn this on in your account");
@@ -306,8 +306,8 @@ function Prefs(props: { showId: string; me: Me }) {
     api
       .pushStatus()
       .then((s) => {
-        setPushKey(s.publicKey ?? undefined);
-        setPushLater(s.publicKey ? undefined : "Coming soon");
+        setPushStatus(s);
+        setPushLater(pushAvailable(s) ? undefined : "Coming soon");
       })
       .catch(() => setPushLater("Not available right now"));
   }, []);
@@ -320,7 +320,7 @@ function Prefs(props: { showId: string; me: Me }) {
     setError(undefined);
     try {
       // First, while the tap still counts: browsers only ask for notification permission right after one.
-      if (on.push && pushKey) await turnOnPush(pushKey);
+      if (on.push && pushStatus && pushAvailable(pushStatus)) await turnOnPush(pushStatus);
       if (on.email !== props.me.user.prefs.emailReminders) {
         await api.updatePrefs({ ...props.me.user.prefs, emailReminders: on.email });
       }

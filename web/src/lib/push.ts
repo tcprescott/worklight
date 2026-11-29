@@ -1,6 +1,10 @@
-/** Web push on this device: the service worker, the browser's permission, and this browser's subscription. */
+/**
+ * Push on this device. On the website: the service worker, the browser's permission, and this browser's
+ * subscription. In the iOS and Android apps: native push (lib/nativePush.ts). Pages use only this file.
+ */
 import { api } from "../api";
 import { isNative } from "./native";
+import { nativeDeviceId, turnOffNativePush, turnOnNativePush } from "./nativePush";
 
 export type PushSupport =
   | "ok"
@@ -17,8 +21,8 @@ function isStandalone(): boolean {
 }
 
 export function pushSupport(): PushSupport {
-  // The iOS and Android apps can't use web push from their WebView; they need native push instead.
-  if (isNative()) return "unsupported";
+  // The apps use native push, which every supported phone has.
+  if (isNative()) return "ok";
   const capable = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   if (isIos() && !isStandalone()) return "ios-needs-install";
   return capable ? "ok" : "unsupported";
@@ -39,9 +43,22 @@ async function ready(): Promise<ServiceWorkerRegistration> {
   return navigator.serviceWorker.ready;
 }
 
+/** What the server's push status says it can send to: browsers (its public key) and the apps. */
+type PushKeys = { publicKey?: string | null; native?: boolean };
+
+/** Whether this server can send to this kind of device (web push, or the apps). */
+export function pushAvailable(status: PushKeys): boolean {
+  return isNative() ? Boolean(status.native) : Boolean(status.publicKey);
+}
+
+/** The browser has blocked notifications for the site (the apps say so when turning push on instead). */
+export function pushBlocked(): boolean {
+  return !isNative() && "Notification" in window && Notification.permission === "denied";
+}
+
 /** This browser's current subscription, if it has one. */
 export async function currentSubscription(): Promise<PushSubscription | null> {
-  if (pushSupport() !== "ok") return null;
+  if (isNative() || pushSupport() !== "ok") return null;
   const reg = await ready();
   return reg.pushManager.getSubscription();
 }
@@ -94,7 +111,10 @@ export function deviceLabel(): string {
  * Asks the browser for permission (when it hasn't been given), subscribes, and saves the subscription.
  * Must be called from a tap or click: browsers refuse to ask otherwise. Returns the saved device's id.
  */
-export async function turnOnPush(publicKey: string): Promise<string> {
+export async function turnOnPush(status: PushKeys): Promise<string> {
+  if (isNative()) return turnOnNativePush();
+  const publicKey = status.publicKey;
+  if (!publicKey) throw new Error("Push notifications aren't switched on for Places, Please yet.");
   if (pushSupport() !== "ok") throw new Error("This browser can't do push notifications.");
   const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   if (permission !== "granted") {
@@ -122,15 +142,17 @@ export async function turnOnPush(publicKey: string): Promise<string> {
   return device.deviceId;
 }
 
-/** Stops push on this browser and forgets it on the server. */
+/** Stops push on this device and forgets it on the server. */
 export async function turnOffPush(deviceId: string | undefined): Promise<void> {
+  if (isNative()) return turnOffNativePush(deviceId);
   const sub = await currentSubscription();
   if (sub) await sub.unsubscribe();
   if (deviceId) await api.removePushDevice(deviceId);
 }
 
-/** The server's id for this browser's subscription (the server derives it from the endpoint). */
+/** The server's id for this device's subscription or token (the server derives it from either). */
 export async function thisDeviceId(): Promise<string | undefined> {
+  if (isNative()) return nativeDeviceId();
   const sub = await currentSubscription();
   if (!sub) return undefined;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sub.endpoint));

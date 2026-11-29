@@ -5,6 +5,14 @@ const config: CapacitorConfig = {
   appId: "com.tcprescott.placesplease",
   appName: "Places, Please",
   webDir: "dist",
+  plugins: {
+    // Show notifications that arrive while the app is open, too.
+    FirebaseMessaging: { presentationOptions: ["alert", "badge", "sound"] },
+  },
+  experimental: {
+    // Avoids a Swift Package Manager name clash between this plugin and the Firebase SDK it pulls in.
+    ios: { spm: { packageOptions: { "@capacitor-firebase/messaging": { symlink: true } } } },
+  },
 };
 
 export default config;

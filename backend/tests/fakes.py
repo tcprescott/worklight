@@ -39,3 +39,15 @@ class FakePush:
 
     def titles_for(self, endpoint: str) -> list[str]:
         return [m.title for d, m in self.sent if d.endpoint == endpoint]
+
+
+class FakeNative(FakePush):
+    """The iOS and Android apps' channel (FCM), recording what it would send. Tokens in gone are dead."""
+
+    kind = "native"
+
+    def deliver(self, device: PushDevice, message: PushMessage) -> SendResult:
+        if device.token in self.gone:
+            return "gone"
+        self.sent.append((device, message))
+        return "sent"

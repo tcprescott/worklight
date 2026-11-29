@@ -4,7 +4,7 @@ import { useSession } from "../session";
 import { CompanyShell } from "../shell";
 import { FormError, useToast } from "../ui";
 import type { NotifyPrefs, PushDevice } from "../types";
-import { pushSupport, thisDeviceId, turnOffPush, turnOnPush } from "../lib/push";
+import { pushAvailable, pushBlocked, pushSupport, thisDeviceId, turnOffPush, turnOnPush } from "../lib/push";
 import { CalendarLinks } from "./actor/CalendarLinks";
 import { withSlots } from "../features/registry";
 import "./actor/actor.css";
@@ -182,6 +182,8 @@ function Notifications(props: { onSaved: (message: string) => void }) {
 type PushDevices = {
   loaded: boolean;
   publicKey?: string | null;
+  // The server can send to the iOS and Android apps.
+  native?: boolean;
   devices: PushDevice[];
   // The server's id for this browser's subscription, when it has one.
   thisId?: string;
@@ -192,7 +194,7 @@ function usePushDevices(): PushDevices {
   const [state, setState] = useState<Omit<PushDevices, "refresh">>({ loaded: false, devices: [] });
   const refresh = useCallback(async () => {
     const [status, thisId] = await Promise.all([api.pushStatus(), thisDeviceId().catch(() => undefined)]);
-    setState({ loaded: true, publicKey: status.publicKey, devices: status.devices, thisId });
+    setState({ loaded: true, publicKey: status.publicKey, native: status.native, devices: status.devices, thisId });
   }, []);
   useEffect(() => {
     refresh().catch(() => setState((s) => ({ ...s, loaded: true })));
@@ -226,7 +228,7 @@ function ThisDevice(props: { push: PushDevices; onSaved: (message: string) => vo
 
   let body: React.ReactNode;
   if (!push.loaded) body = <span className="muted">Checking...</span>;
-  else if (!push.publicKey) body = <span className="muted">Push notifications aren't switched on for Places, Please yet.</span>;
+  else if (!pushAvailable(push)) body = <span className="muted">Push notifications aren't switched on for Places, Please yet.</span>;
   else if (support === "ios-needs-install")
     body = (
       <p className="acct-device-note">
@@ -257,7 +259,7 @@ function ThisDevice(props: { push: PushDevices; onSaved: (message: string) => vo
         </div>
       </>
     );
-  else if (Notification.permission === "denied")
+  else if (pushBlocked())
     body = <span className="muted">Notifications are blocked for Places, Please in this browser. Allow them in the site settings, then reload.</span>;
   else
     body = (
@@ -267,7 +269,7 @@ function ThisDevice(props: { push: PushDevices; onSaved: (message: string) => vo
           type="button"
           className="btn btn-primary btn-sm"
           disabled={busy}
-          onClick={() => void run(() => turnOnPush(push.publicKey!), "Push on for this device")}
+          onClick={() => void run(() => turnOnPush(push), "Push on for this device")}
         >
           {busy ? "Turning on..." : "Turn on for this device"}
         </button>
