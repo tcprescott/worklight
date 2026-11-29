@@ -2,7 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from places_please.models import PlacesMark, User
+from places_please.models import User
+from places_please.records.places import PlacesMark
 from places_please.rest import UserDep
 from places_please.services import places
 from places_please.services.base import Ctx, IsoDate

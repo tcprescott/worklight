@@ -15,16 +15,15 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from places_please.ids import new_id, now_iso
-from places_please.models import (
+from places_please.models import Model, Scene, User
+from places_please.records import blocking as blocking_records
+from places_please.records.blocking import (
     BlockingBeat,
     BlockingSeen,
-    Model,
     MyBlockingNote,
-    Scene,
     StageArrow,
     StageMark,
     StagePiece,
-    User,
 )
 from places_please.roles import ShowAction
 from places_please.services.base import (
@@ -278,9 +277,7 @@ def mark_seen(ctx: Ctx, user: User, show_id: str, scene_id: str) -> None:
     """The person has looked at the scene: clears its "changed" flags for next time."""
     readable_show(ctx, show_id, user)
     _scene(ctx.store.load_show(show_id), scene_id)
-    ctx.store.put_blocking_seen(
-        [BlockingSeen(show_id=show_id, scene_id=scene_id, user_id=user.user_id, at=now_iso())]
-    )
+    ctx.store.put(*[BlockingSeen(show_id=show_id, scene_id=scene_id, user_id=user.user_id, at=now_iso())])
 
 
 # ---- Beats (staff) --------------------------------------------------------------------------------
@@ -371,7 +368,7 @@ def create_beat(ctx: Ctx, user: User, show_id: str, scene_id: str, body: CreateB
     listed = [*beats[:at], beat, *beats[at:]]
     renumbered = {b.beat_id: b for b in _renumber(listed)}
     beat = renumbered.pop(beat.beat_id, beat)
-    ctx.store.put_blocking_beats([beat, *renumbered.values()])
+    ctx.store.put(*[beat, *renumbered.values()])
     return beat
 
 
@@ -412,7 +409,7 @@ def update_beat(ctx: Ctx, user: User, show_id: str, beat_id: str, body: UpdateBe
             "prev_cue": beat.cue if cue_changed else None,
         }
     merged = merged.model_copy(update=extra)
-    ctx.store.put_blocking_beats([merged])
+    ctx.store.put(*[merged])
     drop_photos(ctx, access.show.theater_id, [p for p in beat.photo_ids if p not in merged.photo_ids])
     return merged
 
@@ -429,7 +426,7 @@ def move_beat(ctx: Ctx, user: User, show_id: str, beat_id: str, body: MoveBeatBo
         beats[i], beats[j] = beats[j], beats[i]
     changed = {b.beat_id: b for b in _renumber(beats)}
     if changed:
-        ctx.store.put_blocking_beats(list(changed.values()))
+        ctx.store.put(*list(changed.values()))
     return [changed.get(b.beat_id, b) for b in beats]
 
 
@@ -437,12 +434,12 @@ def delete_beat(ctx: Ctx, user: User, show_id: str, beat_id: str) -> None:
     access = _editor(ctx, show_id, user)
     part = ctx.store.load_show(show_id)
     beat = _find_beat(part, beat_id)
-    ctx.store.delete_blocking_beat(show_id, beat_id)
+    ctx.store.delete(blocking_records.beat_key(show_id, beat_id))
     drop_photos(ctx, access.show.theater_id, beat.photo_ids)
     # Private notes on it stay, on the scene.
     for n in part.of(MyBlockingNote):
         if n.beat_id == beat_id:
-            ctx.store.put_my_blocking_note(n.model_copy(update={"beat_id": None}))
+            ctx.store.put(n.model_copy(update={"beat_id": None}))
 
 
 # ---- Personal notes (anyone in the show) ----------------------------------------------------------
@@ -492,7 +489,7 @@ def add_my_note(ctx: Ctx, user: User, show_id: str, body: MyNoteBody) -> MyBlock
         created_at=stamp,
         updated_at=stamp,
     )
-    ctx.store.put_my_blocking_note(note)
+    ctx.store.put(note)
     return note
 
 
@@ -507,14 +504,14 @@ def update_my_note(
     if update.get("text") is None:
         update.pop("text", None)
     note = note.model_copy(update={**update, "updated_at": now_iso()})
-    ctx.store.put_my_blocking_note(note)
+    ctx.store.put(note)
     return note
 
 
 def delete_my_note(ctx: Ctx, user: User, show_id: str, note_id: str) -> None:
     _member(ctx, show_id, user)
     _my_note(ctx.store.load_show(show_id), user, note_id)
-    ctx.store.delete_my_blocking_note(show_id, user.user_id, note_id)
+    ctx.store.delete(blocking_records.my_note_key(show_id, user.user_id, note_id))
 
 
 def send_my_note(ctx: Ctx, user: User, show_id: str, note_id: str) -> MyBlockingNote:
@@ -533,7 +530,7 @@ def send_my_note(ctx: Ctx, user: User, show_id: str, note_id: str) -> MyBlocking
             "updated_at": stamp,
         }
     )
-    ctx.store.put_my_blocking_note(note)
+    ctx.store.put(note)
     return note
 
 
@@ -544,7 +541,7 @@ def unsend_my_note(ctx: Ctx, user: User, show_id: str, note_id: str) -> MyBlocki
     if not note.sent_at or note.handled_at:
         raise Conflict("That note isn't waiting with stage management")
     note = note.model_copy(update={"sent_at": None, "updated_at": now_iso()})
-    ctx.store.put_my_blocking_note(note)
+    ctx.store.put(note)
     return note
 
 
@@ -587,5 +584,5 @@ def handle_suggestion(ctx: Ctx, user: User, show_id: str, note_id: str, body: Ha
             "handled_as": "added" if body.action == "add" else "dismissed",
         }
     )
-    ctx.store.put_my_blocking_note(note)
+    ctx.store.put(note)
     return HandleResult(note=note, beat=beat)

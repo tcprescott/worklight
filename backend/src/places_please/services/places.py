@@ -9,8 +9,10 @@ from dataclasses import dataclass
 
 from places_please.ids import now_iso
 from places_please.mailer import pretty_time
-from places_please.models import CheckIn, Model, PlacesCallSent, PlacesMark, PlacesNight, Show, User
+from places_please.models import CheckIn, Model, Show, User
 from places_please.push import PushMessage
+from places_please.records import places as places_records
+from places_please.records.places import PlacesCallSent, PlacesMark, PlacesNight
 from places_please.services.base import Ctx, Invalid, NotFound, OptionalTime, editable_show, readable_show
 from places_please.services.push import push_to
 from places_please.services.schedule import Called, _load_cast, from_minutes, to_minutes
@@ -98,7 +100,7 @@ def _night(ctx: Ctx, show: Show, date: str) -> _Night:
 
 
 def _record(ctx: Ctx, show_id: str, date: str) -> PlacesNight:
-    return ctx.store.get_places_night(show_id, date) or PlacesNight(
+    return ctx.store.get(PlacesNight, places_records.night_key(show_id, date)) or PlacesNight(
         show_id=show_id, date=date, updated_at=now_iso()
     )
 
@@ -107,7 +109,9 @@ def _curtain(ctx: Ctx, record: PlacesNight, night: _Night) -> tuple[str, bool]:
     if record.curtain:
         return record.curtain, False
     # The most recent night before this one with a curtain saved, else an hour after call.
-    earlier = [n for n in ctx.store.list_places_nights(record.show_id) if n.curtain and n.date < record.date]
+    earlier = [
+        n for n in places_records.list_nights(ctx.store, record.show_id) if n.curtain and n.date < record.date
+    ]
     if earlier:
         return earlier[-1].curtain or "", True
     return from_minutes(to_minutes(night.first_call) + CURTAIN_AFTER_CALL_MINUTES), True
@@ -162,7 +166,7 @@ def set_curtain(ctx: Ctx, user: User, show_id: str, date: str, body: CurtainBody
     show = editable_show(ctx, show_id, user, "schedule:edit").show
     night = _night(ctx, show, date)
     record = _record(ctx, show_id, date).model_copy(update={"curtain": body.curtain, "updated_at": now_iso()})
-    ctx.store.put_places_night(record)
+    ctx.store.put(record)
     return _view(ctx, record, night)
 
 
@@ -201,7 +205,7 @@ def send_call(ctx: Ctx, user: User, show_id: str, date: str, mark: PlacesMark) -
     record = record.model_copy(
         update={"calls": [c for c in record.calls if c.mark != mark] + [entry], "updated_at": stamp}
     )
-    ctx.store.put_places_night(record)
+    ctx.store.put(record)
     return _view(ctx, record, night)
 
 
@@ -241,5 +245,5 @@ def nudge(ctx: Ctx, user: User, show_id: str, date: str, body: NudgeBody) -> Nud
         update={"nudged": {**record.nudged, **{uid: stamp for uid in targets}}, "updated_at": stamp}
     )
     if targets:
-        ctx.store.put_places_night(record)
+        ctx.store.put(record)
     return NudgeResult(night=_view(ctx, record, night), nudged=len(targets), reached=reached)
