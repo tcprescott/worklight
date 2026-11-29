@@ -239,6 +239,11 @@ const SECTIONS: LegalSection[] = [
             fees, and we may recover those from the company's payouts.
           </li>
           <li>
+            If they cancel a performance, they're responsible for the costs of refunding it, including the
+            convenience fees refunded to buyers and any card processing fees that aren't returned, and we may recover
+            those from the company's payouts.
+          </li>
+          <li>
             They're responsible for any sales, amusement, admissions or similar taxes on their tickets, and for
             complying with the laws that apply to their events.
           </li>
