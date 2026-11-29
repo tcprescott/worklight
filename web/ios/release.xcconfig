@@ -1,0 +1,4 @@
+// The site whose sign-in links open the app (Universal Links), for App/App.entitlements. `npm run build:native`
+// writes the real one from VITE_SITE_URL into App/app-links.xcconfig (not in git).
+APP_LINK_HOST = app-links-not-configured.invalid
+#include? "App/app-links.xcconfig"

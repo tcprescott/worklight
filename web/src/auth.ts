@@ -1,6 +1,7 @@
 import { KeychainAccess, SecureStorage } from "@aparajita/capacitor-secure-storage";
+import { Browser } from "@capacitor/browser";
 import { getConfig } from "./config";
-import { isNative, siteUrl } from "./lib/native";
+import { APP_URL_SCHEME, isNative, siteUrl } from "./lib/native";
 
 interface Session {
   idToken: string;
@@ -228,6 +229,15 @@ export function signedInEmail(): string | undefined {
 const base64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+/**
+ * Where Google sign-in returns to. The website: its own /auth/callback page. The apps: their URL scheme,
+ * which the system hands straight back to the app (an https link reached by a redirect often isn't on iOS).
+ * Both are registered with Cognito (infra stack.py).
+ */
+function googleRedirectUri(): string {
+  return isNative() ? `${APP_URL_SCHEME}://auth/callback` : `${location.origin}/auth/callback`;
+}
+
 export async function startGoogleSignIn(next = "/") {
   const { hostedUiUrl, userPoolClientId } = getConfig();
   if (!hostedUiUrl) throw new Error("Google sign-in is not configured");
@@ -240,13 +250,16 @@ export async function startGoogleSignIn(next = "/") {
     identity_provider: "Google",
     response_type: "code",
     client_id: userPoolClientId,
-    redirect_uri: `${location.origin}/auth/callback`,
+    redirect_uri: googleRedirectUri(),
     scope: "openid email profile",
     code_challenge: challenge,
     code_challenge_method: "S256",
     state,
   }).toString();
-  location.assign(url.toString());
+  // In the apps, Google's page opens in the system browser (Google refuses embedded WebViews); the app gets
+  // the result back through its URL scheme (lib/appLinks.ts). The website just goes there.
+  if (isNative()) await Browser.open({ url: url.toString() });
+  else location.assign(url.toString());
 }
 
 /** Finishes the Google redirect. Returns the path to continue to. */
@@ -267,7 +280,7 @@ export async function finishGoogleSignIn(params: URLSearchParams): Promise<strin
       grant_type: "authorization_code",
       client_id: userPoolClientId,
       code,
-      redirect_uri: `${location.origin}/auth/callback`,
+      redirect_uri: googleRedirectUri(),
       code_verifier: saved.verifier,
     }),
   });

@@ -66,5 +66,17 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<!-- Google sign-in returns here: placesplease://auth/callback (see src/lib/appLinks.ts). -->
+			<key>CFBundleURLName</key>
+			<string>com.tcprescott.placesplease</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>placesplease</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

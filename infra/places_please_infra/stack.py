@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,6 +36,12 @@ from places_please_infra.bundling import BACKEND, UvBundling, backend_hash
 # config.json across origins, so these two, and only these, are allowed by CORS. The website itself is
 # same-origin and needs none.
 APP_ORIGINS = ("capacitor://localhost", "https://localhost")
+# The apps' bundle ID (iOS) and application ID (Android). Matches web/capacitor.config.ts.
+APP_ID = "com.tcprescott.placesplease"
+# Site paths that open the app when it's installed (Universal Links / App Links): sign-in links.
+APP_LINK_PATHS = ("/auth/*",)
+# Where Google sign-in returns to in the apps (their URL scheme; see web/src/auth.ts).
+APP_GOOGLE_REDIRECT = "placesplease://auth/callback"
 
 
 @dataclass(frozen=True)
@@ -60,6 +67,44 @@ class Settings:
     monthly_budget_usd: float = 5
     # Built web app (web/dist). Skipped when the folder doesn't exist, e.g. in tests.
     web_dist_path: Path | None = None
+    # Apple developer Team ID (10 characters). Publishes apple-app-site-association so sign-in links open
+    # the iOS app.
+    apple_team_id: str | None = None
+    # SHA-256 fingerprints of the Android signing certificates (AA:BB:...; the Play App Signing key and any
+    # upload/debug key to test with). Publishes assetlinks.json so sign-in links open the Android app.
+    android_cert_sha256: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.apple_team_id is not None and not re.fullmatch(r"[A-Z0-9]{10}", self.apple_team_id):
+            raise ValueError(f"appleTeamId should be 10 letters and digits, got {self.apple_team_id!r}")
+        for fp in self.android_cert_sha256:
+            if not re.fullmatch(r"(?:[0-9A-F]{2}:){31}[0-9A-F]{2}", fp):
+                raise ValueError(f"androidCertSha256 should be 32 hex pairs separated by colons, got {fp!r}")
+
+
+def apple_app_site_association(team_id: str) -> dict[str, object]:
+    """Tells iOS which site paths open the app (Universal Links)."""
+    return {
+        "applinks": {
+            "details": [
+                {"appIDs": [f"{team_id}.{APP_ID}"], "components": [{"/": path} for path in APP_LINK_PATHS]}
+            ]
+        }
+    }
+
+
+def asset_links(fingerprints: tuple[str, ...]) -> list[dict[str, object]]:
+    """Tells Android the app may open this site's links (App Links). Android matches paths in the manifest."""
+    return [
+        {
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+                "namespace": "android_app",
+                "package_name": APP_ID,
+                "sha256_cert_fingerprints": list(fingerprints),
+            },
+        }
+    ]
 
 
 class PlacesPleaseStack(Stack):
@@ -177,6 +222,11 @@ class PlacesPleaseStack(Stack):
                 origin_override=True,
             ),
         )
+        app_link_files = cloudfront.BehaviorOptions(
+            origin=site_origin,
+            viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
+        )
         distribution = cloudfront.Distribution(
             self,
             "Site",
@@ -197,6 +247,10 @@ class PlacesPleaseStack(Stack):
                 "/api/*": api_behavior,
                 # The MCP endpoint lives at the root so assistants can be given https://<site>/mcp.
                 "/mcp": api_behavior,
+                # The files that let sign-in links open the iOS and Android apps. Static, from the site
+                # bucket; listed before /.well-known/* so they don't reach the API.
+                "/.well-known/apple-app-site-association": app_link_files,
+                "/.well-known/assetlinks.json": app_link_files,
                 # Apps such as Claude sign people in through these (OAuth discovery, registration, tokens).
                 "/.well-known/*": api_behavior,
                 "/oauth/*": api_behavior,
@@ -386,7 +440,14 @@ class PlacesPleaseStack(Stack):
             o_auth=cognito.OAuthSettings(
                 flows=cognito.OAuthFlows(authorization_code_grant=True),
                 scopes=[cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL, cognito.OAuthScope.PROFILE],
-                callback_urls=[f"{app_url}/auth/callback", "http://localhost:5173/auth/callback"],
+                callback_urls=[
+                    f"{app_url}/auth/callback",
+                    "http://localhost:5173/auth/callback",
+                    # The iOS and Android apps: Google hands back to the app through its own URL scheme (iOS
+                    # won't reliably open a universal link reached by a redirect). PKCE keeps the code useless
+                    # to any other app claiming the scheme.
+                    APP_GOOGLE_REDIRECT,
+                ],
                 logout_urls=[f"{app_url}/", "http://localhost:5173/"],
             )
             if hosted_ui
@@ -475,6 +536,37 @@ class PlacesPleaseStack(Stack):
                         },
                     ),
                 ],
+                # Deployed separately below; keeps this deployment from deleting them.
+                exclude=[".well-known/*"],
+            )
+
+        # Universal Links (iOS) and App Links (Android): with these, the sign-in link in an email opens the
+        # app when it's installed and the website when it isn't. Each is published once its ID is set.
+        app_link_sources = []
+        if s.apple_team_id:
+            app_link_sources.append(
+                s3deploy.Source.json_data(
+                    "apple-app-site-association", apple_app_site_association(s.apple_team_id)
+                )
+            )
+        if s.android_cert_sha256:
+            app_link_sources.append(
+                s3deploy.Source.json_data("assetlinks.json", asset_links(s.android_cert_sha256))
+            )
+        if app_link_sources:
+            s3deploy.BucketDeployment(
+                self,
+                "DeployAppLinks",
+                destination_bucket=site_bucket,
+                destination_key_prefix=".well-known/",
+                distribution=distribution,
+                distribution_paths=[
+                    "/.well-known/apple-app-site-association",
+                    "/.well-known/assetlinks.json",
+                ],
+                # apple-app-site-association has no extension, so the type is set rather than guessed.
+                content_type="application/json",
+                sources=app_link_sources,
             )
 
         # ---- Cost guardrail ---------------------------------------------------------------------
