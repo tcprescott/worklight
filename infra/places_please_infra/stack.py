@@ -393,6 +393,19 @@ class PlacesPleaseStack(Stack):
         verify_challenge = fn("VerifyAuthChallengeFunction", "auth.verify_auth_challenge", sends_email=False)
         # Sign in with Apple tokens from the iOS app are made out to its bundle ID.
         verify_challenge.add_environment("APPLE_AUDIENCE", APP_ID)
+        # App review's demo sign-in (reviewer_sign_in.py): off until the parameter is put in by hand.
+        reviewer_param_name = f"/{self.stack_name}/reviewer-sign-in"
+        verify_challenge.add_environment("REVIEWER_SIGN_IN_PARAM", reviewer_param_name)
+        verify_challenge.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["ssm:GetParameter"],
+                resources=[
+                    self.format_arn(
+                        service="ssm", resource="parameter", resource_name=reviewer_param_name[1:]
+                    )
+                ],
+            )
+        )
 
         # Hourly: the day-before call reminders. One Query for live shows, then one per show for its calls.
         reminders_fn = fn("RemindersFunction", "jobs.reminders", sends_email=True, timeout=120)

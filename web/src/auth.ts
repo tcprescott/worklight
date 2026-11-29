@@ -194,6 +194,33 @@ export async function redeemMagicLink(email: string, code: string): Promise<void
 }
 
 /**
+ * App Store and Google Play review: one demo address can sign in with a passcode instead of an emailed link,
+ * only while the stack has one set (backend reviewer_sign_in.py). Fails like a wrong code for everyone else.
+ */
+export async function signInWithPasscode(email: string, passcode: string): Promise<void> {
+  if (getConfig().devAuth) {
+    saveSession(devToken(email), "dev", 30 * 24 * 3600);
+    return;
+  }
+  await ensureUser(email);
+  const first = await startCustomAuth(email);
+  try {
+    const res = await cognito<ChallengeResponse>("RespondToAuthChallenge", {
+      ClientId: getConfig().userPoolClientId,
+      ChallengeName: "CUSTOM_CHALLENGE",
+      Session: first.Session,
+      ChallengeResponses: { USERNAME: email, ANSWER: passcode },
+      ClientMetadata: { mode: "passcode" },
+    });
+    const result = res.AuthenticationResult;
+    if (!result?.RefreshToken) throw new Error("refused");
+    saveSession(result.IdToken, result.RefreshToken, result.ExpiresIn);
+  } catch {
+    throw new Error("That passcode didn't work for this email.");
+  }
+}
+
+/**
  * Signs in with an invite link: the invite token proves the invited address, so the person lands in the
  * show without a second email. Throws if the invite has expired or was already used.
  */
