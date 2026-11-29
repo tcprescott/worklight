@@ -1,1 +1,3 @@
 public/config.json
+# Source images for the app icons and splash screens, rebuilt by `npm run native:assets`.
+assets/

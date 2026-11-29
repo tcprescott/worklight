@@ -176,7 +176,8 @@ def send_reminders(ctx: Ctx) -> int:
 
 
 def _default_label(content: CallContent) -> str:
-    return {"strike": "Strike", "fitting": "Costume fitting"}.get(content.type, "Rehearsal")
+    labels = {"strike": "Strike", "fitting": "Costume fitting", "meeting": "Production meeting"}
+    return labels.get(content.type, "Rehearsal")
 
 
 def _line(content: CallContent, entry: Called, what: str) -> str:

@@ -193,7 +193,13 @@ class PlacesPleaseStack(Stack):
         }
 
         def fn(
-            construct_id: str, handler: str, *, sends_email: bool, memory: int = 256, timeout: int = 10
+            construct_id: str,
+            handler: str,
+            *,
+            sends_email: bool,
+            memory: int = 256,
+            timeout: int = 10,
+            retention: logs.RetentionDays = logs.RetentionDays.ONE_WEEK,
         ) -> lambda_.Function:
             f = lambda_.Function(
                 self,
@@ -208,7 +214,7 @@ class PlacesPleaseStack(Stack):
                 log_group=logs.LogGroup(
                     self,
                     f"{construct_id}Logs",
-                    retention=logs.RetentionDays.ONE_WEEK,
+                    retention=retention,
                     removal_policy=RemovalPolicy.DESTROY,
                 ),
             )
@@ -248,7 +254,15 @@ class PlacesPleaseStack(Stack):
             return f
 
         # FastAPI imports more than the small triggers, so the API gets more memory (and CPU) for cold starts.
-        api_fn = fn("ApiFunction", "api.handler", sends_email=True, memory=512)
+        # Its log group also holds the usage telemetry (places_please.usage), kept 90 days.
+        api_fn = fn(
+            "ApiFunction",
+            "api.handler",
+            sends_email=True,
+            memory=512,
+            retention=logs.RetentionDays.THREE_MONTHS,
+        )
+        add_usage_queries(self, api_fn.log_group)
         safety_table.grant_read_write_data(api_fn)
         api_fn.add_environment("SAFETY_TABLE_NAME", safety_table.table_name)
         photo_bucket.grant_read_write(api_fn)
@@ -356,11 +370,17 @@ class PlacesPleaseStack(Stack):
             integration=integrations.HttpLambdaIntegration("ApiIntegration", api_fn),
             authorizer=authorizer,
         )
-        # Public reads that work before sign-in, such as what an invite link is for. The more specific
-        # route wins over /api/{proxy+}; the app itself never trusts a caller on these paths.
+        # Public routes that work before sign-in, such as what an invite link is for, and the audition
+        # sign-up form. The more specific route wins over /api/{proxy+}; the app itself never trusts a
+        # caller on these paths.
         http_api.add_routes(
             path="/api/public/{proxy+}",
-            methods=[apigw.HttpMethod.GET],
+            methods=[
+                apigw.HttpMethod.GET,
+                apigw.HttpMethod.POST,
+                apigw.HttpMethod.PUT,
+                apigw.HttpMethod.DELETE,
+            ],
             integration=integrations.HttpLambdaIntegration("PublicApiIntegration", api_fn),
         )
         # The public APIs sign in with an API key, which the app checks itself (by its hash, with a
@@ -444,3 +464,46 @@ class PlacesPleaseStack(Stack):
         CfnOutput(self, "TableName", value=table.table_name)
         CfnOutput(self, "UserPoolId", value=user_pool.user_pool_id)
         CfnOutput(self, "UserPoolClientId", value=client.user_pool_client_id)
+
+
+# Saved CloudWatch Logs Insights queries over the usage telemetry (see backend places_please/usage.py).
+# Find them in the CloudWatch console under Logs Insights > Saved queries > Places, Please usage.
+USAGE_QUERIES: dict[str, str] = {
+    "Screens by role": """filter usage = "event" and name = "screen"
+| stats count(*) as views, count_distinct(user) as people by screen, role
+| sort views desc""",
+    "Key actions by role": """filter usage = "event" and name != "screen"
+| stats count(*) as times, count_distinct(user) as people by name, role
+| sort times desc""",
+    "Daily active people": """filter ispresent(user)
+| stats count_distinct(user) as people by bin(1d) as day
+| sort day desc""",
+    "Weekly active companies": """filter ispresent(theater)
+| stats count_distinct(theater) as companies, count_distinct(user) as people by bin(7d) as week
+| sort week desc""",
+    "API routes by use and speed": """filter usage = "request"
+| stats count(*) as calls, count_distinct(user) as people, avg(ms) as avg_ms, pct(ms, 95) as p95_ms
+  by method, route
+| sort calls desc""",
+    "Server errors by route": """filter usage = "request" and status >= 500
+| stats count(*) as errors by method, route
+| sort errors desc""",
+    "Calls by door (app, API key, MCP)": """filter usage = "request"
+| stats count(*) as calls, count_distinct(user) as people by via""",
+    "One person's activity (edit the id)": """filter user = "PUT_USER_ID_HERE"
+| fields @timestamp, usage, name, screen, method, route, status
+| sort @timestamp desc
+| limit 200""",
+}
+
+
+def add_usage_queries(scope: Construct, log_group: logs.ILogGroup) -> None:
+    for i, (name, query) in enumerate(USAGE_QUERIES.items()):
+        # The L1 construct takes the query as written; QueryString only builds simple ones.
+        logs.CfnQueryDefinition(
+            scope,
+            f"UsageQuery{i}",
+            name=f"Places, Please usage/{Stack.of(scope).stack_name}/{name}",
+            query_string=query,
+            log_group_names=[log_group.log_group_name],
+        )
