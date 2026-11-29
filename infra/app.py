@@ -43,6 +43,10 @@ PlacesPleaseStack(
         alert_email=ctx("alertEmail"),
         monthly_budget_usd=float(app.node.try_get_context("monthlyBudgetUsd") or 5),
         web_dist_path=Path(__file__).resolve().parent.parent / "web" / "dist",
+        apple_team_id=ctx("appleTeamId"),
+        android_cert_sha256=tuple(
+            fp.strip().upper() for fp in (ctx("androidCertSha256") or "").split(",") if fp.strip()
+        ),
     ),
 )
 

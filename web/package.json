@@ -14,13 +14,15 @@
     "gen:api": "cd .. && uv run --frozen python -m places_please.openapi > backend/openapi.json && cd web && openapi-typescript ../backend/openapi.json -o src/api-types.ts",
     "predev:local": "npm run gen:api",
     "dev:local": "PLACES_PLEASE_LOCAL=1 vite",
-    "build:native": "npm run gen:api && tsc -p . && vite build --mode native && cap sync",
+    "build:native": "npm run gen:api && tsc -p . && vite build --mode native && node scripts/native-links.mjs && cap sync",
     "cap:sync": "cap sync",
     "native:assets": "node scripts/native-assets.mjs"
   },
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "^8.0.1",
     "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.3",
     "@capacitor/ios": "^8.6.3",
     "react": "^19.2.0",

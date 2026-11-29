@@ -78,8 +78,15 @@ npx cap open android    # Android Studio
 
 The website build doesn't use `VITE_SITE_URL`: it stays same-origin. The stack allows exactly those two app origins
 by CORS (on the API and on `config.json`). In the apps, the sign-in is kept in the iOS Keychain or Android Keystore
-rather than in the WebView. `npm run native:assets` regenerates the app icons and splash screens from
-`web/public/brand/`.
+rather than in the WebView.
+
+Sign-in links (`https://<site>/auth/...`) open the app when it's installed: `build:native` sets the app link domain
+from `VITE_SITE_URL`, and the stack publishes the files iOS and Android check once `appleTeamId` and
+`androidCertSha256` are set (below). The iOS App ID also needs the Associated Domains capability in the Apple
+developer portal. Google sign-in in the apps opens the system browser and returns through the app's own
+`placesplease://auth/callback`, which the stack registers with Cognito.
+
+`npm run native:assets` regenerates the app icons and splash screens from `web/public/brand/`.
 
 ## Deploy
 
@@ -101,6 +108,8 @@ Docker isn't needed.
    | `cognitoDomainPrefix` | for Google | Prefix for the Cognito hosted sign-in domain |
    | `googleClientId` | for Google | Google OAuth client id |
    | `googleClientSecretName` | for Google | Secrets Manager secret holding the Google client secret (about $0.40/month) |
+   | `appleTeamId` | for the iOS app | Apple developer Team ID; publishes `/.well-known/apple-app-site-association` so sign-in links open the app |
+   | `androidCertSha256` | for the Android app | SHA-256 of the app signing certificate(s), comma-separated; publishes `/.well-known/assetlinks.json` |
 
 4. **Deploy:** build the web app (`cd web && npm run build`), then from `infra/` run
    `npx aws-cdk@2.1146.1 deploy PlacesPlease-staging`. The site URL is in the `SiteUrl` output.
@@ -130,6 +139,7 @@ in to AWS through OIDC, so no AWS keys are stored in GitHub. One-time setup per 
    | `FROM_EMAIL` | yes | `fromEmail` |
    | `SES_DOMAIN`, `APP_URL`, `ALERT_EMAIL`, `MONTHLY_BUDGET_USD` | no | `sesDomain`, `appUrl`, `alertEmail`, `monthlyBudgetUsd` |
    | `COGNITO_DOMAIN_PREFIX`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET_NAME` | for Google | as above |
+   | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | for the apps | `appleTeamId`, `androidCertSha256` |
 
    Only runs in that GitHub environment can assume its role. Add required reviewers to the environment if you want
    each deploy approved.

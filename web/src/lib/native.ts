@@ -5,6 +5,9 @@
  */
 import { Capacitor } from "@capacitor/core";
 
+/** The apps' own URL scheme (Google sign-in returns through it). Matches the iOS Info.plist and Android strings. */
+export const APP_URL_SCHEME = "placesplease";
+
 export function isNative(): boolean {
   return Capacitor.isNativePlatform();
 }

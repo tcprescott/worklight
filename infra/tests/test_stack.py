@@ -2,7 +2,14 @@ import aws_cdk as cdk
 import pytest
 from aws_cdk.assertions import Match, Template
 
-from places_please_infra.stack import APP_ORIGINS, GoogleSignIn, PlacesPleaseStack, Settings
+from places_please_infra.stack import (
+    APP_ORIGINS,
+    GoogleSignIn,
+    PlacesPleaseStack,
+    Settings,
+    apple_app_site_association,
+    asset_links,
+)
 
 
 def synth(**overrides: object) -> Template:
@@ -103,6 +110,8 @@ def test_serves_the_site_and_api_from_one_cloudfront_distribution(template: Temp
                     "CacheBehaviors": [
                         Match.object_like({"PathPattern": "/api/*"}),
                         Match.object_like({"PathPattern": "/mcp"}),
+                        Match.object_like({"PathPattern": "/.well-known/apple-app-site-association"}),
+                        Match.object_like({"PathPattern": "/.well-known/assetlinks.json"}),
                         Match.object_like({"PathPattern": "/.well-known/*"}),
                         Match.object_like({"PathPattern": "/oauth/*"}),
                         Match.object_like({"PathPattern": "/config.json"}),
@@ -232,3 +241,60 @@ def test_lets_the_native_apps_read_config_json_and_nothing_else_of_the_site(temp
     ]
     assert with_cors == ["/config.json"]
     assert "ResponseHeadersPolicyId" not in dist["Properties"]["DistributionConfig"]["DefaultCacheBehavior"]
+
+
+TEAM_ID = "ABCDE12345"
+FINGERPRINT = ":".join(["AB"] * 32)
+
+
+def test_describes_which_sign_in_links_open_the_apps() -> None:
+    assert apple_app_site_association(TEAM_ID) == {
+        "applinks": {
+            "details": [
+                {"appIDs": ["ABCDE12345.com.tcprescott.placesplease"], "components": [{"/": "/auth/*"}]}
+            ]
+        }
+    }
+    (link,) = asset_links((FINGERPRINT,))
+    assert link["relation"] == ["delegate_permission/common.handle_all_urls"]
+    assert link["target"] == {
+        "namespace": "android_app",
+        "package_name": "com.tcprescott.placesplease",
+        "sha256_cert_fingerprints": [FINGERPRINT],
+    }
+
+
+def test_publishes_the_app_link_files_as_json_once_their_ids_are_set(template: Template) -> None:
+    template.resource_count_is("Custom::CDKBucketDeployment", 0)
+    with_ids = synth(apple_team_id=TEAM_ID, android_cert_sha256=(FINGERPRINT,))
+    with_ids.has_resource_properties(
+        "Custom::CDKBucketDeployment",
+        {
+            "DestinationBucketKeyPrefix": ".well-known/",
+            "SystemMetadata": Match.object_like({"content-type": "application/json"}),
+        },
+    )
+    # They come from the site bucket, not the API that serves the rest of /.well-known/.
+    dist = next(iter(with_ids.find_resources("AWS::CloudFront::Distribution").values()))
+    behaviors = {b["PathPattern"]: b for b in dist["Properties"]["DistributionConfig"]["CacheBehaviors"]}
+    default_origin = dist["Properties"]["DistributionConfig"]["DefaultCacheBehavior"]["TargetOriginId"]
+    for path in ("/.well-known/apple-app-site-association", "/.well-known/assetlinks.json"):
+        assert behaviors[path]["TargetOriginId"] == default_origin
+    assert behaviors["/.well-known/*"]["TargetOriginId"] != default_origin
+
+
+def test_rejects_malformed_app_ids() -> None:
+    with pytest.raises(ValueError, match="appleTeamId"):
+        Settings(from_email="x@places-please.test", apple_team_id="abc")
+    with pytest.raises(ValueError, match="androidCertSha256"):
+        Settings(from_email="x@places-please.test", android_cert_sha256=("AB:CD",))
+
+
+def test_google_sign_in_can_return_to_the_apps() -> None:
+    google = synth(
+        cognito_domain_prefix="places-please-test", google=GoogleSignIn("c", "places-please/google")
+    )
+    google.has_resource_properties(
+        "AWS::Cognito::UserPoolClient",
+        {"CallbackURLs": Match.array_with(["placesplease://auth/callback"])},
+    )

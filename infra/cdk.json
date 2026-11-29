@@ -11,6 +11,8 @@
     "googleClientSecretName": "",
     "alertEmail": "",
     "monthlyBudgetUsd": 5,
+    "appleTeamId": "",
+    "androidCertSha256": "",
     "githubRepo": "tcprescott/places-please",
     "githubOidcProviderArn": ""
   }

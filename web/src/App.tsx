@@ -31,8 +31,9 @@ export function App() {
   const { path, search } = useLocation();
 
   // Public routes: finishing a sign-in, and invite links (which sign you in themselves).
-  if (path === "/auth/magic") return <MagicLink />;
-  if (path === "/auth/callback") return <AuthCallback />;
+  // Keyed by the link, so a second link opened in the app (which stays on the same page) is used too.
+  if (path === "/auth/magic") return <MagicLink key={search} />;
+  if (path === "/auth/callback") return <AuthCallback key={search} />;
   const join = match("/join/{token}", path);
   if (join) return <Join token={join.token!} />;
   const pub = publicPage(path);

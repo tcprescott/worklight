@@ -4,6 +4,7 @@ import "./styles.css";
 import { App } from "./App";
 import { restoreSession } from "./auth";
 import { loadConfig } from "./config";
+import { startAppLinks } from "./lib/appLinks";
 import { registerServiceWorker } from "./lib/push";
 import { startTelemetry } from "./lib/telemetry";
 
@@ -12,13 +13,15 @@ startTelemetry();
 const root = createRoot(document.getElementById("root")!);
 
 Promise.all([loadConfig(), restoreSession()])
-  .then(() =>
+  .then(() => {
     root.render(
       <StrictMode>
         <App />
       </StrictMode>,
-    ),
-  )
+    );
+    // After the first render, so a link that launched the app lands on its page.
+    startAppLinks();
+  })
   .catch((err: Error) => root.render(<p className="page error">{err.message}</p>));
 
 // Push notifications arrive through the service worker, so it is registered on every visit.
