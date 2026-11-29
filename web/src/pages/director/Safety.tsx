@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ShowPageProps } from "../../App";
 import { api } from "../../api";
+import { IncidentsView } from "../../features/incidents/Incidents";
 import { safetyApi } from "../../features/safety/api";
 import { time12 } from "../../lib/dates";
 import { firstName } from "../../lib/people";
@@ -11,7 +12,7 @@ import type { EmergencyContact, MedicalNotes, Member, MemberSafety, ShowSafetyPa
 import { Dialog, ErrorView, Icon, Loading, Sheet, useToast } from "../../ui";
 import "./safety.css";
 
-type View = "contacts" | "pickup" | "missing" | "access";
+type View = "contacts" | "pickup" | "missing" | "incidents" | "access";
 
 const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
@@ -69,6 +70,8 @@ export function Safety(props: ShowPageProps) {
     { id: "contacts", label: "Contacts" },
     { id: "pickup", label: phone ? "Pickup" : "Pickup tonight" },
     { id: "missing", label: missing.length ? `Missing (${missing.length})` : "Missing" },
+    // The incident log lives here while the company has it switched on (features/incidents).
+    ...(props.view.features.includes("incidents") ? [{ id: "incidents" as View, label: "Incidents" }] : []),
     ...(canGrant ? [{ id: "access" as View, label: phone ? "Access" : "Medical access" }] : []),
   ];
 
@@ -170,6 +173,8 @@ export function Safety(props: ShowPageProps) {
             </div>
           </>
         ))}
+
+      {view === "incidents" && <IncidentsView showId={showId} />}
 
       {view === "access" && (
         <>
