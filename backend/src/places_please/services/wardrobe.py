@@ -54,11 +54,14 @@ Cents = Annotated[int, Field(ge=0, le=MAX_CENTS)]
 
 COSTUMES = member_access.register(
     member_access.AccessGrant(
-        name="costumes", label="Costume access", hint="Manages costumes and sees the cast's measurements"
+        name="costumes",
+        label="Costume access",
+        hint="Manages costumes and sees the cast's measurements",
+        feature="wardrobe",
     )
 )
 PROPS = member_access.register(
-    member_access.AccessGrant(name="props", label="Props access", hint="Manages props")
+    member_access.AccessGrant(name="props", label="Props access", hint="Manages props", feature="wardrobe")
 )
 
 

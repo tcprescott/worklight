@@ -14,6 +14,25 @@ If you find yourself adding a line to a shared list, there's probably a hook for
 | Per-member access | `member_access.register(AccessGrant(name=..., label=..., hint=..., roles=...))` in the feature's service module | The People edit dialog shows a tick for it (unless `in_member_dialog=False`); check it with `membership.has(name)`. |
 | Sample data | `dev/seeds/<feature>.py` with `seed(ctx, director, users)` and `ORDER` | Every module in `dev/seeds`, lowest `ORDER` first. |
 
+### Company feature switches
+
+Anything beyond the core (scheduling, conflicts, breakdown, reminders, callboard, contacts, attendance,
+reports, places and safety) gets a per-company switch, so a small company sees a simple app:
+
+- Declare it in the feature's service module:
+  `FEATURE = features.register(features.Toggle(name="strike", label=..., hint=..., default=False))`.
+  `plans=("paid",)` limits it to a plan (a premium feature); leave it out for every plan.
+- Set `FEATURE = "strike"` at the top of the feature's REST, MCP and GraphQL modules. Every route with a
+  `show_id` or `theater_id` is refused while the company has it off, on `/api` and `/api/v1`; MCP tools
+  are refused through `t.scoped`, and GraphQL top-level fields by their `showId` argument. Routes with
+  neither (public token links) check `features.show_on(ctx, show, FEATURE)` in the service.
+- An `AccessGrant` belonging to it sets `feature="strike"` so its tick hides with it.
+- On the web, set `switch: "strike"` on the feature's `Feature`; its pages, tabs, cards and panels follow.
+
+Companies store only the switches their admins changed (`Theater.features`), so a new feature starts at its
+default everywhere. Tests run with every feature on; mark a test `@pytest.mark.feature_defaults` to get the
+real defaults.
+
 ### Stored records
 
 Leave `models.py`, `keys.py` and `store.py` alone: they hold the core records (shows, people, calls,
@@ -31,6 +50,8 @@ breakdown). A feature's records live in `records/<feature>.py` (`records/strike.
 ## Web app
 
 Make `web/src/features/<feature>/index.tsx` default-export a `Feature` (see `web/src/features/registry.ts`):
+
+- `switch`: the company feature switch it needs on (see above). Leave out for core features.
 
 - `showPages`: pages at `/shows/{showId}/<page>`, with who may open them (staff only by default).
 - `staffTabs`: tabs in the staff shell, placed by `order` (Schedule 10, Breakdown 20, People 30).

@@ -6,6 +6,7 @@ import { WardrobePage } from "../../pages/wardrobe/Tracker";
 import type { Feature } from "../registry";
 
 const wardrobe: Feature = {
+  switch: "wardrobe",
   showPages: [
     {
       page: "costumes",

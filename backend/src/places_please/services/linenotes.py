@@ -63,6 +63,7 @@ NOTE_TAKER = member_access.register(
         hint="Their notes stay drafts until staff release them.",
         roles=("crew",),
         role_error="Only crew can be marked as note-takers; staff can take line notes already",
+        feature="line_notes",
     )
 )
 

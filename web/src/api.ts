@@ -3,6 +3,7 @@ import type {
   Act,
   AddPushDeviceBody,
   Admin,
+  FeatureSwitch,
   ApiKey,
   AuthorizeRequest,
   AuthorizeResult,
@@ -71,6 +72,10 @@ export const api = {
     request<Admin[]>("POST", `/theaters/${e(theaterId)}/admins`, body),
   removeAdmin: (theaterId: string, userId: string) =>
     request<Admin[]>("DELETE", `/theaters/${e(theaterId)}/admins/${e(userId)}`),
+  // Company feature switches (admins only).
+  featureSwitches: (theaterId: string) => request<FeatureSwitch[]>("GET", `/theaters/${e(theaterId)}/features`),
+  setFeatureSwitches: (theaterId: string, changes: Record<string, boolean>) =>
+    request<FeatureSwitch[]>("PATCH", `/theaters/${e(theaterId)}/features`, changes),
   // Company API keys (admins only). The secret comes back once, when the key is made.
   myConnections: () => request<ApiKey[]>("GET", "/me/connections"),
   disconnect: (keyId: string) => request<void>("DELETE", `/me/connections/${e(keyId)}`),

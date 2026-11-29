@@ -8,6 +8,7 @@ import { EditSignup, PublicSignup } from "./PublicPages";
 const auditionSeason = (view: ShowView) => todayIso() <= addDays(view.show.startDate, 14);
 
 const auditions: Feature = {
+  switch: "auditions",
   publicPages: [
     { path: "/audition/edit/{token}", render: (p) => <EditSignup token={p.token!} /> },
     { path: "/audition/{token}", render: (p) => <PublicSignup token={p.token!} /> },

@@ -12,6 +12,7 @@ import { AuthCallback } from "./pages/AuthCallback";
 import { Connect } from "./pages/Connect";
 import { Breakdown } from "./pages/director/Breakdown";
 import { CompanyHome } from "./pages/director/CompanyHome";
+import { Features } from "./pages/director/Features";
 import { People } from "./pages/director/People";
 import { Schedule } from "./pages/director/Schedule";
 import { SetupWizard } from "./pages/director/SetupWizard";
@@ -66,9 +67,10 @@ function SignedIn(props: { path: string }) {
   if (m) return <Staff theaterId={m.theaterId!} />;
   m = match("/c/{theaterId}/new-show", path);
   if (m) return <SetupWizard theaterId={m.theaterId!} />;
+  m = match("/c/{theaterId}/features", path);
+  if (m) return <Features theaterId={m.theaterId!} />;
   m = match("/c/{theaterId}/{page}", path);
-  const companyFeature = m && companyPage(m.page!);
-  if (m && companyFeature) return companyFeature.render(m.theaterId!);
+  if (m) return <CompanyFeaturePage theaterId={m.theaterId!} page={m.page!} />;
 
   m = match("/shows/{showId}/{page}", path) ?? match("/shows/{showId}/{page}/{sub}", path) ?? match("/shows/{showId}", path);
   if (m) return <ShowRoute key={m.showId} showId={m.showId!} page={m.page ?? ""} sub={m.sub} />;
@@ -128,12 +130,28 @@ function ShowRoute(props: { showId: string; page: string; sub?: string }) {
       return staff ? <ShowSettings {...pageProps} /> : <NotForYou />;
     default: {
       // Everything else belongs to a feature (src/features/<name>).
-      const feature = showPage(props.page);
-      if (!feature) return <ErrorView message="That page doesn't exist." />;
-      const allowed = feature.allowed ? feature.allowed(view, staff) : staff;
-      return allowed ? feature.render(pageProps) : <NotForYou />;
+      const found = showPage(props.page, view.features);
+      if (!found) return <ErrorView message="That page doesn't exist." />;
+      if (!found.on) return <SwitchedOff />;
+      const allowed = found.page.allowed ? found.page.allowed(view, staff) : staff;
+      return allowed ? found.page.render(pageProps) : <NotForYou />;
     }
   }
+}
+
+/** A company page that belongs to a feature, while the company has that feature switched on. */
+function CompanyFeaturePage(props: { theaterId: string; page: string }) {
+  const { me } = useSession();
+  // Admins know the company's switches; a keeper on the stock page is checked by the server.
+  const enabled = me.theaters.find((t) => t.theater.theaterId === props.theaterId)?.features;
+  const found = companyPage(props.page, enabled);
+  if (!found) return <ErrorView message="That page doesn't exist." />;
+  if (!found.on) return <SwitchedOff />;
+  return <>{found.page.render(props.theaterId)}</>;
+}
+
+function SwitchedOff() {
+  return <ErrorView message="This company has switched that feature off. A company admin can turn it on under Features on company home." />;
 }
 
 function NotForYou() {

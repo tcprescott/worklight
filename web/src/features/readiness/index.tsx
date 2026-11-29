@@ -3,6 +3,7 @@ import { MyReadinessCard } from "./MyReadiness";
 import { ReadinessPage } from "./Readiness";
 
 const readiness: Feature = {
+  switch: "readiness",
   // Everyone in the show sees the board; only staff change it. The page asks the server which.
   showPages: [{ page: "readiness", allowed: () => true, render: (p) => <ReadinessPage {...p} /> }],
   staffTabs: [{ id: "readiness", label: "Readiness", icon: "target", order: 25 }],

@@ -4,6 +4,7 @@ import type { components } from "./api-types";
 type Schemas = components["schemas"];
 
 export type Me = Schemas["Me"];
+export type FeatureSwitch = Schemas["FeatureSwitch"];
 export type AuthorizeRequest = Schemas["AuthorizeRequest"];
 export type ConnectInfo = Schemas["ConnectInfo"];
 export type AuthorizeResult = Schemas["AuthorizeResult"];

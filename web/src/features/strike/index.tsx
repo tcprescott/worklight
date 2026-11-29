@@ -13,6 +13,7 @@ function strikeSoon(view: ShowView): boolean {
 }
 
 const strike: Feature = {
+  switch: "strike",
   showPages: [{ page: "strike", render: (p) => <Strike {...p} /> }],
   myCalls: [{ order: 20, render: (p) => <MyStrikeTasks showId={p.showId} userId={p.userId} /> }],
   staffTabs: [{ id: "strike", label: "Strike", icon: "check", order: 80, visible: strikeSoon }],

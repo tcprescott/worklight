@@ -126,7 +126,7 @@ export function ShowHome(props: ShowPageProps) {
           </>
         )],
         [50, <Announcements showId={show.showId} archived={archived} directorName={director.name} />],
-      ])}
+      ], view.features)}
     </ActorShell>
   );
 }

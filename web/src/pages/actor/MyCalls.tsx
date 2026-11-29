@@ -121,7 +121,7 @@ export function MyCalls(props: ShowPageProps) {
               </div>
             </div>
           )}
-          {withSlots("myCalls", { showId: show.showId, userId: me.user.userId }, [])}
+          {withSlots("myCalls", { showId: show.showId, userId: me.user.userId }, [], props.view.features)}
           <div className="actor-section-head actor-calls-head">
             <h2>All your calls</h2>
             <button type="button" className="btn btn-sm btn-outline actor-cal-btn" onClick={() => setCalOpen(true)}>
