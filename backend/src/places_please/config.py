@@ -4,6 +4,7 @@ from functools import cache
 import boto3
 
 from places_please.fcm import FcmSender, ServiceAccount
+from places_please.payments import Payments, StripePayments
 from places_please.push import Pusher, PushSender, WebPushChannel
 from places_please.webpush import VapidKey, WebPushSender
 
@@ -85,3 +86,24 @@ def _native_push() -> FcmSender | None:
     except ssm.exceptions.ParameterNotFound:
         return None
     return FcmSender(ServiceAccount.from_json(raw))
+
+
+@cache
+def get_payments() -> Payments | None:
+    """Stripe, with the secret key and webhook signing secret you put in SSM by hand (README). Until the
+    key is there, ticket sales still take reservations and door sales but not card payments."""
+    name = os.environ.get("STRIPE_SECRET_PARAM")
+    if not name:
+        return None
+    ssm = boto3.client("ssm")
+    try:
+        key = ssm.get_parameter(Name=name, WithDecryption=True)["Parameter"]["Value"]
+    except ssm.exceptions.ParameterNotFound:
+        return None
+    webhook: str | None = None
+    if hook_name := os.environ.get("STRIPE_WEBHOOK_PARAM"):
+        try:
+            webhook = ssm.get_parameter(Name=hook_name, WithDecryption=True)["Parameter"]["Value"]
+        except ssm.exceptions.ParameterNotFound:
+            webhook = None
+    return StripePayments(key, webhook)

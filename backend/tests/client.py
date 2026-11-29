@@ -9,7 +9,7 @@ from places_please.push import Pusher
 from places_please.safety_store import SafetyStore
 from places_please.services.base import Ctx
 from places_please.store import DynamoStore
-from tests.fakes import FakeMailer, FakePush, FakeSignIns
+from tests.fakes import FakeMailer, FakePayments, FakePush, FakeSignIns
 
 
 class Client:
@@ -18,6 +18,7 @@ class Client:
     def __init__(self, store: DynamoStore, mailer: FakeMailer, push: FakePush | None = None) -> None:
         self.photos = MemoryPhotos()
         self.sign_ins = FakeSignIns()
+        self.payments = FakePayments()
         self.ctx = Ctx(
             store=store,
             mailer=mailer,
@@ -26,6 +27,7 @@ class Client:
             push=Pusher([push] if push else []),
             safety=SafetyStore("places-please-safety", store.db),
             sign_ins=self.sign_ins,
+            payments=self.payments,
         )
         self.handler = Mangum(create_app(self.ctx), lifespan="off")
 

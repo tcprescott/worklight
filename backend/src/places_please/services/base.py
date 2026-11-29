@@ -10,6 +10,7 @@ from places_please import keys
 from places_please.ids import new_id, now_iso
 from places_please.mailer import Mailer
 from places_please.models import Membership, Show, ShowRole, User
+from places_please.payments import Payments
 from places_please.photos import PhotoStore
 from places_please.push import Pusher
 from places_please.roles import ShowAction, can_on_show
@@ -63,6 +64,8 @@ class Ctx:
     safety: SafetyStore | None = None
     # The person's Cognito users, deleted with their account. None where a function isn't granted it.
     sign_ins: SignIns | None = None
+    # Card payments for ticket sales (Stripe Connect). None until the deployment has a Stripe key.
+    payments: Payments | None = None
 
     def link(self, path: str) -> str:
         return f"{self.app_url.rstrip('/')}{path}"

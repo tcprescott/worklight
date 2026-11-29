@@ -117,6 +117,9 @@ the copy. The website doesn't save one. See `web/src/lib/offline.ts`.
 `npm run native:assets` regenerates the app icons and splash screens from `web/public/brand/`. Building, signing,
 versions and the store checklist are in [docs/mobile.md](docs/mobile.md).
 
+Ticket sales (optional, per company) take card payments through Stripe Connect once the Stripe keys are in
+SSM; until then they take reservations and door sales. Setup, fees and refunds: [docs/tickets.md](docs/tickets.md).
+
 ## Deploy
 
 The CDK CLI runs through `npx`; the stack itself is Python. Synth bundles the backend with uv (arm64 wheels), so
