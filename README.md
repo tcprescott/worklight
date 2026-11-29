@@ -86,6 +86,13 @@ from `VITE_SITE_URL`, and the stack publishes the files iOS and Android check on
 developer portal. Google sign-in in the apps opens the system browser and returns through the app's own
 `placesplease://auth/callback`, which the stack registers with Cognito.
 
+The iOS app also offers Sign in with Apple (App Store guideline 4.8). Apple's own sheet returns a signed identity
+token, which the sign-in Lambda checks (Apple's signature, the app's bundle ID, the email, and a one-time nonce)
+before signing in that email, the same account a magic link would. It needs no secret or extra AWS cost, only the
+Sign in with Apple capability on the App ID. People who pick Hide My Email get an `@privaterelay.appleid.com`
+address as their account; for invites and reminders to reach it, register the SES sending domain (or `fromEmail`)
+under Sign in with Apple for Email Communication in the developer portal.
+
 `npm run native:assets` regenerates the app icons and splash screens from `web/public/brand/`.
 
 ## Deploy

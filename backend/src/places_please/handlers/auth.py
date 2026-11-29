@@ -14,11 +14,17 @@ so every sign-in starts with a no-op challenge:
   Open an invite link (one tap, signs in the invited address):
     InitiateAuth(CUSTOM_AUTH)                      -> challenge 1, nothing sent
     Respond(token, { mode: "invite" })             -> verify checks the invite is live, tokens issued
+
+  Sign in with Apple (iOS app, after Apple's own sheet):
+    InitiateAuth(CUSTOM_AUTH)                      -> challenge 1, nothing sent
+    Respond(identityToken, { mode: "apple", nonce }) -> verify checks Apple's token, tokens issued
 """
 
+import os
 from functools import cache
 from typing import Any
 
+from places_please.apple_sign_in import verify_apple_token
 from places_please.config import get_app_url, require_env
 from places_please.magic_link import MagicLinkDeps, redeem_magic_link, request_magic_link
 from places_please.mailer import SesMailer
@@ -89,5 +95,10 @@ def verify_auth_challenge(event: Event, _context: Any) -> Event:
         elif mode == "invite":
             # The invite stays usable until it's accepted, like a long-lived magic link for one address.
             correct = invite_sign_in_ok(_store(), email, answer)
+        elif mode == "apple" and (audience := os.environ.get("APPLE_AUDIENCE")):
+            nonce = metadata.get("nonce")
+            correct = isinstance(nonce, str) and verify_apple_token(
+                answer, email=email, nonce=nonce, audience=audience
+            )
     event.setdefault("response", {})["answerCorrect"] = correct
     return event
