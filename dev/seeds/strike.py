@@ -1,9 +1,8 @@
 """The strike checklist (after wardrobe, which adds return tasks)."""
 
-from places_please.models import (
-    StrikeTemplateTask,
-    User,
-)
+from places_please.models import User
+from places_please.records import strike as strike_records
+from places_please.records.strike import StrikeTemplateTask
 from places_please.services import schedule, strike
 from places_please.services.base import Ctx
 
@@ -26,7 +25,8 @@ STRIKE_TEMPLATE = [
 
 def seed(ctx: Ctx, director: User, users: dict[str, User]) -> None:
     """The company strike list, and Midsummer's strike call the day after closing, partly assigned."""
-    ctx.store.replace_strike_template(
+    strike_records.replace_template(
+        ctx.store,
         "maplewood",
         [
             StrikeTemplateTask(task_id=f"tpl{i}", theater_id="maplewood", area=a, text=t, order=i)
@@ -45,7 +45,7 @@ def seed(ctx: Ctx, director: User, users: dict[str, User]) -> None:
         "midsummer",
         schedule.PublishBody.model_validate({"from": "2026-12-07", "to": "2026-12-07"}),
     )
-    tasks = ctx.store.list_strike_tasks("midsummer")
+    tasks = strike_records.list_tasks(ctx.store, "midsummer")
     who = {
         0: ["Sam Whitfield", "Ana Ruiz"],
         1: ["Sam Whitfield"],

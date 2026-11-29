@@ -2,7 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 
-from places_please.models import StrikeTask, User
+from places_please.models import User
+from places_please.records.strike import StrikeTask
 from places_please.rest import UserDep
 from places_please.services import strike
 from places_please.services.base import Ctx
