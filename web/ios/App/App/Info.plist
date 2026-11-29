@@ -84,6 +84,8 @@
 	<string>Add to calendar puts your rehearsal calls in your calendar. Places, Please doesn't read your other events.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>Add to calendar puts your rehearsal calls in your calendar.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The box office uses the camera to scan ticket QR codes at the door.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID unlocks Places, Please when you turn on app lock.</string>
 </dict>

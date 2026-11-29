@@ -54,4 +54,7 @@
     <!-- Add to calendar (lib/nativeCalendar.ts): Android has no add-only permission, so it asks for both. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- Box office ticket scanning (features/tickets/Scanner.tsx). Not required, so phones without one still install. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

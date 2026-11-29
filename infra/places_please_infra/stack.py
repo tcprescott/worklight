@@ -390,6 +390,21 @@ class PlacesPleaseStack(Stack):
         api_fn.add_environment("SAFETY_TABLE_NAME", safety_table.table_name)
         photo_bucket.grant_read_write(api_fn)
         photo_bucket.grant_delete(api_fn)
+        # Ticket sales (Stripe Connect). You put the secret key and the webhook signing secret here by hand
+        # as SecureStrings (docs/tickets.md); until then reservations and door sales work but card payments
+        # don't. The webhook comes in at /api/public/stripe/webhook.
+        stripe_params = [f"/{self.stack_name}/stripe-secret-key", f"/{self.stack_name}/stripe-webhook-secret"]
+        api_fn.add_environment("STRIPE_SECRET_PARAM", stripe_params[0])
+        api_fn.add_environment("STRIPE_WEBHOOK_PARAM", stripe_params[1])
+        api_fn.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["ssm:GetParameter"],
+                resources=[
+                    self.format_arn(service="ssm", resource="parameter", resource_name=name[1:])
+                    for name in stripe_params
+                ],
+            )
+        )
         pre_sign_up = fn("PreSignUpFunction", "auth.pre_sign_up", sends_email=False)
         define_challenge = fn("DefineAuthChallengeFunction", "auth.define_auth_challenge", sends_email=False)
         create_challenge = fn("CreateAuthChallengeFunction", "auth.create_auth_challenge", sends_email=True)

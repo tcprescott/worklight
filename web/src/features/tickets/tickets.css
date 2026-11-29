@@ -1,0 +1,357 @@
+/* Ticket sales: the public ticket page (design option B), a patron's order, and the box office. */
+
+.tix-public {
+  min-height: 100vh;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  display: flex;
+  flex-direction: column;
+}
+.tix-public-main {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 0 32px;
+  box-sizing: border-box;
+  flex: 1;
+}
+.tix-public-foot {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted-2);
+  padding: 16px;
+}
+.tix-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px 20px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.tix-head h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 400;
+}
+.tix-presents,
+.tix-where {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tix-note,
+.tix-closed {
+  margin: 14px 20px 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.tix-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 20px;
+}
+.tix-section {
+  border: 0;
+  margin: 0;
+  padding: 20px 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.tix-section legend {
+  font-weight: 600;
+  font-size: 15px;
+  padding: 0 0 8px;
+}
+.tix-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tix-date {
+  width: 80px;
+  height: 72px;
+  border-radius: 10px;
+  border: 1px solid var(--rule-input);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.tix-date.is-on {
+  border: 2px solid var(--plum);
+  background: var(--plum-tint);
+  color: var(--plum-dark);
+}
+.tix-date:disabled {
+  background: var(--sand-2);
+  color: var(--muted-2);
+  border-color: var(--rule);
+  cursor: default;
+}
+.tix-date-wd,
+.tix-date-time {
+  font-size: 12px;
+}
+.tix-date-md {
+  font-weight: 600;
+  font-size: 17px;
+}
+.tix-left {
+  margin: 0;
+  font-size: 13px;
+  color: var(--plum-dark);
+}
+.tix-type {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--sand-2);
+}
+.tix-type-name {
+  display: flex;
+  flex-direction: column;
+}
+.tix-qty select {
+  min-width: 72px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.tix-pay {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--rule-input);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.tix-pay.is-on {
+  border: 2px solid var(--plum);
+  background: var(--plum-tint);
+}
+.tix-pay input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--plum);
+}
+.tix-pay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.tix-pay-top {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.tix-pay-hint {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.tix-who {
+  gap: 10px;
+}
+.tix-who input {
+  font-size: 16px;
+}
+.tix-fine {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.tix-order {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tix-order h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+}
+.tix-when {
+  margin: 0;
+  font-weight: 600;
+}
+.tix-qr {
+  margin: 4px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.tix-qr img {
+  width: 220px;
+  height: 220px;
+  image-rendering: pixelated;
+  background: #fff;
+}
+.tix-qr figcaption {
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: center;
+}
+.tix-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tix-lines li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--sand-2);
+}
+.tix-total {
+  font-weight: 600;
+}
+
+/* ---- box office ---- */
+
+.tix-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tix-link {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.tix-perfs,
+.tix-orders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tix-perf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+}
+.tix-perf-main {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.tix-perf-main:focus-visible {
+  outline: 2px solid var(--plum);
+}
+.tix-perf-counts {
+  font-size: 14px;
+  color: var(--muted);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tix-door-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tix-order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.tix-order-row.is-dead {
+  opacity: 0.6;
+}
+.tix-order-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tix-order-act {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.tix-order-act .btn {
+  min-height: 44px;
+}
+.tix-scanner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--stage);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.tix-scanner video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tix-scanner-frame {
+  position: absolute;
+  inset: 18%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+}
+.tix-scanned {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+.tix-count {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+}
+.tix-type-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  align-items: center;
+}
+.tix-type-row {
+  display: contents;
+}
+@media (max-width: 560px) {
+  .tix-type-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tix-type-grid > .small.muted:nth-child(n + 3),
+  .tix-type-grid > span:empty {
+    display: none;
+  }
+}
+
+.tix-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
