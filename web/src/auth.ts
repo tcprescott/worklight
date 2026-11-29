@@ -1,4 +1,6 @@
+import { KeychainAccess, SecureStorage } from "@aparajita/capacitor-secure-storage";
 import { getConfig } from "./config";
+import { isNative, siteUrl } from "./lib/native";
 
 interface Session {
   idToken: string;
@@ -10,9 +12,43 @@ interface Session {
 const SESSION_KEY = "places-please.session";
 const PKCE_KEY = "places-please.pkce";
 
+// Where the session lives. The website keeps it in localStorage, as it always has. The iOS and Android apps
+// keep it in the iOS Keychain or Android Keystore: encrypted, out of the WebView, and not cleared when the
+// phone runs short of space (iOS may clear a WebView's localStorage). On iOS it stays on this device: it isn't
+// synced to iCloud or restored onto a new phone from a backup. That storage is asynchronous, so the apps read
+// it once at start-up (restoreSession) and keep a copy here; writes go to both.
+let nativeCopy: string | null = null;
+
+/** Loads the saved session in the apps. Call once before the first render; does nothing on the web. */
+export async function restoreSession(): Promise<void> {
+  if (!isNative()) return;
+  await SecureStorage.setDefaultKeychainAccess(KeychainAccess.whenUnlockedThisDeviceOnly);
+  try {
+    nativeCopy = await SecureStorage.getItem(SESSION_KEY);
+  } catch {
+    // Unreadable (for example after the phone's passcode was removed): start signed out.
+    nativeCopy = null;
+  }
+}
+
+function readStored(): string | null {
+  return isNative() ? nativeCopy : localStorage.getItem(SESSION_KEY);
+}
+
+function writeStored(value: string | null) {
+  if (isNative()) {
+    nativeCopy = value;
+    void (value === null ? SecureStorage.removeItem(SESSION_KEY) : SecureStorage.setItem(SESSION_KEY, value)).catch(() => undefined);
+  } else if (value === null) {
+    localStorage.removeItem(SESSION_KEY);
+  } else {
+    localStorage.setItem(SESSION_KEY, value);
+  }
+}
+
 function readSession(): Session | undefined {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = readStored();
     return raw ? (JSON.parse(raw) as Session) : undefined;
   } catch {
     return undefined;
@@ -21,11 +57,11 @@ function readSession(): Session | undefined {
 
 function saveSession(idToken: string, refreshToken: string, expiresInSeconds: number) {
   const session: Session = { idToken, refreshToken, expiresAt: Date.now() + expiresInSeconds * 1000 };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  writeStored(JSON.stringify(session));
 }
 
 export function signOut() {
-  localStorage.removeItem(SESSION_KEY);
+  writeStored(null);
 }
 
 export function isSignedIn(): boolean {
@@ -97,7 +133,7 @@ async function startCustomAuth(email: string): Promise<ChallengeResponse> {
 const devToken = (email: string) => `dev.${btoa(email).replace(/=+$/, "")}`;
 
 async function devPost<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`/api/dev/${path}`, {
+  const res = await fetch(siteUrl(`/api/dev/${path}`), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),

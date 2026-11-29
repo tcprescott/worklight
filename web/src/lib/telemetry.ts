@@ -9,6 +9,7 @@
  * people typed.
  */
 import { getIdToken } from "../auth";
+import { siteUrl } from "./native";
 import type { Me } from "../types";
 
 type PropValue = string | number | boolean;
@@ -98,7 +99,7 @@ async function flush() {
     const token = await getIdToken();
     if (!token) return;
     // keepalive lets the request finish when the tab is closing.
-    await fetch("/api/events", {
+    await fetch(siteUrl("/api/events"), {
       method: "POST",
       keepalive: true,
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },

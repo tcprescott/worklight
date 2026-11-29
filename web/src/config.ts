@@ -1,3 +1,5 @@
+import { siteUrl } from "./lib/native";
+
 export interface AppConfig {
   region: string;
   userPoolId: string;
@@ -13,7 +15,7 @@ let config: AppConfig | undefined;
 
 /** Written by the CDK deploy next to index.html, so one build works for any stack. */
 export async function loadConfig(): Promise<AppConfig> {
-  const res = await fetch("/config.json", { cache: "no-store" });
+  const res = await fetch(siteUrl("/config.json"), { cache: "no-store" });
   if (!res.ok) throw new Error("Missing /config.json. Deploy the stack, or copy public/config.example.json for local dev.");
   config = (await res.json()) as AppConfig;
   return config;
