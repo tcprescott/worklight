@@ -3,5 +3,6 @@
   "userPoolId": "us-east-1_XXXXXXXXX",
   "userPoolClientId": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
   "hostedUiUrl": null,
-  "googleEnabled": false
+  "googleEnabled": false,
+  "facebookEnabled": false
 }

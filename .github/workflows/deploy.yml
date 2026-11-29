@@ -58,6 +58,8 @@ jobs:
           COGNITO_DOMAIN_PREFIX: ${{ vars.COGNITO_DOMAIN_PREFIX }}
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET_NAME: ${{ vars.GOOGLE_CLIENT_SECRET_NAME }}
+          FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
+          FACEBOOK_APP_SECRET_NAME: ${{ vars.FACEBOOK_APP_SECRET_NAME }}
           ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
           MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '5' }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
@@ -71,6 +73,8 @@ jobs:
           -c cognitoDomainPrefix="$COGNITO_DOMAIN_PREFIX"
           -c googleClientId="$GOOGLE_CLIENT_ID"
           -c googleClientSecretName="$GOOGLE_CLIENT_SECRET_NAME"
+          -c facebookAppId="$FACEBOOK_APP_ID"
+          -c facebookAppSecretName="$FACEBOOK_APP_SECRET_NAME"
           -c alertEmail="$ALERT_EMAIL"
           -c monthlyBudgetUsd="$MONTHLY_BUDGET_USD"
           -c appleTeamId="$APPLE_TEAM_ID"

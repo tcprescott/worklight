@@ -9,6 +9,8 @@
     "cognitoDomainPrefix": "",
     "googleClientId": "",
     "googleClientSecretName": "",
+    "facebookAppId": "",
+    "facebookAppSecretName": "",
     "alertEmail": "",
     "monthlyBudgetUsd": 5,
     "appleTeamId": "",

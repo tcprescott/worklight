@@ -40,8 +40,8 @@ APP_ORIGINS = ("capacitor://localhost", "https://localhost")
 APP_ID = "com.tcprescott.placesplease"
 # Site paths that open the app when it's installed (Universal Links / App Links): sign-in links.
 APP_LINK_PATHS = ("/auth/*",)
-# Where Google sign-in returns to in the apps (their URL scheme; see web/src/auth.ts).
-APP_GOOGLE_REDIRECT = "placesplease://auth/callback"
+# Where Google and Facebook sign-in return to in the apps (their URL scheme; see web/src/auth.ts).
+APP_OAUTH_REDIRECT = "placesplease://auth/callback"
 
 
 @dataclass(frozen=True)
@@ -52,6 +52,14 @@ class GoogleSignIn:
 
 
 @dataclass(frozen=True)
+class FacebookSignIn:
+    # The Meta app's App ID.
+    app_id: str
+    # The App Secret lives in Secrets Manager under this name.
+    app_secret_name: str
+
+
+@dataclass(frozen=True)
 class Settings:
     # Address every email is sent from. Must be verified in SES (or sit on ses_domain).
     from_email: str
@@ -59,9 +67,10 @@ class Settings:
     ses_domain: str | None = None
     # Public URL once a custom domain exists. Defaults to the CloudFront URL.
     app_url: str | None = None
-    # Prefix for the Cognito hosted sign-in domain. Required for Google sign-in.
+    # Prefix for the Cognito hosted sign-in domain. Required for Google and Facebook sign-in.
     cognito_domain_prefix: str | None = None
     google: GoogleSignIn | None = None
+    facebook: FacebookSignIn | None = None
     # Gets an email when spend passes 80% of the budget, or is forecast to pass 100%.
     alert_email: str | None = None
     monthly_budget_usd: float = 5
@@ -434,6 +443,27 @@ class PlacesPleaseStack(Stack):
                 ),
             )
             identity_providers.append(cognito.UserPoolClientIdentityProvider.GOOGLE)
+        facebook_provider: cognito.UserPoolIdentityProviderFacebook | None = None
+        if s.facebook:
+            facebook_provider = cognito.UserPoolIdentityProviderFacebook(
+                self,
+                "Facebook",
+                user_pool=user_pool,
+                client_id=s.facebook.app_id,
+                # A {{resolve:secretsmanager}} reference: CloudFormation reads it at deploy time, so the
+                # secret isn't in the template.
+                client_secret=SecretValue.secrets_manager(s.facebook.app_secret_name).unsafe_unwrap(),
+                scopes=["public_profile", "email"],
+                # Facebook has no "email verified" flag. It only shares addresses its users have confirmed,
+                # and the pre-sign-up trigger marks the email verified, so Facebook users sign in to the same
+                # account as a magic link to that address.
+                attribute_mapping=cognito.AttributeMapping(
+                    email=cognito.ProviderAttribute.FACEBOOK_EMAIL,
+                    given_name=cognito.ProviderAttribute.FACEBOOK_FIRST_NAME,
+                    family_name=cognito.ProviderAttribute.FACEBOOK_LAST_NAME,
+                ),
+            )
+            identity_providers.append(cognito.UserPoolClientIdentityProvider.FACEBOOK)
 
         hosted_ui = (
             user_pool.add_domain(
@@ -442,8 +472,8 @@ class PlacesPleaseStack(Stack):
             if s.cognito_domain_prefix
             else None
         )
-        if s.google and not hosted_ui:
-            raise ValueError("Google sign-in needs cognito_domain_prefix for the hosted sign-in page")
+        if (s.google or s.facebook) and not hosted_ui:
+            raise ValueError("Google and Facebook sign-in need cognito_domain_prefix for the hosted page")
 
         client = user_pool.add_client(
             "WebClient",
@@ -459,18 +489,19 @@ class PlacesPleaseStack(Stack):
                 callback_urls=[
                     f"{app_url}/auth/callback",
                     "http://localhost:5173/auth/callback",
-                    # The iOS and Android apps: Google hands back to the app through its own URL scheme (iOS
-                    # won't reliably open a universal link reached by a redirect). PKCE keeps the code useless
-                    # to any other app claiming the scheme.
-                    APP_GOOGLE_REDIRECT,
+                    # The iOS and Android apps: Google and Facebook hand back to the app through its own URL
+                    # scheme (iOS won't reliably open a universal link reached by a redirect). PKCE keeps the
+                    # code useless to any other app claiming the scheme.
+                    APP_OAUTH_REDIRECT,
                 ],
                 logout_urls=[f"{app_url}/", "http://localhost:5173/"],
             )
             if hosted_ui
             else None,
         )
-        if google_provider:
-            client.node.add_dependency(google_provider)
+        for provider in (google_provider, facebook_provider):
+            if provider:
+                client.node.add_dependency(provider)
 
         # ---- API routes -------------------------------------------------------------------------
 
@@ -549,6 +580,7 @@ class PlacesPleaseStack(Stack):
                             "userPoolClientId": client.user_pool_client_id,
                             "hostedUiUrl": hosted_ui.base_url() if hosted_ui else None,
                             "googleEnabled": bool(s.google),
+                            "facebookEnabled": bool(s.facebook),
                         },
                     ),
                 ],

@@ -7,6 +7,7 @@ from aws_cdk.assertions import Match, Template
 from places_please_infra.stack import (
     APP_ID,
     APP_ORIGINS,
+    FacebookSignIn,
     GoogleSignIn,
     PlacesPleaseStack,
     Settings,
@@ -146,6 +147,32 @@ def test_only_adds_google_ses_and_the_budget_when_configured(template: Template)
 def test_requires_a_hosted_sign_in_domain_for_google() -> None:
     with pytest.raises(ValueError, match="cognito_domain_prefix"):
         synth(google=GoogleSignIn("x", "y"))
+    with pytest.raises(ValueError, match="cognito_domain_prefix"):
+        synth(facebook=FacebookSignIn("x", "y"))
+
+
+def test_adds_facebook_sign_in_with_its_secret_resolved_at_deploy() -> None:
+    facebook = FacebookSignIn("1234", "places-please/fb")
+    fb = synth(cognito_domain_prefix="places-please-test", facebook=facebook)
+    fb.has_resource_properties(
+        "AWS::Cognito::UserPoolIdentityProvider",
+        {
+            "ProviderName": "Facebook",
+            "ProviderType": "Facebook",
+            "ProviderDetails": Match.object_like(
+                {
+                    "client_id": "1234",
+                    "authorize_scopes": "public_profile,email",
+                    "client_secret": Match.string_like_regexp(r"resolve:secretsmanager:places-please/fb"),
+                }
+            ),
+            "AttributeMapping": Match.object_like({"email": "email"}),
+        },
+    )
+    fb.has_resource_properties(
+        "AWS::Cognito::UserPoolClient",
+        {"SupportedIdentityProviders": Match.array_with(["Facebook"])},
+    )
 
 
 def test_app_routes_load_the_shell_without_hiding_api_errors(template: Template) -> None:
