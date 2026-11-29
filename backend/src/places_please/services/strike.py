@@ -8,7 +8,9 @@ from typing import Annotated
 from pydantic import Field
 
 from places_please.ids import new_id, now_iso
-from places_please.models import CallContent, Model, Show, StrikeTask, StrikeTemplateTask, User
+from places_please.models import CallContent, Model, Show, User
+from places_please.records import strike as strike_records
+from places_please.records.strike import StrikeTask, StrikeTemplateTask
 from places_please.services.base import (
     Ctx,
     Forbidden,
@@ -126,7 +128,7 @@ def get_checklist(ctx: Ctx, user: User, show_id: str) -> StrikeChecklist:
         unassigned_count=sum(1 for t in visible if not t.assignee_ids),
         calls=calls,
         can_edit=editable,
-        template_available=editable and bool(ctx.store.list_strike_template(access.show.theater_id)),
+        template_available=editable and bool(strike_records.list_template(ctx.store, access.show.theater_id)),
     )
 
 
@@ -149,7 +151,7 @@ class AddTaskBody(Model):
 
 def add_task(ctx: Ctx, user: User, show_id: str, body: AddTaskBody) -> StrikeTask:
     editable_show(ctx, show_id, user, "strike:edit")
-    tasks = ctx.store.list_strike_tasks(show_id)
+    tasks = strike_records.list_tasks(ctx.store, show_id)
     if len(tasks) >= 300:
         raise Invalid("A strike checklist can have at most 300 tasks")
     # A new task goes at the end of its area (or starts a new area at the bottom).
@@ -159,7 +161,7 @@ def add_task(ctx: Ctx, user: User, show_id: str, body: AddTaskBody) -> StrikeTas
         # Make room by pushing everything after it down one.
         later = [t.model_copy(update={"order": t.order + 1}) for t in tasks if t.order >= order]
         if later:
-            ctx.store.put_strike_tasks(later)
+            ctx.store.put(*later)
     stamp = now_iso()
     task = StrikeTask(
         task_id=new_id(),
@@ -172,7 +174,7 @@ def add_task(ctx: Ctx, user: User, show_id: str, body: AddTaskBody) -> StrikeTas
         created_at=stamp,
         updated_at=stamp,
     )
-    ctx.store.put_strike_task(task)
+    ctx.store.put(task)
     return task
 
 
@@ -186,7 +188,7 @@ class UpdateTaskBody(Model):
 
 
 def _find(ctx: Ctx, show_id: str, task_id: str) -> StrikeTask:
-    task = next((t for t in ctx.store.list_strike_tasks(show_id) if t.task_id == task_id), None)
+    task = next((t for t in strike_records.list_tasks(ctx.store, show_id) if t.task_id == task_id), None)
     if not task:
         raise NotFound("Task not found")
     return task
@@ -215,7 +217,7 @@ def update_task(ctx: Ctx, user: User, show_id: str, task_id: str, body: UpdateTa
         update["done_at"] = None
         update["done_by"] = None
     updated = task.model_copy(update=update)
-    ctx.store.put_strike_task(updated)
+    ctx.store.put(updated)
     if updated.return_key and body.done is True and not task.done_at:
         from places_please.services.wardrobe import mark_group_returned
 
@@ -226,13 +228,13 @@ def update_task(ctx: Ctx, user: User, show_id: str, task_id: str, body: UpdateTa
 def delete_task(ctx: Ctx, user: User, show_id: str, task_id: str) -> None:
     editable_show(ctx, show_id, user, "strike:edit")
     _find(ctx, show_id, task_id)
-    ctx.store.delete_strike_task(show_id, task_id)
+    ctx.store.delete(strike_records.task_key(show_id, task_id))
 
 
 def copy_template_into(ctx: Ctx, show: Show) -> int:
     """Adds the company template's tasks to the end of the show's checklist. Returns how many."""
-    template = ctx.store.list_strike_template(show.theater_id)
-    start = max((t.order for t in ctx.store.list_strike_tasks(show.show_id)), default=0)
+    template = strike_records.list_template(ctx.store, show.theater_id)
+    start = max((t.order for t in strike_records.list_tasks(ctx.store, show.show_id)), default=0)
     stamp = now_iso()
     tasks = [
         StrikeTask(
@@ -246,7 +248,7 @@ def copy_template_into(ctx: Ctx, show: Show) -> int:
         )
         for i, t in enumerate(template)
     ]
-    ctx.store.put_strike_tasks(tasks)
+    ctx.store.put(*tasks)
     return len(tasks)
 
 
@@ -260,7 +262,7 @@ def copy_template(ctx: Ctx, user: User, show_id: str) -> StrikeChecklist:
 def start_checklist_if_empty(ctx: Ctx, show: Show) -> None:
     """When a show gets its first strike call, its checklist starts as a copy of the company template,
     plus a task for each lender the show's costumes and props go back to."""
-    if not ctx.store.list_strike_tasks(show.show_id):
+    if not strike_records.list_tasks(ctx.store, show.show_id):
         copy_template_into(ctx, show)
     from places_please.services.wardrobe import sync_return_tasks
 
@@ -285,14 +287,15 @@ class PutTemplateBody(Model):
 
 def get_template(ctx: Ctx, user: User, theater_id: str) -> StrikeTemplate:
     admin_theater(ctx, user, theater_id)
-    lines = ctx.store.list_strike_template(theater_id)
+    lines = strike_records.list_template(ctx.store, theater_id)
     return StrikeTemplate(tasks=[TemplateLine(area=t.area, text=t.text) for t in lines])
 
 
 def put_template(ctx: Ctx, user: User, theater_id: str, body: PutTemplateBody) -> StrikeTemplate:
     """Replaces the whole template. Shows that already copied it keep their own lists."""
     admin_theater(ctx, user, theater_id)
-    ctx.store.replace_strike_template(
+    strike_records.replace_template(
+        ctx.store,
         theater_id,
         [
             StrikeTemplateTask(task_id=new_id(), theater_id=theater_id, area=t.area, text=t.text, order=i + 1)

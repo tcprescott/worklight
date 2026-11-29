@@ -1,0 +1,466 @@
+/* Blocking: a scene as a list of beats, each with a small top-down stage picture. */
+
+:root {
+  --bk-floor: #efe7da;
+  --bk-floor-line: #d6cbb9;
+  --bk-warn-bg: #fdf1d6;
+  --bk-warn-text: #6e4a00;
+  --bk-done-bg: #e3efe3;
+  --bk-done-text: #2f6b3a;
+}
+
+.bk-page {
+  max-width: 760px;
+}
+.bk-actor {
+  padding-bottom: 24px;
+}
+.bk-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.bk-actor .bk-head {
+  margin-bottom: 0;
+}
+.bk-lede {
+  margin: 0;
+  max-width: 62ch;
+}
+.bk-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.85;
+}
+.bk-filter {
+  margin: 12px 16px 0;
+}
+.bk-page .bk-filter {
+  margin: 0 0 12px;
+}
+
+/* Scenes */
+.bk-scenes,
+.bk-beats,
+.bk-mine,
+.bk-suggestions {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.bk-actor .bk-scenes,
+.bk-actor .bk-beats,
+.bk-actor .bk-mine,
+.bk-actor .bk-suggestions {
+  margin-top: 12px;
+}
+.bk-mine,
+.bk-suggestions {
+  margin-top: 18px;
+}
+.bk-suggestions {
+  margin-top: 0;
+  margin-bottom: 18px;
+  border-top-color: var(--plum);
+}
+.bk-scene {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+}
+.bk-scene:last-child {
+  border-bottom: none;
+}
+.bk-scene:hover {
+  background: var(--sand-2);
+}
+.bk-scene-num {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bk-scene-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bk-scene-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.bk-tag {
+  display: inline-block;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--sand);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.bk-tag-warn {
+  background: var(--bk-warn-bg);
+  color: var(--bk-warn-text);
+}
+.bk-tag-plum {
+  background: var(--plum-tint);
+  color: var(--plum);
+}
+.bk-tag-done {
+  background: var(--bk-done-bg);
+  color: var(--bk-done-text);
+}
+
+.bk-sec {
+  padding: 5px 14px 3px;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--sand-2);
+  border-bottom: 1px solid var(--rule);
+}
+.bk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.bk-legend i,
+.bk-chip i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.bk-legend-mine {
+  font-weight: 600;
+}
+
+/* Beats */
+.bk-beat {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 168px;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.bk-beat-flag {
+  background: linear-gradient(90deg, var(--bk-warn-bg), transparent 40%);
+}
+.bk-pg {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.bk-pg small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.bk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.bk-cue {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.bk-text,
+.bk-mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px;
+}
+.bk-old {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bk-thumb {
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bk-floor);
+  cursor: zoom-in;
+}
+.bk-thumb:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
+.bk-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+}
+.bk-stage text {
+  font-family: var(--cond);
+}
+.bk-dot {
+  fill: #fff;
+  font-size: 5.6px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.bk-dot-sm {
+  font-size: 8.5px;
+}
+.bk-area {
+  fill: var(--muted);
+  font-size: 5px;
+}
+.bk-house {
+  fill: var(--muted);
+  font-size: 6px;
+  letter-spacing: 0.1em;
+}
+.bk-piece {
+  fill: var(--muted);
+  font-size: 6px;
+  font-family: var(--sans);
+  pointer-events: none;
+}
+.bk-stage-edit .bk-grab {
+  cursor: grab;
+}
+.bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+}
+.bk-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  color: var(--plum);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.bk-add:hover {
+  background: var(--plum-tint);
+}
+.bk-empty {
+  padding: 14px;
+  color: var(--muted);
+}
+.bk-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.bk-photos img {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+  display: block;
+}
+.bk-photo {
+  position: relative;
+}
+.bk-photo button,
+.bk-chip-piece button {
+  border: none;
+  background: none;
+  padding: 0 0 0 4px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+}
+.bk-photo button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* Personal notes */
+.bk-note {
+  margin-top: 4px;
+  padding: 7px 9px;
+  background: var(--plum-tint);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.bk-mine > .bk-note {
+  margin: 10px 14px 0;
+}
+.bk-note-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--plum);
+}
+.bk-note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+.bk-mine > .bk-note-form {
+  margin: 10px 14px 0;
+}
+.bk-note-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.bk-note-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.bk-page-field input {
+  width: 70px;
+}
+.bk-foot {
+  margin: 0;
+  padding: 10px 14px 12px;
+}
+.bk-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.bk-suggestion:last-child {
+  border-bottom: none;
+}
+
+/* Enlarged picture */
+.bk-zoom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bk-zoom .bk-stage {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+/* Editor */
+.bk-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bk-editor-where {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 10px;
+}
+.bk-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.bk-editor-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bk-editor-stage .bk-stage {
+  max-width: 560px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.bk-palette,
+.bk-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.bk-chip {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.bk-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--sand-2);
+  font-weight: 500;
+}
+.bk-chip[aria-pressed="false"] i {
+  opacity: 0.45;
+}
+.bk-chip-piece {
+  cursor: default;
+  background: var(--sand-2);
+}
+.bk-pieces .input {
+  width: 180px;
+  max-width: 100%;
+}
+.bk-editor-actions {
+  flex-wrap: wrap;
+}
+.bk-editor-more {
+  display: flex;
+  gap: 6px;
+  margin-right: auto;
+}
+
+@media (max-width: 520px) {
+  .bk-beat {
+    grid-template-columns: 34px minmax(0, 1fr) 124px;
+    gap: 8px;
+  }
+  .bk-editor-where {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}

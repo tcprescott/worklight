@@ -1,5 +1,7 @@
 """Single-table key layout. See the spec's data model section.
 
+The core rows are listed here. A feature's own rows are listed in its file under records/.
+
 THEATER#<id>   META              theater
 THEATER#<id>   SHOW#<showId>     show                (GSI1: SHOWS#ACTIVE / SHOW#<showId> until archived)
 THEATER#<id>   ADMIN#<userId>    theater admin       (GSI1: USER#<userId> / THEATER#<id>)
@@ -13,12 +15,15 @@ SHOW#<showId>  CALL#<date>#<callId>       a rehearsal call (working copy + publi
 SHOW#<showId>  CHECKIN#<date>#<userId>    tech week and performance attendance
 SHOW#<showId>  NOTICE#<noticeId>          callboard notice
 SHOW#<showId>  READ#<noticeId>#<userId>   who has read a notice
-SHOW#<showId>  STRIKE#<taskId>            strike checklist task
 SHOW#<showId>  NOTESET#<setId>            line notes from one run
 SHOW#<showId>  LINENOTE#<setId>#<noteId>  one line note for one actor
 SHOW#<showId>  NOTEREAD#<setId>#<userId>  when an actor opened their notes from a set
 SHOW#<showId>  ITEM#<itemId>              costume or prop the show needs
 SHOW#<showId>  NEEDS#<userId>             a person's costume needs and idea pictures for the show
+SHOW#<showId>  BEAT#<beatId>              one beat of blocking in a scene
+SHOW#<showId>  BEATSEEN#<userId>#<sceneId>  when a person last opened a scene's blocking
+SHOW#<showId>  MYBLOCK#<userId>#<noteId>  a person's own blocking note (private unless sent to staff)
+SHOW#<showId>  MYNOTE#<userId>#<noteId>   a person's own line or rehearsal note (private)
 SHOW#<showId>  DEPTS                      the show's departments, in report order
 SHOW#<showId>  DEPTNOTE#<noteId>          one note for one department (from a report or a meeting)
 SHOW#<showId>  REPORT#<reportId>          a stage manager's rehearsal or performance report
@@ -32,7 +37,6 @@ INVITE#<token> META              pending invite (TTL)
 MAGIC#<email>  META              pending magic-link code hash (TTL)
 FEED#<token>   META              calendar feed token -> userId
 THEATER#<id>   APIKEY#<keyId>    API key (no secret)
-THEATER#<id>   STRIKE#<taskId>   company strike template task
 USER#<id>      APIKEY#<keyId>    app signed in as this person (no secret)
 APIKEY#<hash>  META              secret hash -> theaterId or userId, keyId
 OAUTHCLIENT#<id>  META            app that registered to sign people in
@@ -62,7 +66,6 @@ CHECKIN_PREFIX = "CHECKIN#"
 NOTICE_PREFIX = "NOTICE#"
 APIKEY_PREFIX = "APIKEY#"
 READ_PREFIX = "READ#"
-STRIKE_PREFIX = "STRIKE#"
 NOTESET_PREFIX = "NOTESET#"
 LINENOTE_PREFIX = "LINENOTE#"
 NOTEREAD_PREFIX = "NOTEREAD#"
@@ -158,10 +161,6 @@ def notice_read(show_id: str, notice_id: str, user_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"READ#{notice_id}#{user_id}"}
 
 
-def strike_task(show_id: str, task_id: str) -> Key:
-    return {"PK": f"SHOW#{show_id}", "SK": f"STRIKE#{task_id}"}
-
-
 def line_note_set(show_id: str, set_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"NOTESET#{set_id}"}
 
@@ -172,10 +171,6 @@ def line_note(show_id: str, set_id: str, note_id: str) -> Key:
 
 def line_note_read(show_id: str, set_id: str, user_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"NOTEREAD#{set_id}#{user_id}"}
-
-
-def strike_template_task(theater_id: str, task_id: str) -> Key:
-    return {"PK": f"THEATER#{theater_id}", "SK": f"STRIKE#{task_id}"}
 
 
 def show_item(show_id: str, item_id: str) -> Key:
@@ -270,6 +265,30 @@ def primary(key: Key) -> Key:
 
 def push_device(user_id: str, device_id: str) -> Key:
     return {"PK": f"USER#{user_id}", "SK": f"DEVICE#{device_id}"}
+
+
+# ---- blocking and the personal notebook ----
+
+BEAT_PREFIX = "BEAT#"
+BEATSEEN_PREFIX = "BEATSEEN#"
+MYBLOCK_PREFIX = "MYBLOCK#"
+MYNOTE_PREFIX = "MYNOTE#"
+
+
+def blocking_beat(show_id: str, beat_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{BEAT_PREFIX}{beat_id}"}
+
+
+def blocking_seen(show_id: str, user_id: str, scene_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{BEATSEEN_PREFIX}{user_id}#{scene_id}"}
+
+
+def my_blocking_note(show_id: str, user_id: str, note_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{MYBLOCK_PREFIX}{user_id}#{note_id}"}
+
+
+def personal_note(show_id: str, user_id: str, note_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"{MYNOTE_PREFIX}{user_id}#{note_id}"}
 
 
 # ---- Departments and reports -------------------------------------------------------------------------

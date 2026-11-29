@@ -1,6 +1,6 @@
 """Domain records and API shapes. Fields are camelCase on the wire and in DynamoDB."""
 
-from typing import Any, ClassVar, Literal
+from typing import Annotated, Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
@@ -22,6 +22,12 @@ class Model(BaseModel):
     # Records kept under a show (PK SHOW#<showId>) set the sort key prefix they're stored with, and
     # store.load_show then hands them out with part.of(TheModel): no shared list to add to.
     SHOW_PREFIX: ClassVar[str | None] = None
+    # A record a feature stores with the store's generic get/put/delete/query (see records/): the
+    # "entity" attribute it's written with, and its key.
+    ENTITY: ClassVar[str] = ""
+
+    def db_key(self) -> dict[str, str]:
+        raise NotImplementedError(f"{type(self).__name__} doesn't say where it's stored")
 
     def to_item(self) -> dict[str, object]:
         """The record as stored in DynamoDB (and sent to the browser): camelCase, no empty fields."""
@@ -381,41 +387,6 @@ class CheckIn(Model):
     # Staff tapped "Got it" on the report.
     seen_by: str | None = None
     seen_at: str | None = None
-    updated_at: str
-
-
-# ---- Strike ---------------------------------------------------------------------------------------
-
-
-class StrikeTemplateTask(Model):
-    """One line of a company's standard strike list. Each show starts its checklist from a copy."""
-
-    task_id: str
-    theater_id: str
-    # Grouping on the checklist, e.g. "Set", "Props", "Lights & sound".
-    area: str
-    text: str
-    order: int
-
-
-class StrikeTask(Model):
-    """One job on a show's strike checklist, done by the named people (crew or staff)."""
-
-    SHOW_PREFIX = "STRIKE#"
-
-    task_id: str
-    show_id: str
-    area: str
-    text: str
-    order: int
-    note: str | None = None
-    assignee_ids: list[str] = []
-    done_at: str | None = None
-    done_by: str | None = None
-    # Set on the tasks Places, Please keeps for returning costumes and props: "restock" for company stock, or
-    # "lender:<name>" for everything rented or borrowed from one place. Ticking it off marks those returned.
-    return_key: str | None = None
-    created_at: str
     updated_at: str
 
 
@@ -1024,6 +995,132 @@ class MemberMedical(Model):
     user_id: str
     name: str | None = None
     medical: MedicalNotes | None = None
+
+
+# ---- Blocking ------------------------------------------------------------------------------------
+
+# Positions on the stage diagram are percentages: x 0 = stage right edge ... 100 = stage left edge as the
+# house sees it (left to right on screen), y 0 = upstage ... 100 = downstage, with the house below.
+StageCoord = Annotated[float, Field(ge=0, le=100)]
+
+
+class StageMark(Model):
+    """Where one character stands at the end of a beat."""
+
+    char_id: str
+    x: StageCoord
+    y: StageCoord
+
+
+class StageArrow(Model):
+    """A cross drawn on the diagram, usually from a character's last mark to the new one."""
+
+    char_id: str | None = None
+    x1: StageCoord
+    y1: StageCoord
+    x2: StageCoord
+    y2: StageCoord
+
+
+class StagePiece(Model):
+    """A set piece or furniture on the diagram (a bench, a door), as a labelled box."""
+
+    label: str = Field(min_length=1, max_length=30)
+    x: StageCoord
+    y: StageCoord
+    w: StageCoord
+    h: StageCoord
+
+
+class BlockingBeat(Model):
+    """One moment of movement in a scene: where in the script, the written blocking, and a stage picture.
+
+    The whole company can read it. Only staff change it; a change keeps the text it replaced, so people
+    who looked before see what moved."""
+
+    SHOW_PREFIX = "BEAT#"
+
+    beat_id: str
+    show_id: str
+    scene_id: str
+    order: int
+    # Script page as printed, e.g. "31" or "31a".
+    page: str | None = None
+    # The line it happens on.
+    cue: str | None = None
+    # The blocking in stage shorthand, e.g. "HER X SL to bank, sits".
+    text: str
+    marks: list[StageMark] = []
+    arrows: list[StageArrow] = []
+    pieces: list[StagePiece] = []
+    photo_ids: list[str] = []
+    # Set when the text, cue or stage picture changes after the beat was first written.
+    changed_at: str | None = None
+    changed_by: str | None = None
+    prev_text: str | None = None
+    prev_cue: str | None = None
+    created_by: str
+    created_at: str
+    updated_at: str
+
+
+class BlockingSeen(Model):
+    """When a person last opened one scene's blocking, so changes since then can be flagged."""
+
+    SHOW_PREFIX = "BEATSEEN#"
+
+    show_id: str
+    scene_id: str
+    user_id: str
+    at: str
+
+
+class MyBlockingNote(Model):
+    """A person's own blocking note on a scene (or one beat of it). Private until they send it to staff."""
+
+    SHOW_PREFIX = "MYBLOCK#"
+
+    note_id: str
+    show_id: str
+    user_id: str
+    scene_id: str
+    beat_id: str | None = None
+    page: str | None = None
+    text: str
+    # Sent to stage management as a suggestion; staff then add it to the blocking or set it aside.
+    sent_at: str | None = None
+    handled_at: str | None = None
+    handled_by: str | None = None
+    # "added" or "dismissed".
+    handled_as: str | None = None
+    created_at: str
+    updated_at: str
+
+
+# ---- Personal notebook ---------------------------------------------------------------------------
+
+# A line the person keeps missing, or anything else from rehearsal they want to remember.
+PersonalNoteKind = Literal["line", "rehearsal"]
+
+
+class PersonalNote(Model):
+    """A note a cast or crew member keeps for themselves. Nobody else ever sees it."""
+
+    SHOW_PREFIX = "MYNOTE#"
+
+    note_id: str
+    show_id: str
+    user_id: str
+    # The rehearsal it's from.
+    date: str
+    kind: PersonalNoteKind
+    page: str | None = None
+    scene_id: str | None = None
+    script_text: str | None = None
+    said_text: str | None = None
+    comment: str | None = None
+    created_at: str
+    updated_at: str
 
 
 # ---- Auditions -----------------------------------------------------------------------------------
