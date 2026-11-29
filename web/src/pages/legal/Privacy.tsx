@@ -149,6 +149,15 @@ const SECTIONS: LegalSection[] = [
             you signed in using your browser's local storage.
           </li>
         </ul>
+        <h3>Ticket purchases</h3>
+        <p>
+          If a company sells tickets through Places, Please and you buy or reserve them, with or without an account,
+          we collect your name and email address and the details of your order: the show, performance, tickets and
+          amounts, and whether the tickets were checked in at the door. Card payments are handled by Stripe: you enter
+          your card details with Stripe, and we never see or store your card number. Stripe tells us whether the
+          payment went through. Companies that sell tickets give their payout and identity details to Stripe, not to
+          us.
+        </p>
         <h3>Apps you connect</h3>
         <p>
           You can connect another app, such as Claude, to your account, and company admins can create API keys
@@ -167,6 +176,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <ul>
           <li>To run the service: showing schedules and calls, collecting conflicts, sending invites, sign-in links, reminders and notices, and keeping show records.</li>
+          <li>To process ticket orders: emailing tickets with a QR code for check-in at the door, handling refunds, and preventing fraud.</li>
           <li>To help your production keep people safe: emergency contacts, pickup lists and incident reports.</li>
           <li>To keep Places, Please secure, prevent abuse and fix problems.</li>
           <li>To understand which features are used so we can improve them.</li>
@@ -204,6 +214,7 @@ const SECTIONS: LegalSection[] = [
             Incident reports are seen by the show's stage managers and director, staff given access to them, and the
             company's admins. If you send a report yourself, you see your own report and replies meant for you.
           </li>
+          <li>Ticket orders are shared with the company running the show, which is the seller of the tickets.</li>
           <li>Audition sign-ups are seen only by the show's staff, and by you through the link we email you.</li>
           <li>Company admins can see their company's shows and their records.</li>
         </ul>
@@ -217,6 +228,13 @@ const SECTIONS: LegalSection[] = [
           <li>
             Google Firebase Cloud Messaging and Apple Push Notification service, to deliver notifications to the apps,
             and your browser maker's push service for notifications on the website.
+          </li>
+          <li>
+            Stripe, to process ticket payments and pay companies. Stripe handles your payment details under its own{" "}
+            <a href="https://stripe.com/privacy" target="_blank" rel="noreferrer">
+              privacy policy
+            </a>
+            .
           </li>
           <li>Apple, Google and Facebook, only if you choose to sign in with them.</li>
         </ul>
@@ -285,6 +303,10 @@ const SECTIONS: LegalSection[] = [
             <tr>
               <td>Show records (calls, reports, line notes, attendance)</td>
               <td>As long as the company uses Places, Please</td>
+            </tr>
+            <tr>
+              <td>Ticket orders</td>
+              <td>As long as needed for the company's and our accounting and tax records (usually seven years)</td>
             </tr>
             <tr>
               <td>Unused invitations</td>

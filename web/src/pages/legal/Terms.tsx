@@ -11,7 +11,8 @@ export function Terms() {
         "You must be 13 or older to have an account. Under 18, you need a parent's or guardian's OK.",
         "What you add stays yours. You let us store and show it so the service works.",
         "Apps and scripts may only use Places, Please through our supported API and MCP connections, not by scraping or automating the website or apps.",
-        "It's free for now and provided as is, with no warranties except where the law requires them. It doesn't replace calling emergency services.",
+        "If a company sells tickets here, the company is the seller. Paying online adds a convenience fee shown before you buy, and there's always a fee-free way to get tickets.",
+        "It's free for companies for now and provided as is, with no warranties except where the law requires them. It doesn't replace calling emergency services.",
         "These terms are governed by Iowa law.",
       ]}
       sections={SECTIONS}
@@ -166,7 +167,7 @@ const SECTIONS: LegalSection[] = [
     title: "Other services",
     body: (
       <p>
-        Signing in with Apple, Google or Facebook, notifications delivered through Apple and Google, calendar apps you
+        Payments through Stripe, signing in with Apple, Google or Facebook, notifications delivered through Apple and Google, calendar apps you
         subscribe from, and apps you connect are provided by other companies under their own terms. We aren't
         responsible for them.
       </p>
@@ -177,9 +178,77 @@ const SECTIONS: LegalSection[] = [
     title: "Fees",
     body: (
       <p>
-        Places, Please is free to use for now. We may introduce paid plans or paid features later. If we do, we'll
-        tell you in advance, and we'll never charge you without your agreement.
+        Places, Please is free for companies and their members to use for now. People who pay for tickets online pay
+        a convenience fee, described under Ticket sales. We may introduce paid plans or paid features later. If we
+        do, we'll tell you in advance, and we'll never charge you without your agreement.
       </p>
+    ),
+  },
+  {
+    id: "tickets",
+    title: "Ticket sales",
+    body: (
+      <>
+        <p>
+          A company can choose to sell tickets for its performances through Places, Please. It's optional: a company
+          never has to, and may also sell tickets elsewhere or at the door.
+        </p>
+        <h3>Who you're buying from</h3>
+        <p>
+          The company putting on the show is the seller and merchant of record for its tickets. Places, Please is a
+          technology provider that runs the box office for the company; we aren't a party to the sale of a ticket.
+          The company is responsible for its performances, including the event itself, the venue and the accuracy of
+          what it lists.
+        </p>
+        <h3>Payments</h3>
+        <p>
+          Card payments are processed by Stripe. Companies that sell tickets connect a Stripe account through Stripe
+          Connect and must accept Stripe's{" "}
+          <a href="https://stripe.com/connect-account/legal" target="_blank" rel="noreferrer">
+            Connected Account Agreement
+          </a>{" "}
+          (which includes the Stripe Services Agreement). Stripe pays ticket money out to the company.
+        </p>
+        <h3>Convenience fee</h3>
+        <ul>
+          <li>
+            If you choose to pay online, you pay us a convenience fee on top of the ticket price. Unless a different
+            amount is shown, it's US$1.00 per ticket plus 3% of the order. The fee is always shown before you pay.
+          </li>
+          <li>
+            There's always a way to get tickets without the fee: reserve online and pay at the door, or buy at the box
+            office.
+          </li>
+          <li>
+            We set the fee. We may set different rates for different companies, and may change it with notice; a
+            change never affects an order already placed. We pay the card processing fees out of the convenience fee.
+          </li>
+        </ul>
+        <h3>Refunds and cancellations</h3>
+        <ul>
+          <li>Each company sets its own refund policy and refunds the ticket price under it.</li>
+          <li>
+            The convenience fee isn't refundable, except that if a performance is canceled, you get everything back,
+            including the fee.
+          </li>
+        </ul>
+        <h3>Companies that sell tickets also agree that</h3>
+        <ul>
+          <li>
+            They're responsible for disputed payments (chargebacks), including the disputed amount and Stripe's dispute
+            fees, and we may recover those from the company's payouts.
+          </li>
+          <li>
+            They're responsible for any sales, amusement, admissions or similar taxes on their tickets, and for
+            complying with the laws that apply to their events.
+          </li>
+        </ul>
+        <h3>Your tickets</h3>
+        <p>
+          Tickets are emailed with a QR code that's scanned at the door. Anyone with the code can use it, so keep it
+          like cash.
+        </p>
+      </>
     ),
   },
   {
