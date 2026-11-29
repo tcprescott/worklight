@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 
 from places_please.models import Admin, FeatureSwitch, Me, Show, Theater, TheaterView, User
 from places_please.rest import UserDep
@@ -21,6 +21,13 @@ def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
     @r.patch("/me", response_model=User, response_model_exclude_none=True)
     def update_me(user: CurrentUser, body: accounts.UpdateMeBody) -> User:
         return accounts.update_me(ctx, user, body)
+
+    if base == "/api":
+        # Signed-in people only: not offered to API keys and connected apps under /api/v1.
+        @r.post("/me/delete", status_code=204)
+        def delete_me(user: CurrentUser, body: accounts.DeleteAccountBody) -> Response:
+            accounts.delete_account(ctx, user, body)
+            return Response(status_code=204)
 
     @r.post("/theaters", status_code=201, response_model=Theater, response_model_exclude_none=True)
     def create_theater(user: CurrentUser, body: service.CreateTheaterBody) -> Theater:

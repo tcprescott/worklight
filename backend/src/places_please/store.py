@@ -446,6 +446,20 @@ class DynamoStore:
     def delete_feed(self, token: str) -> None:
         self._delete(keys.feed(token))
 
+    def delete_user_rows(self, user_id: str, keep: tuple[str, ...] = ()) -> None:
+        """Everything under USER#<id> (conflicts, sizes, devices, connected apps...) except the sort keys in
+        keep. For deleting an account; see services.accounts.delete_account."""
+        rows = self._query_raw(f"USER#{user_id}", "")
+        self._batch_delete([{"PK": r["PK"], "SK": r["SK"]} for r in rows if r["SK"] not in keep])
+
+    def delete_show_rows(self, show_id: str, sk_prefix: str) -> None:
+        """Every row in a show whose sort key starts with sk_prefix, such as one person's private notes."""
+        rows = self._query_raw(f"SHOW#{show_id}", sk_prefix)
+        self._batch_delete([{"PK": r["PK"], "SK": r["SK"]} for r in rows])
+
+    def delete_email(self, email: str) -> None:
+        self._delete(keys.email(email))
+
     def get_users(self, user_ids: Iterable[str]) -> list[User]:
         return [
             User.model_validate(i) for i in self._batch_get([keys.user(u) for u in dict.fromkeys(user_ids)])

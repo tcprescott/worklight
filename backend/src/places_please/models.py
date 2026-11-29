@@ -196,6 +196,9 @@ class User(Model):
     # "show" also shares with the cast and crew. Minors are staff only whatever this says.
     phone: str | None = None
     share_contact: ContactSharing = "staff"
+    # Set when the person deleted their account. What's left is this row, named "Former member", so the
+    # shows they were in still read sensibly; their email, sign-ins and personal data are gone.
+    deleted_at: str | None = None
 
 
 class Invite(Model):

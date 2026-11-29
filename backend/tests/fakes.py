@@ -51,3 +51,13 @@ class FakeNative(FakePush):
             return "gone"
         self.sent.append((device, message))
         return "sent"
+
+
+class FakeSignIns:
+    """Cognito's users, as far as deleting an account goes."""
+
+    def __init__(self) -> None:
+        self.deleted: list[str] = []
+
+    def delete(self, email: str) -> None:
+        self.deleted.append(email)
