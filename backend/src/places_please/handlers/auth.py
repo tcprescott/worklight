@@ -41,7 +41,8 @@ def _store() -> DynamoStore:
 
 def pre_sign_up(event: Event, _context: Any) -> Event:
     """Magic-link users are created with a throwaway password and proven by the emailed link, so there is no
-    separate confirmation step. Google users arrive already verified by Google."""
+    separate confirmation step. Google and Facebook users arrive with an address the provider has confirmed
+    (Facebook only shares confirmed ones), so it's marked verified too."""
     response = event.setdefault("response", {})
     response["autoConfirmUser"] = True
     if event["request"].get("userAttributes", {}).get("email"):

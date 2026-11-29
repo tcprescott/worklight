@@ -30,9 +30,12 @@ root). The web app's API types are generated from the backend's OpenAPI schema, 
 - **Magic link:** the user enters an email, gets a one-time link (15 minutes), and can open it on any device.
   Requests are limited to one per minute per address. See `backend/src/places_please/handlers/auth.py` for the
   Cognito challenge sequence.
-- **Google:** optional, through the Cognito hosted sign-in page.
+- **Google and Facebook:** optional, through the Cognito hosted sign-in page.
+- **Sign in with Apple:** in the iOS app (see below).
 
-A person is identified by verified email, so signing in by link and by Google reaches the same account.
+A person is identified by verified email, so signing in by link, Google, Facebook or Apple reaches the same account.
+Facebook has no "email verified" flag; it only shares addresses its users have confirmed, and the pre-sign-up
+trigger marks them verified. Facebook accounts made with only a phone number can't sign in this way.
 
 ## Develop
 
@@ -83,7 +86,7 @@ rather than in the WebView.
 Sign-in links (`https://<site>/auth/...`) open the app when it's installed: `build:native` sets the app link domain
 from `VITE_SITE_URL`, and the stack publishes the files iOS and Android check once `appleTeamId` and
 `androidCertSha256` are set (below). The iOS App ID also needs the Associated Domains capability in the Apple
-developer portal. Google sign-in in the apps opens the system browser and returns through the app's own
+developer portal. Google and Facebook sign-in in the apps open the system browser and return through the app's own
 `placesplease://auth/callback`, which the stack registers with Cognito.
 
 The iOS app also offers Sign in with Apple (App Store guideline 4.8). Apple's own sheet returns a signed identity
@@ -126,9 +129,11 @@ Docker isn't needed.
    | `sesDomain` | no | Domain to verify in SES; DKIM records are printed as outputs |
    | `alertEmail` | no | Creates an AWS Budget alert at `monthlyBudgetUsd` (default $5) |
    | `appUrl` | no | Custom domain URL, once you have one; otherwise the CloudFront URL is used |
-   | `cognitoDomainPrefix` | for Google | Prefix for the Cognito hosted sign-in domain |
+   | `cognitoDomainPrefix` | for Google or Facebook | Prefix for the Cognito hosted sign-in domain |
    | `googleClientId` | for Google | Google OAuth client id |
    | `googleClientSecretName` | for Google | Secrets Manager secret holding the Google client secret (about $0.40/month) |
+   | `facebookAppId` | for Facebook | Meta app's App ID |
+   | `facebookAppSecretName` | for Facebook | Secrets Manager secret holding the Meta App Secret as plain text (about $0.40/month) |
    | `appleTeamId` | for the iOS app | Apple developer Team ID; publishes `/.well-known/apple-app-site-association` so sign-in links open the app |
    | `androidCertSha256` | for the Android app | SHA-256 of the app signing certificate(s), comma-separated; publishes `/.well-known/assetlinks.json` |
 
@@ -140,6 +145,12 @@ is `-c stage=production`, deployed beside staging in the same or another account
 
 For Google sign-in, add `https://<cognitoDomainPrefix>.auth.<region>.amazoncognito.com/oauth2/idpresponse` as an
 authorized redirect URI in the Google Cloud console.
+
+For Facebook sign-in, create an app at developers.facebook.com (use case "Authenticate and request data from
+users with Facebook Login", which includes `email` and `public_profile` without App Review). Under Facebook Login >
+Settings, add the same `.../oauth2/idpresponse` URL as a valid OAuth redirect URI. Add the site's privacy policy
+URL and data deletion instructions under App settings > Basic, then switch the app to Live. Store the App Secret:
+`aws secretsmanager create-secret --name places-please/facebook --secret-string '<App Secret>'`.
 
 ### Deploying from GitHub
 
@@ -160,6 +171,7 @@ in to AWS through OIDC, so no AWS keys are stored in GitHub. One-time setup per 
    | `FROM_EMAIL` | yes | `fromEmail` |
    | `SES_DOMAIN`, `APP_URL`, `ALERT_EMAIL`, `MONTHLY_BUDGET_USD` | no | `sesDomain`, `appUrl`, `alertEmail`, `monthlyBudgetUsd` |
    | `COGNITO_DOMAIN_PREFIX`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET_NAME` | for Google | as above |
+   | `COGNITO_DOMAIN_PREFIX`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET_NAME` | for Facebook | as above |
    | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | for the apps | `appleTeamId`, `androidCertSha256` |
 
    Only runs in that GitHub environment can assume its role. Add required reviewers to the environment if you want

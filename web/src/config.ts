@@ -4,9 +4,11 @@ export interface AppConfig {
   region: string;
   userPoolId: string;
   userPoolClientId: string;
-  /** e.g. https://places_please.auth.us-east-1.amazoncognito.com, or null when Google sign-in is off. */
+  /** e.g. https://places_please.auth.us-east-1.amazoncognito.com, or null when Google and Facebook are off. */
   hostedUiUrl: string | null;
   googleEnabled: boolean;
+  /** Missing from config.json written before Facebook sign-in existed. */
+  facebookEnabled?: boolean;
   /** Local dev server only (dev/devserver.py): sign-in is simulated, no Cognito. */
   devAuth?: boolean;
 }

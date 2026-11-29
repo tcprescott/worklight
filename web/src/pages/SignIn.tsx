@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { appleSignInAvailable, requestMagicLink, signInWithApple, startGoogleSignIn } from "../auth";
+import { appleSignInAvailable, requestMagicLink, signInWithApple, startProviderSignIn } from "../auth";
 import { getConfig } from "../config";
 import { match, navigate } from "../router";
 import { Wordmark } from "../shell";
@@ -31,7 +31,7 @@ export function SignIn(props: {
   const [email, setEmail] = useState(props.invite?.email ?? "");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "throttled">("idle");
   const [error, setError] = useState<string>();
-  const { googleEnabled } = getConfig();
+  const { googleEnabled, facebookEnabled } = getConfig();
   const apple = appleSignInAvailable();
 
   useEffect(() => {
@@ -133,7 +133,7 @@ export function SignIn(props: {
           {state === "sending" ? "Sending..." : "Email me a sign-in link"}
         </button>
       </form>
-      {(apple || googleEnabled) && <div className="actor-or">or</div>}
+      {(apple || googleEnabled || facebookEnabled) && <div className="actor-or">or</div>}
       {apple && (
         // \uF8FF is the Apple logo in Apple's system font, which is the font this button uses on iOS.
         <button className="btn actor-btn-xl actor-btn-apple" onClick={() => void continueWithApple()}>
@@ -141,8 +141,13 @@ export function SignIn(props: {
         </button>
       )}
       {googleEnabled && (
-        <button className="btn actor-btn-xl" onClick={() => void startGoogleSignIn(props.next)}>
+        <button className="btn actor-btn-xl" onClick={() => void startProviderSignIn("Google", props.next)}>
           Continue with Google
+        </button>
+      )}
+      {facebookEnabled && (
+        <button className="btn actor-btn-xl" onClick={() => void startProviderSignIn("Facebook", props.next)}>
+          Continue with Facebook
         </button>
       )}
       <FormError error={error} />

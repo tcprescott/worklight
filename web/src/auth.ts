@@ -292,50 +292,53 @@ export function signedInEmail(): string | undefined {
 const base64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+/** The sign-in providers Cognito's hosted page can hand off to (each switched on in the stack). */
+export type Provider = "Google" | "Facebook";
+
 /**
- * Where Google sign-in returns to. The website: its own /auth/callback page. The apps: their URL scheme,
- * which the system hands straight back to the app (an https link reached by a redirect often isn't on iOS).
- * Both are registered with Cognito (infra stack.py).
+ * Where Google and Facebook sign-in return to. The website: its own /auth/callback page. The apps: their URL
+ * scheme, which the system hands straight back to the app (an https link reached by a redirect often isn't
+ * on iOS). Both are registered with Cognito (infra stack.py).
  */
-function googleRedirectUri(): string {
+function providerRedirectUri(): string {
   return isNative() ? `${APP_URL_SCHEME}://auth/callback` : `${location.origin}/auth/callback`;
 }
 
-export async function startGoogleSignIn(next = "/") {
+export async function startProviderSignIn(provider: Provider, next = "/") {
   const { hostedUiUrl, userPoolClientId } = getConfig();
-  if (!hostedUiUrl) throw new Error("Google sign-in is not configured");
+  if (!hostedUiUrl) throw new Error(`${provider} sign-in is not configured`);
   const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = base64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   const state = base64Url(crypto.getRandomValues(new Uint8Array(16)));
-  sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, next }));
+  sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, next, provider }));
   const url = new URL("/oauth2/authorize", hostedUiUrl);
   url.search = new URLSearchParams({
-    identity_provider: "Google",
+    identity_provider: provider,
     response_type: "code",
     client_id: userPoolClientId,
-    redirect_uri: googleRedirectUri(),
+    redirect_uri: providerRedirectUri(),
     scope: "openid email profile",
     code_challenge: challenge,
     code_challenge_method: "S256",
     state,
   }).toString();
-  // In the apps, Google's page opens in the system browser (Google refuses embedded WebViews); the app gets
-  // the result back through its URL scheme (lib/appLinks.ts). The website just goes there.
+  // In the apps, the provider's page opens in the system browser (Google refuses embedded WebViews, and
+  // people are already signed in there); the app gets the result back through its URL scheme
+  // (lib/appLinks.ts). The website just goes there.
   if (isNative()) await Browser.open({ url: url.toString() });
   else location.assign(url.toString());
 }
 
-/** Finishes the Google redirect. Returns the path to continue to. */
-export async function finishGoogleSignIn(params: URLSearchParams): Promise<string> {
+/** Finishes the Google or Facebook redirect. Returns the path to continue to. */
+export async function finishProviderSignIn(params: URLSearchParams): Promise<string> {
   const { hostedUiUrl, userPoolClientId } = getConfig();
   const saved = JSON.parse(sessionStorage.getItem(PKCE_KEY) ?? "null") as
-    | { verifier: string; state: string; next: string }
+    | { verifier: string; state: string; next: string; provider?: Provider }
     | null;
   sessionStorage.removeItem(PKCE_KEY);
+  const failed = `${saved?.provider ?? "That"} sign-in didn't complete. Please try again.`;
   const code = params.get("code");
-  if (!hostedUiUrl || !saved || !code || params.get("state") !== saved.state) {
-    throw new Error("Google sign-in didn't complete. Please try again.");
-  }
+  if (!hostedUiUrl || !saved || !code || params.get("state") !== saved.state) throw new Error(failed);
   const res = await fetch(new URL("/oauth2/token", hostedUiUrl), {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -343,12 +346,16 @@ export async function finishGoogleSignIn(params: URLSearchParams): Promise<strin
       grant_type: "authorization_code",
       client_id: userPoolClientId,
       code,
-      redirect_uri: googleRedirectUri(),
+      redirect_uri: providerRedirectUri(),
       code_verifier: saved.verifier,
     }),
   });
-  if (!res.ok) throw new Error("Google sign-in didn't complete. Please try again.");
+  if (!res.ok) throw new Error(failed);
   const tokens = (await res.json()) as { id_token: string; refresh_token: string; expires_in: number };
+  // Facebook accounts made with a phone number have no email to share, and a person is their email here.
+  if (!jwtClaims<{ email?: string }>(tokens.id_token)?.email) {
+    throw new Error(`${saved.provider ?? "That account"} didn't share an email address. Sign in with your email instead.`);
+  }
   saveSession(tokens.id_token, tokens.refresh_token, tokens.expires_in);
   return saved.next;
 }

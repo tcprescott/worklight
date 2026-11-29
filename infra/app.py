@@ -4,7 +4,7 @@ from pathlib import Path
 import aws_cdk as cdk
 
 from places_please_infra.github import GithubDeployStack
-from places_please_infra.stack import GoogleSignIn, PlacesPleaseStack, Settings
+from places_please_infra.stack import FacebookSignIn, GoogleSignIn, PlacesPleaseStack, Settings
 
 app = cdk.App()
 
@@ -21,6 +21,7 @@ if not from_email:
     )
 
 google_client_id, google_secret = ctx("googleClientId"), ctx("googleClientSecretName")
+facebook_app_id, facebook_secret = ctx("facebookAppId"), ctx("facebookAppSecretName")
 
 env = cdk.Environment(
     account=os.environ.get("CDK_DEFAULT_ACCOUNT"),
@@ -40,6 +41,9 @@ PlacesPleaseStack(
         app_url=ctx("appUrl"),
         cognito_domain_prefix=ctx("cognitoDomainPrefix"),
         google=GoogleSignIn(google_client_id, google_secret) if google_client_id and google_secret else None,
+        facebook=(
+            FacebookSignIn(facebook_app_id, facebook_secret) if facebook_app_id and facebook_secret else None
+        ),
         alert_email=ctx("alertEmail"),
         monthly_budget_usd=float(app.node.try_get_context("monthlyBudgetUsd") or 5),
         web_dist_path=Path(__file__).resolve().parent.parent / "web" / "dist",
