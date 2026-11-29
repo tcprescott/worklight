@@ -1,4 +1,4 @@
-package com.tcprescott.worklight;
+package com.tcprescott.placesplease;
 
 import com.getcapacitor.BridgeActivity;
 
