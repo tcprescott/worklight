@@ -6,6 +6,8 @@ const config: CapacitorConfig = {
   appName: "Places, Please",
   webDir: "dist",
   plugins: {
+    // lib/nativeShell.ts hides it once the first page has drawn.
+    SplashScreen: { launchAutoHide: false, backgroundColor: "#FAF7F2" },
     // Show notifications that arrive while the app is open, too.
     FirebaseMessaging: { presentationOptions: ["alert", "badge", "sound"] },
   },

@@ -61,6 +61,7 @@ export const api = {
   me: () => request<Me>("GET", "/me"),
   updateName: (name: string) => request<User>("PATCH", "/me", { name }),
   updatePrefs: (prefs: NotifyPrefs) => request<User>("PATCH", "/me", { prefs }),
+  deleteAccount: (email: string) => request<void>("POST", "/me/delete", { email }),
   pushStatus: () => request<PushStatus>("GET", "/me/push"),
   addPushDevice: (body: AddPushDeviceBody) => request<PushDevice>("PUT", "/me/push/devices", body),
   removePushDevice: (deviceId: string) => request<void>("DELETE", `/me/push/devices/${e(deviceId)}`),

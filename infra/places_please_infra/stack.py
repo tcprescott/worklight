@@ -424,6 +424,14 @@ class PlacesPleaseStack(Stack):
             ),
             removal_policy=RemovalPolicy.RETAIN,
         )
+        # "Delete my account" removes the person's Cognito users (services.accounts.delete_account).
+        api_fn.add_environment("USER_POOL_ID", user_pool.user_pool_id)
+        api_fn.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["cognito-idp:ListUsers", "cognito-idp:AdminDeleteUser"],
+                resources=[user_pool.user_pool_arn],
+            )
+        )
 
         identity_providers = [cognito.UserPoolClientIdentityProvider.COGNITO]
         google_provider: cognito.UserPoolIdentityProviderGoogle | None = None

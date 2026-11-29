@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { useSession } from "../session";
+import { signOut } from "../auth";
+import { Link, navigate } from "../router";
 import { CompanyShell } from "../shell";
-import { FormError, useToast } from "../ui";
+import { Dialog, FormError, useToast } from "../ui";
 import type { NotifyPrefs, PushDevice } from "../types";
 import { pushAvailable, pushBlocked, pushSupport, thisDeviceId, turnOffPush, turnOnPush } from "../lib/push";
 import { CalendarLinks } from "./actor/CalendarLinks";
+import { appLockOn, biometryName, turnOffAppLock, turnOnAppLock } from "../lib/appLock";
+import { isNative } from "../lib/native";
 import { withSlots } from "../features/registry";
 import "./actor/actor.css";
 
@@ -79,6 +83,8 @@ export function Account() {
               <CalendarLinks />
             </div>,
           ],
+          ...(isNative() ? [[60, <AppLockCard onSaved={showToast} />] as [number, React.ReactNode]] : []),
+          [90, <DeleteAccountCard email={me.user.email} />],
         ], me.integrations ? ["integrations"] : [])}
       </main>
       {toast}
@@ -299,6 +305,120 @@ function ThisDevice(props: { push: PushDevices; onSaved: (message: string) => vo
         </div>
       )}
       <FormError error={error} />
+    </div>
+  );
+}
+
+/** "Unlock with Face ID" in the apps (lib/appLock.ts). Hidden when the phone has no lock of its own. */
+function AppLockCard(props: { onSaved: (message: string) => void }) {
+  const [method, setMethod] = useState<string | null>();
+  const [on, setOn] = useState(appLockOn);
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    void biometryName().then((name) => setMethod(name ?? null));
+  }, []);
+
+  if (method === undefined || method === null) return null;
+  const label = method === "passcode" ? "Unlock with your passcode" : `Unlock with ${method}`;
+
+  async function toggle(next: boolean) {
+    setError(undefined);
+    if (!next) {
+      turnOffAppLock();
+      setOn(false);
+      props.onSaved("App lock off");
+    } else if (await turnOnAppLock()) {
+      setOn(true);
+      props.onSaved("App lock on");
+    } else {
+      setError("That didn't go through, so app lock is still off.");
+    }
+  }
+
+  return (
+    <div className="card stack">
+      <div className="stack-sm">
+        <h2 className="title-sm">App lock</h2>
+        <p className="small muted">
+          Asks for {method === "passcode" ? "your phone's passcode" : method} when you open Places, Please after a few minutes
+          away, and hides your schedule in the app switcher. Only on this phone.
+        </p>
+      </div>
+      <label className="check-row">
+        <input type="checkbox" checked={on} onChange={(e) => void toggle(e.target.checked)} />
+        {label}
+      </label>
+      <FormError error={error} />
+    </div>
+  );
+}
+
+/** "Delete my account", end to end: see services.accounts.delete_account and /delete-account. */
+function DeleteAccountCard(props: { email: string }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const matches = typed.trim().toLowerCase() === props.email.toLowerCase();
+
+  async function remove(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(undefined);
+    try {
+      await api.deleteAccount(typed.trim());
+      signOut();
+      navigate("/", true);
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card stack">
+      <div className="stack-sm">
+        <h2 className="title-sm">Delete my account</h2>
+        <p className="small muted">
+          Deletes your sign-in and personal details and takes you out of every show. Show records the team kept stay,
+          marked "Former member". <Link to="/delete-account">What's deleted</Link>
+        </p>
+      </div>
+      <div>
+        <button type="button" className="btn btn-danger" onClick={() => setOpen(true)}>
+          Delete my account
+        </button>
+      </div>
+      {open && (
+        <Dialog title="Delete your account?" onClose={() => !busy && setOpen(false)}>
+          <form className="stack" onSubmit={remove}>
+            <p>
+              This can't be undone. Your conflicts, sizes, safety info, notes and sign-ins are deleted, and you're
+              removed from every show and company.
+            </p>
+            <label className="field">
+              Type {props.email} to confirm
+              <input
+                value={typed}
+                autoComplete="off"
+                autoCapitalize="none"
+                inputMode="email"
+                onChange={(e) => setTyped(e.target.value)}
+              />
+            </label>
+            <FormError error={error} />
+            <div className="dialog-actions">
+              <button type="button" className="btn" disabled={busy} onClick={() => setOpen(false)}>
+                Keep my account
+              </button>
+              <button type="submit" className="btn btn-danger" disabled={busy || !matches}>
+                {busy ? "Deleting..." : "Delete my account"}
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
     </div>
   );
 }

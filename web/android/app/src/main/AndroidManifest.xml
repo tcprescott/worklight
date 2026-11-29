@@ -49,4 +49,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- App lock (lib/appLock.ts): Face ID or fingerprint unlock. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 </manifest>

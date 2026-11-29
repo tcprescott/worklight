@@ -362,3 +362,24 @@ def test_lets_the_sending_functions_read_the_native_push_key(template: Template)
         and "parameter/Test/fcm-service-account" in json.dumps(st["Resource"])
     ]
     assert len(reads) == 1
+
+
+def test_lets_the_api_delete_a_persons_sign_ins(template: Template) -> None:
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": "places_please.handlers.api.handler",
+            "Environment": {"Variables": Match.object_like({"USER_POOL_ID": Match.any_value()})},
+        },
+    )
+    api_policy = next(
+        p
+        for name, p in template.find_resources("AWS::IAM::Policy").items()
+        if name.startswith("ApiFunctionServiceRole")
+    )
+    grants = [
+        st
+        for st in api_policy["Properties"]["PolicyDocument"]["Statement"]
+        if st["Action"] == ["cognito-idp:ListUsers", "cognito-idp:AdminDeleteUser"]
+    ]
+    assert len(grants) == 1 and "Users" in json.dumps(grants[0]["Resource"])

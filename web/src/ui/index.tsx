@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { dayOfMonth, shortWeekday } from "../lib/dates";
 import { initials } from "../lib/people";
 import { useOffline } from "../lib/offline";
+import { unlock, useLockState } from "../lib/appLock";
 
 export { Icon, type IconName } from "./icons";
 
@@ -141,6 +142,30 @@ export function OfflineBanner() {
       <button type="button" className="offline-retry" onClick={() => location.reload()}>
         Retry
       </button>
+    </div>
+  );
+}
+
+/**
+ * Covers the app while app lock is on (lib/appLock.ts): a blank page while it's in the background, and the
+ * unlock button when it needs Face ID or the passcode again.
+ */
+export function AppLockScreen(props: { onSignOut: () => void }) {
+  const lock = useLockState();
+  if (lock === "open") return null;
+  return (
+    <div className="app-lock" role={lock === "locked" ? "dialog" : undefined} aria-modal={lock === "locked" || undefined} aria-label="Locked">
+      <img src="/brand/places-please-logo.svg" alt="Places, Please" className="app-lock-logo" />
+      {lock === "locked" && (
+        <div className="stack-sm app-lock-actions">
+          <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => void unlock()}>
+            Unlock
+          </button>
+          <button type="button" className="link-btn" onClick={props.onSignOut}>
+            Sign out instead
+          </button>
+        </div>
+      )}
     </div>
   );
 }

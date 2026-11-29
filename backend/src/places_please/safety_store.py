@@ -57,6 +57,26 @@ class SafetyStore:
     def delete(self, user_id: str) -> None:
         self.db.delete_item(TableName=self.table, Key=_to_ddb(_info_key(user_id)))
 
+    def delete_all(self, user_id: str) -> None:
+        """The person's safety info and the log of who looked at it (deleting their account)."""
+        params: Any = {
+            "TableName": self.table,
+            "KeyConditionExpression": "PK = :pk",
+            "ExpressionAttributeValues": {":pk": {"S": f"USER#{user_id}"}},
+            "ProjectionExpression": "PK, SK",
+        }
+        found: list[Any] = []
+        while True:
+            res = self.db.query(**params)
+            found.extend(res.get("Items", []))
+            if "LastEvaluatedKey" not in res:
+                break
+            params["ExclusiveStartKey"] = res["LastEvaluatedKey"]
+        for chunk in _chunks(found, 25):
+            request: Any = {self.table: [{"DeleteRequest": {"Key": key}} for key in chunk]}
+            while request:
+                request = self.db.batch_write_item(RequestItems=request).get("UnprocessedItems") or None
+
     def log_views(self, views: list[SafetyAccess]) -> None:
         """Same viewer, person, show and kind on one day overwrite each other, keeping the latest time."""
         for chunk in _chunks(views, 25):

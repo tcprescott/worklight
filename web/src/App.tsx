@@ -10,6 +10,7 @@ import { MyConflicts } from "./pages/actor/MyConflicts";
 import { ShowHome } from "./pages/actor/ShowHome";
 import { AuthCallback } from "./pages/AuthCallback";
 import { Connect } from "./pages/Connect";
+import { DeleteAccountHelp } from "./pages/DeleteAccountHelp";
 import { Breakdown } from "./pages/director/Breakdown";
 import { CompanyHome } from "./pages/director/CompanyHome";
 import { Features } from "./pages/director/Features";
@@ -37,6 +38,7 @@ export function App() {
   if (path === "/auth/callback") return <AuthCallback key={search} />;
   const join = match("/join/{token}", path);
   if (join) return <Join token={join.token!} />;
+  if (path === "/delete-account") return <DeleteAccountHelp />;
   const pub = publicPage(path);
   if (pub) return pub;
   if (!isSignedIn()) {

@@ -114,7 +114,8 @@ Offline, the apps show the last copy of each page the person opened (saved on th
 person), with a banner saying when it was saved, and refuse changes until they're back online. Signing out clears
 the copy. The website doesn't save one. See `web/src/lib/offline.ts`.
 
-`npm run native:assets` regenerates the app icons and splash screens from `web/public/brand/`.
+`npm run native:assets` regenerates the app icons and splash screens from `web/public/brand/`. Building, signing,
+versions and the store checklist are in [docs/mobile.md](docs/mobile.md).
 
 ## Deploy
 
