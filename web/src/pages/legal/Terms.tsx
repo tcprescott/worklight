@@ -217,13 +217,13 @@ const SECTIONS: LegalSection[] = [
             order. The fee is always shown before you pay.
           </li>
           <li>
-            A company may choose to include the convenience fee in its ticket prices. Then the price is the same online
-            and at the door, you pay nothing extra for buying online, and the company pays the fee out of its proceeds
-            from each online sale.
+            A company may choose to include the convenience fee in its online ticket prices. Then you pay nothing extra
+            for buying online, and the company pays the fee out of its proceeds from each online sale.
           </li>
+          <li>Each company sets its own prices, and may charge a different price at the door than online.</li>
           <li>
             Where the fee is charged to you, there's always a way to get tickets without it: reserve online and pay at the door, or buy at the box
-            office.
+            office, at the company's door price.
           </li>
           <li>
             We set the fee. We may set different rates for different companies, and may change it with notice; a
