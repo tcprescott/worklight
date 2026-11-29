@@ -11,7 +11,7 @@ export function Terms() {
         "You must be 13 or older to have an account. Under 18, you need a parent's or guardian's OK.",
         "What you add stays yours. You let us store and show it so the service works.",
         "Apps and scripts may only use Places, Please through our supported API and MCP connections, not by scraping or automating the website or apps.",
-        "If a company sells tickets here, the company is the seller. Paying online adds a convenience fee shown before you buy, and there's always a fee-free way to get tickets.",
+        "If a company sells tickets here, the company is the seller. Paying online may add a convenience fee, always shown before you buy, and there's always a way to get tickets without one.",
         "It's free for companies for now and provided as is, with no warranties except where the law requires them. It doesn't replace calling emergency services.",
         "These terms are governed by Iowa law.",
       ]}
@@ -178,8 +178,8 @@ const SECTIONS: LegalSection[] = [
     title: "Fees",
     body: (
       <p>
-        Places, Please is free for companies and their members to use for now. People who pay for tickets online pay
-        a convenience fee, described under Ticket sales. We may introduce paid plans or paid features later. If we
+        Places, Please is free for companies and their members to use for now. Online ticket sales carry a convenience
+        fee, paid by the buyer or by the company, described under Ticket sales. We may introduce paid plans or paid features later. If we
         do, we'll tell you in advance, and we'll never charge you without your agreement.
       </p>
     ),
@@ -212,12 +212,18 @@ const SECTIONS: LegalSection[] = [
         <h3>Convenience fee</h3>
         <ul>
           <li>
-            If you choose to pay online, you pay us a convenience fee on top of the ticket price. Unless a different
-            amount is shown, it's US$1.00 per ticket plus 3% of the order. The fee is always shown before you pay.
+            If you choose to pay online, you pay us a convenience fee on top of the ticket price, unless the company
+            includes it in its prices. Unless a different amount is shown, it's US$1.00 per ticket plus 3% of the
+            order. The fee is always shown before you pay.
           </li>
           <li>
-            There's always a way to get tickets without the fee: reserve online and pay at the door, or buy at the box
-            office.
+            A company may choose to include the convenience fee in its online ticket prices. Then you pay nothing extra
+            for buying online, and the company pays the fee out of its proceeds from each online sale.
+          </li>
+          <li>Each company sets its own prices, and may charge a different price at the door than online.</li>
+          <li>
+            Where the fee is charged to you, there's always a way to get tickets without it: reserve online and pay at the door, or buy at the box
+            office, at the company's door price.
           </li>
           <li>
             We set the fee. We may set different rates for different companies, and may change it with notice; a
@@ -228,8 +234,8 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>Each company sets its own refund policy and refunds the ticket price under it.</li>
           <li>
-            The convenience fee isn't refundable, except that if a performance is canceled, you get everything back,
-            including the fee.
+            A convenience fee you paid isn't refundable, except that if a performance is canceled, you get everything
+            back, including the fee.
           </li>
         </ul>
         <h3>Companies that sell tickets also agree that</h3>
@@ -237,6 +243,10 @@ const SECTIONS: LegalSection[] = [
           <li>
             They're responsible for disputed payments (chargebacks), including the disputed amount and Stripe's dispute
             fees, and we may recover those from the company's payouts.
+          </li>
+          <li>
+            If they include the convenience fee in their prices, we deduct it from their proceeds on each online sale,
+            and they can see what they'll receive per ticket before they publish their prices.
           </li>
           <li>
             If they cancel a performance, they're responsible for the costs of refunding it, including the
