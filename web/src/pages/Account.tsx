@@ -86,6 +86,9 @@ export function Account() {
           ...(isNative() ? [[60, <AppLockCard onSaved={showToast} />] as [number, React.ReactNode]] : []),
           [90, <DeleteAccountCard email={me.user.email} />],
         ], me.integrations ? ["integrations"] : [])}
+        <p className="small muted legal-links">
+          <Link to="/terms">Terms of Use</Link> · <Link to="/privacy">Privacy Policy</Link>
+        </p>
       </main>
       {toast}
     </CompanyShell>

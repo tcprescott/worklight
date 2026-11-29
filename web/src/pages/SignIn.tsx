@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { appleSignInAvailable, requestMagicLink, signInWithApple, signInWithPasscode, startProviderSignIn } from "../auth";
 import { getConfig } from "../config";
-import { match, navigate } from "../router";
+import { Link, match, navigate } from "../router";
 import { Wordmark } from "../shell";
 import type { InvitePreview } from "../types";
 import { FormError } from "../ui";
@@ -152,6 +152,10 @@ export function SignIn(props: {
         </button>
       )}
       <FormError error={error} />
+      <p className="actor-consent">
+        By continuing, you agree to the <Link to="/terms">Terms of Use</Link> and{" "}
+        <Link to="/privacy">Privacy Policy</Link>.
+      </p>
       <p className="actor-foot">No password to remember. We'll send a link that signs you in.</p>
     </main>
   );

@@ -4,5 +4,6 @@
   "userPoolClientId": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
   "hostedUiUrl": null,
   "googleEnabled": false,
-  "facebookEnabled": false
+  "facebookEnabled": false,
+  "contactEmail": null
 }

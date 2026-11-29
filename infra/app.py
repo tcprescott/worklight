@@ -45,6 +45,7 @@ PlacesPleaseStack(
             FacebookSignIn(facebook_app_id, facebook_secret) if facebook_app_id and facebook_secret else None
         ),
         alert_email=ctx("alertEmail"),
+        contact_email=ctx("contactEmail"),
         monthly_budget_usd=float(app.node.try_get_context("monthlyBudgetUsd") or 5),
         web_dist_path=Path(__file__).resolve().parent.parent / "web" / "dist",
         apple_team_id=ctx("appleTeamId"),

@@ -134,6 +134,7 @@ Docker isn't needed.
    | `sesDomain` | no | Domain to verify in SES; DKIM records are printed as outputs |
    | `alertEmail` | no | Creates an AWS Budget alert at `monthlyBudgetUsd` (default $5) |
    | `appUrl` | no | Custom domain URL, once you have one; otherwise the CloudFront URL is used |
+   | `contactEmail` | before launch | Privacy and support address shown on `/privacy` and `/terms` (e.g. `privacy@<your domain>`) |
    | `cognitoDomainPrefix` | for Google or Facebook | Prefix for the Cognito hosted sign-in domain |
    | `googleClientId` | for Google | Google OAuth client id |
    | `googleClientSecretName` | for Google | Secrets Manager secret holding the Google client secret (about $0.40/month) |
@@ -174,7 +175,7 @@ in to AWS through OIDC, so no AWS keys are stored in GitHub. One-time setup per 
    | `AWS_DEPLOY_ROLE_ARN` | yes | the `DeployRoleArn` output |
    | `AWS_REGION` | no | defaults to `us-east-1` |
    | `FROM_EMAIL` | yes | `fromEmail` |
-   | `SES_DOMAIN`, `APP_URL`, `ALERT_EMAIL`, `MONTHLY_BUDGET_USD` | no | `sesDomain`, `appUrl`, `alertEmail`, `monthlyBudgetUsd` |
+   | `SES_DOMAIN`, `APP_URL`, `ALERT_EMAIL`, `CONTACT_EMAIL`, `MONTHLY_BUDGET_USD` | no | `sesDomain`, `appUrl`, `alertEmail`, `contactEmail`, `monthlyBudgetUsd` |
    | `COGNITO_DOMAIN_PREFIX`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET_NAME` | for Google | as above |
    | `COGNITO_DOMAIN_PREFIX`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET_NAME` | for Facebook | as above |
    | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | for the apps | `appleTeamId`, `androidCertSha256` |

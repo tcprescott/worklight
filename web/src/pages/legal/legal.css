@@ -1,0 +1,91 @@
+/* /privacy and /terms (LegalPage.tsx). */
+
+.legal.actor-auth {
+  max-width: 720px;
+}
+.legal-body {
+  max-width: 640px;
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+.legal-draft {
+  margin: 0;
+  background: var(--soft-bg);
+  color: var(--soft-text);
+}
+.legal-gist {
+  background: var(--plum-tint);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.legal-gist h2,
+.legal-toc h2 {
+  margin: 0;
+}
+.legal-gist ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+.legal-gist p {
+  margin: 0;
+}
+.legal-toc ol {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  columns: 2;
+  column-gap: 24px;
+  line-height: 1.8;
+}
+@media (max-width: 520px) {
+  .legal-toc ol {
+    columns: 1;
+  }
+}
+.legal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.6;
+  scroll-margin-top: calc(16px + var(--safe-top, 0px));
+}
+.legal-section h2,
+.legal-section h3,
+.legal-section p,
+.legal-section ul {
+  margin: 0;
+}
+.legal-section h3 {
+  font-size: 15px;
+  margin-top: 4px;
+}
+.legal-section ul {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.legal-table th,
+.legal-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.legal-foot {
+  font-size: 14px;
+  color: var(--muted-2);
+  text-align: center;
+}

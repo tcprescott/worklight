@@ -12,6 +12,8 @@ export interface AppConfig {
   googleEnabled: boolean;
   /** Missing from config.json written before Facebook sign-in existed. */
   facebookEnabled?: boolean;
+  /** Privacy and support address for /privacy and /terms (stack setting contactEmail). Null until it's set. */
+  contactEmail?: string | null;
   /** Local dev server only (dev/devserver.py): sign-in is simulated, no Cognito. */
   devAuth?: boolean;
 }

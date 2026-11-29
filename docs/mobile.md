@@ -79,7 +79,10 @@ in `androidCertSha256` so sign-in links open the app.
 
 Both stores:
 
-- A privacy policy at a public URL. Places, Please doesn't have one yet; it should cover the data listed below.
+- A privacy policy at a public URL: `https://<site>/privacy` (terms of use at `https://<site>/terms`; Apple's
+  standard EULA can stay, since the terms include the clauses Apple requires). Set the stack's `contactEmail` first so
+  the pages show a contact address, and set `LEGAL_DRAFT` to false in `web/src/pages/legal/LegalPage.tsx` once a
+  lawyer has reviewed them. Update the pages when the data listed below changes.
 - Account deletion: in the app under Account > Delete my account, and explained at `https://<site>/delete-account`
   (give that URL to Google Play and as Facebook's "data deletion instructions URL").
 - A support URL or email address, a short and long description, an icon (from `web/public/brand/`) and

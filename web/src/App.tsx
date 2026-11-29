@@ -21,6 +21,8 @@ import { ShowSettings } from "./pages/director/ShowSettings";
 import { Staff } from "./pages/director/Staff";
 import { MagicLink } from "./pages/MagicLink";
 import { MyShows } from "./pages/MyShows";
+import { Privacy } from "./pages/legal/Privacy";
+import { Terms } from "./pages/legal/Terms";
 import { SignIn } from "./pages/SignIn";
 import { canOnShow } from "./roles";
 import { match, navigate, useLocation } from "./router";
@@ -39,6 +41,8 @@ export function App() {
   const join = match("/join/{token}", path);
   if (join) return <Join token={join.token!} />;
   if (path === "/delete-account") return <DeleteAccountHelp />;
+  if (path === "/privacy") return <Privacy />;
+  if (path === "/terms") return <Terms />;
   const pub = publicPage(path);
   if (pub) return pub;
   if (!isSignedIn()) {
