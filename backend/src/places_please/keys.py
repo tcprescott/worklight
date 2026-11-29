@@ -304,3 +304,8 @@ def dept_note(show_id: str, note_id: str) -> Key:
 
 def report(show_id: str, report_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"REPORT#{report_id}"}
+
+
+def places_night(show_id: str, date: str) -> Key:
+    """SHOW#<showId>  PLACES#<date>: a performance night's curtain time and the calls sent."""
+    return {"PK": f"SHOW#{show_id}", "SK": f"PLACES#{date}"}

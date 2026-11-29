@@ -3,6 +3,7 @@ import { longDate, shortWeekday, time12 } from "../../../lib/dates";
 import { Link } from "../../../router";
 import type { AttendancePerson, CheckInStatus } from "../../../types";
 import { Sheet } from "../../../ui";
+import { PlacesBar, usePlaces } from "../../../features/places/Places";
 import type { TechModel } from "../AttendancePage";
 import { CELL_LABEL, flagOf, isHere, key, monthDay, nightName, nightShort, peopleOn, reportText, weekOf, type Cell } from "./lib";
 import { ComingUp, SeenButton } from "./Tonight";
@@ -25,6 +26,7 @@ export function PhoneTech(props: { m: TechModel; banner: ReactNode }) {
   const { m } = props;
   const { att, tonight } = m;
   const [open, setOpen] = useState<string>();
+  const places = usePlaces(m);
   // A window of nights around today for the dots and the per-person sheet.
   const todayIdx = Math.max(0, att.nights.findIndex((n) => n.date >= att.today));
   const from = Math.max(0, Math.min(todayIdx - 3, att.nights.length - DOTS));
@@ -87,6 +89,7 @@ export function PhoneTech(props: { m: TechModel; banner: ReactNode }) {
             <Link to={`/shows/${m.showId}/settings`}>Save where the venue is</Link> while you're standing in it.
           </p>
         )}
+        {places && <PlacesBar places={places} />}
         {tonight && told.length > 0 && (
           <div className="tech-group">
             <span className="caps tech-group-head told">Told us · {told.length}</span>

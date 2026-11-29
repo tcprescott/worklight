@@ -1,0 +1,104 @@
+/* Tonight's curtain and the half hour / fifteen / five / places buttons, on the attendance board. */
+.places {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.places-curtain,
+.places-curtain-form,
+.places-nudge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.places-curtain > span,
+.places-nudge > span {
+  flex: 1;
+  min-width: 0;
+}
+.places-curtain-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.places-guess {
+  color: var(--soft-text);
+  font-size: 13px;
+}
+.places-calls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.places-call {
+  display: grid;
+  gap: 1px;
+  padding: 9px 4px 7px;
+  border: 1px solid var(--plum-line);
+  border-radius: 8px;
+  background: var(--surface);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  min-height: 52px;
+}
+.places-call strong {
+  font-family: var(--cond);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--plum);
+}
+.places-call small {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.places-call.sent {
+  background: #e3efe3;
+  border-color: #b5d2b8;
+}
+.places-call.sent strong {
+  color: #2f6b3a;
+}
+.places-call.next {
+  background: var(--plum);
+  border-color: var(--plum);
+}
+.places-call.next strong,
+.places-call.next small {
+  color: #fff;
+}
+.places-call.armed {
+  outline: 3px solid var(--soft-edge);
+  outline-offset: 1px;
+}
+.places-call:disabled {
+  cursor: default;
+}
+.places-note,
+.places-status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.places-status {
+  color: var(--ink-2);
+}
+.places-nudge-one {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .places-call strong {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .places-call small {
+    font-size: 11px;
+  }
+}

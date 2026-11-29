@@ -1344,3 +1344,31 @@ class Cue(Model):
     position: float
     created_at: str
     updated_at: str
+
+
+# ---- Places calls ---------------------------------------------------------------------------------
+
+PlacesMark = Literal["half", "fifteen", "five", "places"]
+
+
+class PlacesCallSent(Model):
+    mark: PlacesMark
+    sent_at: str
+    sent_by: str
+    # How many people it went to, and how many of them have a phone that got it.
+    called: int = 0
+    reached: int = 0
+
+
+class PlacesNight(Model):
+    """One performance night's curtain time, the calls stage management sent, and who they nudged."""
+
+    SHOW_PREFIX = "PLACES#"
+
+    show_id: str
+    date: str
+    curtain: str | None = None
+    calls: list[PlacesCallSent] = []
+    # user id -> when stage management last sent them "We don't have you signed in".
+    nudged: dict[str, str] = {}
+    updated_at: str

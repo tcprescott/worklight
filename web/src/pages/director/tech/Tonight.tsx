@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { longDate, time12 } from "../../../lib/dates";
 import { Link } from "../../../router";
 import { Progress } from "../../../ui";
+import { NudgeButton, PlacesBar, usePlaces, type Places } from "../../../features/places/Places";
 import type { TechModel } from "../AttendancePage";
 import { calledOn, clockTime, isHere, key, nightName, nightShort, peopleOn, reportText } from "./lib";
 
@@ -23,6 +24,7 @@ export function Tonight(props: { m: TechModel; banner: ReactNode }) {
   const { m } = props;
   const { att, tonight } = m;
   const next = att.nights.find((n) => n.date > att.today);
+  const places = usePlaces(m);
 
   let kicker = "Attendance";
   let lede: string;
@@ -50,13 +52,14 @@ export function Tonight(props: { m: TechModel; banner: ReactNode }) {
           <Link to={`/shows/${m.showId}/settings`}>Save where the venue is</Link> while you're standing in it.
         </p>
       )}
-      {tonight && <TonightLists m={m} />}
+      {places && <PlacesBar places={places} />}
+      {tonight && <TonightLists m={m} places={places} />}
       <ComingUp m={m} />
     </main>
   );
 }
 
-function TonightLists(props: { m: TechModel }) {
+function TonightLists(props: { m: TechModel; places?: Places }) {
   const { m } = props;
   const night = m.tonight!;
   const people = peopleOn(m.att, night);
@@ -123,6 +126,7 @@ function TonightLists(props: { m: TechModel }) {
                   <strong>{p.name ?? "Someone"}</strong>
                   {sub && <span>{sub}</span>}
                 </span>
+                <NudgeButton places={props.places} userId={p.userId} />
                 {!m.readOnly && (
                   <button type="button" className="btn btn-sm tech-checkin" onClick={() => m.checkIn(p, night)}>
                     Check in
