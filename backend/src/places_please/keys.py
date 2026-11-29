@@ -23,6 +23,9 @@ SHOW#<showId>  BEAT#<beatId>              one beat of blocking in a scene
 SHOW#<showId>  BEATSEEN#<userId>#<sceneId>  when a person last opened a scene's blocking
 SHOW#<showId>  MYBLOCK#<userId>#<noteId>  a person's own blocking note (private unless sent to staff)
 SHOW#<showId>  MYNOTE#<userId>#<noteId>   a person's own line or rehearsal note (private)
+SHOW#<showId>  DEPTS                      the show's departments, in report order
+SHOW#<showId>  DEPTNOTE#<noteId>          one note for one department (from a report or a meeting)
+SHOW#<showId>  REPORT#<reportId>          a stage manager's rehearsal or performance report
 USER#<id>      PROFILE           user
 USER#<id>      CONFLICT#WEEKLY#<weekday>   usual-week conflict rule
 USER#<id>      CONFLICT#DATE#<date>        answer for one date
@@ -295,3 +298,18 @@ def my_blocking_note(show_id: str, user_id: str, note_id: str) -> Key:
 
 def personal_note(show_id: str, user_id: str, note_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"{MYNOTE_PREFIX}{user_id}#{note_id}"}
+
+
+# ---- Departments and reports -------------------------------------------------------------------------
+
+
+def show_departments(show_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": "DEPTS"}
+
+
+def dept_note(show_id: str, note_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"DEPTNOTE#{note_id}"}
+
+
+def report(show_id: str, report_id: str) -> Key:
+    return {"PK": f"SHOW#{show_id}", "SK": f"REPORT#{report_id}"}

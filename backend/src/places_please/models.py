@@ -133,6 +133,9 @@ class NotifyPrefs(Model):
     push_reminders: bool = True
     push_changes: bool = True
     push_notices: bool = True
+    # Rehearsal and performance reports (staff and crew only).
+    report_emails: bool = True
+    push_reports: bool = True
 
 
 # webpush = a browser subscription. A native app later adds its own kind (and a sender for it).
@@ -163,14 +166,23 @@ class PushDeviceView(Model):
     last_sent_at: str | None = None
 
 
+ContactSharing = Literal["staff", "show"]
+
+
 class User(Model):
     user_id: str
     email: str
     name: str | None = None
     created_at: str
     prefs: NotifyPrefs = NotifyPrefs()
+    # Whether the web app reports which screens and features this person uses (usage telemetry).
+    analytics: bool = True
     # Secret part of the person's calendar feed URL.
     calendar_token: str | None = None
+    # Contact sheet: their phone, and who in their shows sees it and their email. Staff always do;
+    # "show" also shares with the cast and crew. Minors are staff only whatever this says.
+    phone: str | None = None
+    share_contact: ContactSharing = "staff"
 
 
 class Invite(Model):
@@ -276,7 +288,16 @@ class MyConflicts(Model):
 # ---- Scheduling ----------------------------------------------------------------------------------
 
 CallType = Literal[
-    "rehearsal", "music", "choreography", "run", "tech", "dress", "performance", "strike", "fitting"
+    "rehearsal",
+    "music",
+    "choreography",
+    "run",
+    "tech",
+    "dress",
+    "performance",
+    "strike",
+    "fitting",
+    "meeting",
 ]
 CallStatus = Literal["draft", "published"]
 # Who a call covers besides the people in its scenes.
@@ -457,6 +478,118 @@ class LineNoteRead(Model):
     at: str
 
 
+# ---- Departments and rehearsal reports ----------------------------------------------------------
+
+DeptNoteStatus = Literal["open", "done"]
+# What a department note came from: a stage manager's report, or a production meeting.
+DeptNoteSource = Literal["report", "meeting"]
+ReportKind = Literal["rehearsal", "performance"]
+ReportAttendance = Literal["absent", "late", "left_early"]
+
+
+class Department(Model):
+    """One department of the production team, e.g. Props. Notes are filed under its key."""
+
+    key: str
+    name: str
+    # The people in it: their notes are pinned for them, and they can mark them done.
+    user_ids: list[str] = []
+
+
+class ShowDepartments(Model):
+    """The show's departments in report order. Until staff save a list, a default one is used."""
+
+    SHOW_PREFIX = "DEPTS"
+
+    show_id: str
+    departments: list[Department]
+    updated_at: str
+
+
+class DeptNote(Model):
+    """One note for one department: one line, one thing to close. Open notes carry forward."""
+
+    SHOW_PREFIX = "DEPTNOTE#"
+
+    note_id: str
+    show_id: str
+    department: str
+    text: str
+    status: DeptNoteStatus = "open"
+    # Optionally, the person who'll deal with it.
+    owner_id: str | None = None
+    source: DeptNoteSource
+    source_id: str
+    # Filed in a report or meeting that hasn't gone out yet: only its writers see it.
+    draft: bool = False
+    created_by: str
+    created_at: str
+    updated_at: str
+    closed_by: str | None = None
+    closed_at: str | None = None
+
+
+class ReportAttendee(Model):
+    user_id: str
+    status: ReportAttendance
+    # Arrived (late) or left (left early), as HH:MM.
+    time: str | None = None
+
+
+class Report(Model):
+    """The stage manager's report on one rehearsal or performance, sent to staff and crew."""
+
+    SHOW_PREFIX = "REPORT#"
+
+    report_id: str
+    show_id: str
+    kind: ReportKind = "rehearsal"
+    date: str
+    title: str
+    call_id: str | None = None
+    # Rehearsals: when it actually started and ended, and what was worked.
+    start: str | None = None
+    end: str | None = None
+    worked: str | None = None
+    # Performances.
+    house_open: str | None = None
+    curtain_up: str | None = None
+    intermission_start: str | None = None
+    intermission_end: str | None = None
+    curtain_down: str | None = None
+    house_count: int | None = None
+    general: str | None = None
+    # Who was absent or late, from attendance. Worked out live while a draft; kept as sent.
+    attendance: list[ReportAttendee] | None = None
+    created_by: str
+    created_at: str
+    updated_at: str
+    sent_at: str | None = None
+    sent_by: str | None = None
+
+
+# ---- Production meetings -------------------------------------------------------------------------
+
+
+class Meeting(Model):
+    """A production meeting's agenda and minutes. The meeting itself (date, time, who's invited) is a
+    call of type "meeting" with the same id; this holds what the call doesn't. Action items are
+    department notes (DeptNote with source "meeting")."""
+
+    SHOW_PREFIX = "MEETING#"
+
+    call_id: str
+    show_id: str
+    # Extra topics before the department roll call.
+    topics: list[str] = []
+    # What each department reported, by department key.
+    minutes: dict[str, str] = {}
+    # When the notes were last emailed to the people invited.
+    published_at: str | None = None
+    published_by: str | None = None
+    updated_at: str
+
+
 # ---- Costumes and props --------------------------------------------------------------------------
 
 ItemKind = Literal["costume", "prop"]
@@ -578,7 +711,8 @@ class CostumeNeeds(Model):
 
 # ---- Callboard -----------------------------------------------------------------------------------
 
-NoticeAudience = Literal["everyone", "cast", "crew"]
+# custom: the people in Notice.recipients, picked by staff (e.g. everyone called for one call).
+NoticeAudience = Literal["everyone", "cast", "crew", "custom"]
 
 
 class Notice(Model):
@@ -588,6 +722,11 @@ class Notice(Model):
     title: str
     body: str
     audience: NoticeAudience = "everyone"
+    # For a custom audience: who it's for, and how staff described them ("Called Thu 7 PM").
+    recipients: list[str] = []
+    audience_label: str | None = None
+    # False for a message sent by email and push only: cast and crew don't see it on the board.
+    on_board: bool = True
     pinned: bool = False
     author_id: str
     created_at: str
@@ -1013,6 +1152,114 @@ class PersonalNote(Model):
     updated_at: str
 
 
+# ---- Auditions -----------------------------------------------------------------------------------
+# Kept in their own partition (PK AUDITION#<showId>, see audition_store.py), not under the show, so
+# auditioners' details never load with the show and expire on their own after it closes.
+
+# short = one line, paragraph = several, yesno, one = pick one, many = pick several.
+AuditionQuestionKind = Literal["short", "paragraph", "yesno", "one", "many"]
+
+
+class AuditionQuestion(Model):
+    """A question the director adds to the audition form, under the built-in ones."""
+
+    question_id: str
+    label: str
+    kind: AuditionQuestionKind
+    help: str | None = None
+    required: bool = False
+    # Choices for "one" and "many".
+    options: list[str] = []
+
+
+class AuditionSetup(Model):
+    """A show's audition settings: whether sign-ups are open, the public link, and the form's questions."""
+
+    show_id: str
+    theater_id: str
+    open: bool = False
+    # The public sign-up link is /audition/<linkToken>. Changing it turns the old link off.
+    link_token: str
+    intro: str | None = None
+    location: str | None = None
+    questions: list[AuditionQuestion] = []
+    # What the callback email says: when and where, and what to prepare.
+    callback_when: str | None = None
+    callback_note: str | None = None
+    cast_posted_at: str | None = None
+    created_at: str
+    updated_at: str
+    expires_at: int | None = None
+
+
+class AuditionSlot(Model):
+    """One audition time people can sign up for."""
+
+    slot_id: str
+    show_id: str
+    date: str
+    start: str
+    capacity: int = 1
+    location: str | None = None
+    expires_at: int | None = None
+
+
+AuditionerStatus = Literal["signed_up", "cancelled"]
+
+
+class Auditioner(Model):
+    """Someone who signed up to audition (or walked in). No account: they're matched by email when cast."""
+
+    person_id: str
+    show_id: str
+    name: str
+    email: str
+    phone: str | None = None
+    minor: bool = False
+    age: int | None = None
+    guardian_name: str | None = None
+    guardian_phone: str | None = None
+    guardian_email: str | None = None
+    # Parts they'd like (breakdown character ids), and whether they'd take any part.
+    char_ids: list[str] = []
+    any_role: bool = False
+    # Rehearsal dates they can't make, from the show's calendar.
+    conflict_dates: list[str] = []
+    conflict_note: str | None = None
+    # Answers to the director's questions, by question id. Single answers are a one-item list.
+    answers: dict[str, list[str]] = {}
+    slot_id: str | None = None
+    walk_in: bool = False
+    status: AuditionerStatus = "signed_up"
+    checked_in_at: str | None = None
+    seen: bool = False
+    callback: bool = False
+    # Parts to read for at callbacks; empty means "the parts they asked for".
+    callback_char_ids: list[str] = []
+    callback_sent_at: str | None = None
+    cast_char_ids: list[str] = []
+    # Set once the cast list is posted and they've been invited to the show.
+    invited_user_id: str | None = None
+    thanked_at: str | None = None
+    # Hash of the token in their "change or cancel" link.
+    edit_hash: str
+    created_at: str
+    updated_at: str
+    expires_at: int | None = None
+
+
+class AuditionNote(Model):
+    """One staff member's private note and 0-3 star rating on one auditioner."""
+
+    show_id: str
+    person_id: str
+    user_id: str
+    text: str | None = None
+    stars: int = Field(default=0, ge=0, le=3)
+    updated_at: str
+    expires_at: int | None = None
+
+
 # ---- Rehearsal goals and scene readiness ---------------------------------------------------------
 
 # The checklist item that off-book deadlines hang off. Every show's checklist has it (it can be renamed).
@@ -1090,5 +1337,39 @@ class CallGoal(Model):
     milestone_id: str | None = None
     done_at: str | None = None
     done_by: str | None = None
+    created_at: str
+    updated_at: str
+
+
+# ---- Prompt book ---------------------------------------------------------------------------------
+
+# lx = lights, sq = sound, fly = rail, deck = shifts and other deck cues, spot = follow spots.
+CueDept = Literal["lx", "sq", "fly", "deck", "spot", "video", "other"]
+
+
+class Cue(Model):
+    """One cue in the stage manager's prompt book, placed by script page and the line it's called on.
+
+    Cues run in `position` order (script order). Neighbouring cues on the same page and line are called
+    together ("GO LX 47 and SQ F")."""
+
+    SHOW_PREFIX = "CUE#"
+
+    cue_id: str
+    show_id: str
+    dept: CueDept
+    # As the SM calls it: "47", "47.5", "F".
+    number: str
+    # Script page as printed, e.g. "38" or "38a".
+    page: str | None = None
+    scene_id: str | None = None
+    # The standby/GO line or moment, e.g. "…couched in flowers." or "On Titania's exit".
+    line: str | None = None
+    # What happens, e.g. "Fade to night, 8 count".
+    action: str | None = None
+    note: str | None = None
+    # A scene shift this deck cue calls, from the shifts tracker.
+    shift_id: str | None = None
+    position: float
     created_at: str
     updated_at: str

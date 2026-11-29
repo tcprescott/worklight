@@ -1,5 +1,6 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { api } from "./api";
+import { setTelemetrySession } from "./lib/telemetry";
 import type { Me } from "./types";
 import { useAsync } from "./useAsync";
 
@@ -13,6 +14,9 @@ const SessionContext = createContext<Session | undefined>(undefined);
 /** Loads /api/me once for the signed-in person; pages read it with useSession(). */
 export function SessionProvider(props: { children: (state: { loading: boolean; error?: string }) => ReactNode }) {
   const { data, error, loading, reload } = useAsync(() => api.me(), []);
+  useEffect(() => {
+    if (data) setTelemetrySession(data);
+  }, [data]);
   if (!data) return <>{props.children({ loading, error })}</>;
   return (
     <SessionContext.Provider value={{ me: data, reload: async () => void (await reload()) }}>

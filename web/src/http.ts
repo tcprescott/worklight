@@ -1,5 +1,6 @@
 /** Calls to the Places, Please API: auth headers, one retry on 401, errors as ApiError. */
 import { getIdToken } from "./auth";
+import { noteApiCall } from "./lib/telemetry";
 import type { Photo } from "./types";
 
 export class ApiError extends Error {
@@ -20,6 +21,7 @@ export async function request<T>(method: string, path: string, body?: unknown, r
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401 && !retried) return request<T>(method, path, body, true);
+  if (res.ok) noteApiCall(method, path);
   if (res.status === 204) return undefined as T;
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new ApiError(res.status, data.error ?? `Request failed (${res.status})`);

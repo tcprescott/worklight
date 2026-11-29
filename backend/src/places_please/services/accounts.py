@@ -61,15 +61,20 @@ def get_me(ctx: Ctx, user: User) -> Me:
 class UpdateMeBody(Model):
     name: Annotated[str, text(100)] | None = None
     prefs: NotifyPrefs | None = None
+    analytics: bool | None = None
 
 
 def update_me(ctx: Ctx, user: User, body: UpdateMeBody) -> User:
-    if body.prefs is None and body.name is not None:
+    if body.prefs is None and body.analytics is None and body.name is not None:
         ctx.store.update_user_name(user.user_id, body.name)
         return user.model_copy(update={"name": body.name})
     current = ctx.store.get_user(user.user_id) or user
     updated = current.model_copy(
-        update={"name": body.name or current.name, "prefs": body.prefs or current.prefs}
+        update={
+            "name": body.name or current.name,
+            "prefs": body.prefs or current.prefs,
+            "analytics": current.analytics if body.analytics is None else body.analytics,
+        }
     )
     ctx.store.put_user(updated)
     return updated
