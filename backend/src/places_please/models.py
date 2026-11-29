@@ -146,8 +146,9 @@ class NotifyPrefs(Model):
     push_reports: bool = True
 
 
-# webpush = a browser subscription. A native app later adds its own kind (and a sender for it).
-PushKind = Literal["webpush"]
+# webpush = a browser subscription; native = the iOS or Android app, reached by its push token.
+PushKind = Literal["webpush", "native"]
+NativePlatform = Literal["ios", "android"]
 
 
 class PushDevice(Model):
@@ -157,9 +158,12 @@ class PushDevice(Model):
     user_id: str
     kind: PushKind
     # Web push: the subscription's endpoint on the browser vendor's push service, and its two keys.
-    endpoint: str
-    p256dh: str
-    auth: str
+    endpoint: str = ""
+    p256dh: str = ""
+    auth: str = ""
+    # Native: the app's push token and which phone it's on.
+    token: str | None = None
+    platform: NativePlatform | None = None
     # Shown in settings, e.g. "Chrome on Android".
     label: str | None = None
     created_at: str
@@ -169,6 +173,7 @@ class PushDevice(Model):
 class PushDeviceView(Model):
     device_id: str
     kind: PushKind
+    platform: NativePlatform | None = None
     label: str | None = None
     created_at: str
     last_sent_at: str | None = None

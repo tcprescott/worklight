@@ -1,4 +1,5 @@
-"""Push channels. Each kind of device (browser now, native app later) has a sender that knows how to reach it.
+"""Push channels. Each kind of device (a browser, or the iOS and Android apps) has a sender that knows how to
+reach it.
 
 Adding a channel means writing a PushSender for its kind and passing it to Pusher; nothing that decides who
 gets told what needs to change.
@@ -67,6 +68,9 @@ class Pusher:
     @property
     def enabled(self) -> bool:
         return bool(self.senders)
+
+    def can_send(self, kind: str) -> bool:
+        return kind in self.senders
 
     @property
     def web_public_key(self) -> str | None:

@@ -5,6 +5,7 @@ import { App } from "./App";
 import { restoreSession } from "./auth";
 import { loadConfig } from "./config";
 import { startAppLinks } from "./lib/appLinks";
+import { startNativePush } from "./lib/nativePush";
 import { registerServiceWorker } from "./lib/push";
 import { startTelemetry } from "./lib/telemetry";
 
@@ -21,6 +22,7 @@ Promise.all([loadConfig(), restoreSession()])
     );
     // After the first render, so a link that launched the app lands on its page.
     startAppLinks();
+    startNativePush();
   })
   .catch((err: Error) => root.render(<p className="page error">{err.message}</p>));
 

@@ -12,5 +12,8 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- Push notifications (Firebase passes them on to Apple). Xcode switches this to production for App Store builds. -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

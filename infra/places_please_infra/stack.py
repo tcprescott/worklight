@@ -281,12 +281,16 @@ class PlacesPleaseStack(Stack):
         # SecureString (CloudFormation can't create those), so it outlives the stack. Delete it by hand to
         # reset; that ends every subscription.
         vapid_param_name = f"/{self.stack_name}/vapid-key"
+        # Native push (FCM) service account key. You put it here by hand as a SecureString (README); until
+        # then the apps can't turn push on and everything else works as before.
+        fcm_param_name = f"/{self.stack_name}/fcm-service-account"
         shared_env = {
             "TABLE_NAME": table.table_name,
             "FROM_EMAIL": s.from_email,
             "APP_URL_PARAM": app_url_param.parameter_name,
             "PHOTO_BUCKET": photo_bucket.bucket_name,
             "VAPID_KEY_PARAM": vapid_param_name,
+            "FCM_CREDENTIALS_PARAM": fcm_param_name,
         }
 
         def fn(
@@ -337,6 +341,16 @@ class PlacesPleaseStack(Stack):
                         resources=[
                             self.format_arn(
                                 service="ssm", resource="parameter", resource_name=vapid_param_name[1:]
+                            )
+                        ],
+                    )
+                )
+                f.add_to_role_policy(
+                    iam.PolicyStatement(
+                        actions=["ssm:GetParameter"],
+                        resources=[
+                            self.format_arn(
+                                service="ssm", resource="parameter", resource_name=fcm_param_name[1:]
                             )
                         ],
                     )

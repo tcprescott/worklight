@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
@@ -13,6 +14,10 @@ export default defineConfig(({ mode }) => {
     throw new Error("Set VITE_SITE_URL to the deployed site (e.g. its CloudFront URL) to build the apps.");
   }
   return {
+    resolve: {
+      // The push plugin's browser version wants the Firebase JS SDK; the site never uses it (src/lib/firebaseWebStub.ts).
+      alias: { "firebase/messaging": fileURLToPath(new URL("./src/lib/firebaseWebStub.ts", import.meta.url)) },
+    },
     plugins: [
       react(),
       {

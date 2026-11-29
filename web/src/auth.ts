@@ -1,5 +1,6 @@
 import { KeychainAccess, SecureStorage } from "@aparajita/capacitor-secure-storage";
 import { Browser } from "@capacitor/browser";
+import { FirebaseMessaging } from "@capacitor-firebase/messaging";
 import { AppleSignIn, SignInScope } from "@capawesome/capacitor-apple-sign-in";
 import { getConfig } from "./config";
 import { APP_URL_SCHEME, isIos, isNative, siteUrl } from "./lib/native";
@@ -64,6 +65,8 @@ function saveSession(idToken: string, refreshToken: string, expiresInSeconds: nu
 
 export function signOut() {
   writeStored(null);
+  // In the apps, drop this phone's push token so the next person to sign in doesn't get these notifications.
+  if (isNative()) void FirebaseMessaging.deleteToken().catch(() => undefined);
 }
 
 export function isSignedIn(): boolean {

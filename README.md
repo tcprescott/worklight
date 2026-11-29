@@ -93,6 +93,20 @@ Sign in with Apple capability on the App ID. People who pick Hide My Email get a
 address as their account; for invites and reminders to reach it, register the SES sending domain (or `fromEmail`)
 under Sign in with Apple for Email Communication in the developer portal.
 
+Push notifications in the apps go through Firebase Cloud Messaging for both phones (Firebase passes iPhone
+notifications on to Apple). Until it's set up, the apps say push isn't switched on and everything else works.
+FCM is free. To set it up:
+
+1. Create a Firebase project and add an iOS app and an Android app, both with the ID `com.tcprescott.placesplease`.
+2. Download `GoogleService-Info.plist` and add it to the `App` group in Xcode, and put `google-services.json` in
+   `web/android/app/`. These hold public identifiers, not secrets, so they can be committed.
+3. Enable Push Notifications on the iOS App ID, create an APNs key in the Apple developer portal, and upload it in
+   Firebase under Project settings > Cloud Messaging.
+4. In Firebase, Project settings > Service accounts > Generate new private key, then store the JSON where the
+   stack reads it (a SecureString in SSM's free standard tier):
+   `aws ssm put-parameter --type SecureString --name /PlacesPlease-<stage>/fcm-service-account --value file://key.json`.
+   Lambdas pick it up on their next cold start. Delete the downloaded key file afterwards.
+
 `npm run native:assets` regenerates the app icons and splash screens from `web/public/brand/`.
 
 ## Deploy

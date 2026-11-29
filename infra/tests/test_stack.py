@@ -1,3 +1,5 @@
+import json
+
 import aws_cdk as cdk
 import pytest
 from aws_cdk.assertions import Match, Template
@@ -309,3 +311,27 @@ def test_checks_sign_in_with_apple_tokens_are_for_the_app(template: Template) ->
             "Environment": {"Variables": Match.object_like({"APPLE_AUDIENCE": APP_ID})},
         },
     )
+
+
+def test_lets_the_sending_functions_read_the_native_push_key(template: Template) -> None:
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": "places_please.handlers.api.handler",
+            "Environment": {
+                "Variables": Match.object_like({"FCM_CREDENTIALS_PARAM": "/Test/fcm-service-account"})
+            },
+        },
+    )
+    api_policy = next(
+        p
+        for name, p in template.find_resources("AWS::IAM::Policy").items()
+        if name.startswith("ApiFunctionServiceRole")
+    )
+    reads = [
+        st
+        for st in api_policy["Properties"]["PolicyDocument"]["Statement"]
+        if st["Action"] == "ssm:GetParameter"
+        and "parameter/Test/fcm-service-account" in json.dumps(st["Resource"])
+    ]
+    assert len(reads) == 1
