@@ -34,6 +34,7 @@ Without them the apps still run: push says it isn't switched on, and sign-in lin
 | Android back button: closes a dialog, then goes back, then leaves the app | `lib/nativeShell.ts` |
 | Links to other sites open in the in-app browser; links to our own site open in the app | `lib/nativeShell.ts` |
 | A light haptic tap on main buttons and tabs | `lib/nativeShell.ts` |
+| Add to calendar puts a call straight into the phone's calendar (one permission prompt; the system's new-event sheet if declined) | `lib/nativeCalendar.ts` |
 | Optional app lock (Face ID, Touch ID, fingerprint or passcode), per phone, under Account | `lib/appLock.ts` |
 | Read-only offline copy of the pages the person opened | `lib/offline.ts` |
 | Push through Firebase Cloud Messaging | `lib/nativePush.ts`, `backend/.../fcm.py` |
@@ -100,7 +101,9 @@ encrypted in transit, and people can delete it (Delete my account):
 | Product interaction | Screens and key actions (usage telemetry, can be turned off under Account) | Analytics |
 | Device ID | The push token, only when notifications are on | App functionality |
 
-No third-party analytics or ad SDKs are in the apps. Firebase is used only for push messages (no Analytics).
+The apps also ask to add events to the phone's calendar (Add to calendar). On iOS 17 and later that's add-only;
+Android's permission includes reading, but the app never reads calendar events, and nothing from the calendar
+leaves the phone, so it isn't "collected" data for either form. No third-party analytics or ad SDKs are in the apps. Firebase is used only for push messages (no Analytics).
 
 **App Store.** Create the app in App Store Connect with the bundle ID above. Answer export compliance as "uses
 only standard encryption" (HTTPS); `ITSAppUsesNonExemptEncryption` is set to false in `Info.plist` so you aren't
@@ -116,8 +119,21 @@ to stay opted in for the whole 14 days.
 
 ## Reviewer sign-in
 
-Not set up yet. App Review (and Play's review) need to get into the app without receiving an email. How it should
-work is still being decided.
+Reviewers can't receive the emailed link, so one demo address can sign in with a passcode instead. It's off until
+you turn it on, works only for that address, and turns off again within five minutes of deleting the parameter
+(`backend/src/places_please/reviewer_sign_in.py`).
+
+1. Pick a demo address you control (it receives the usual emails too) and a passcode of at least 24 random
+   characters, for example from a password manager.
+2. Store both where the sign-in check reads them (SSM's free standard tier):
+   `aws ssm put-parameter --type SecureString --name /PlacesPlease-<stage>/reviewer-sign-in --value '{"email": "<demo address>", "passcode": "<passcode>"}'`
+3. Sign in as the demo address once and set up something worth reviewing: a company, a show with a few calls,
+   and the demo account in the cast, so the reviewer sees a filled-in app rather than an empty one.
+4. In App Store Connect (App Review Information) and Play Console (App access), give the address and passcode
+   with these steps: "Enter the email, tap Email me a sign-in link, then tap Have a review passcode? and enter
+   the passcode."
+5. After approval, delete it: `aws ssm delete-parameter --name /PlacesPlease-<stage>/reviewer-sign-in`. Put it
+   back (with a new passcode) before the next submission.
 
 ## Continuous integration
 

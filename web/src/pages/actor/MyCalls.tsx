@@ -12,6 +12,8 @@ import { checkInHere, checkInOpen, ReportSheet, SeenPill, stillAhead, toldText }
 import { useAsync } from "../../useAsync";
 import { callWhat, directionsUrl, lowerFirst, useDirector, useStageManager } from "./actorLib";
 import { CalendarLinks, downloadCallIcs } from "./CalendarLinks";
+import { isNative } from "../../lib/native";
+import { addCallToPhoneCalendar } from "../../lib/nativeCalendar";
 import { withSlots } from "../../features/registry";
 import "./actor.css";
 
@@ -60,7 +62,10 @@ export function MyCalls(props: ShowPageProps) {
   const [calOpen, setCalOpen] = useState(false);
   const [toast, showToast] = useToast();
   const addOne = (call: MyCall) =>
-    downloadCallIcs(call.callId, `${show.name} ${call.date}`).catch((err: Error) => showToast(err.message));
+    (isNative()
+      ? addCallToPhoneCalendar(call).then((how) => how === "added" && showToast("Added to your calendar"))
+      : downloadCallIcs(call.callId, `${show.name} ${call.date}`)
+    ).catch((err: Error) => showToast(err.message || "Couldn't add it to your calendar."));
 
   const calls = data?.[0] ?? [];
   const days = (data?.[1] ?? []).filter((d) => d.showId === show.showId);

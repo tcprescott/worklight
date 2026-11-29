@@ -383,3 +383,27 @@ def test_lets_the_api_delete_a_persons_sign_ins(template: Template) -> None:
         if st["Action"] == ["cognito-idp:ListUsers", "cognito-idp:AdminDeleteUser"]
     ]
     assert len(grants) == 1 and "Users" in json.dumps(grants[0]["Resource"])
+
+
+def test_lets_the_sign_in_check_read_the_reviewer_passcode(template: Template) -> None:
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": "places_please.handlers.auth.verify_auth_challenge",
+            "Environment": {
+                "Variables": Match.object_like({"REVIEWER_SIGN_IN_PARAM": "/Test/reviewer-sign-in"})
+            },
+        },
+    )
+    policy = next(
+        p
+        for name, p in template.find_resources("AWS::IAM::Policy").items()
+        if name.startswith("VerifyAuthChallengeFunctionServiceRole")
+    )
+    reads = [
+        st
+        for st in policy["Properties"]["PolicyDocument"]["Statement"]
+        if st["Action"] == "ssm:GetParameter"
+        and "parameter/Test/reviewer-sign-in" in json.dumps(st["Resource"])
+    ]
+    assert len(reads) == 1

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { appleSignInAvailable, requestMagicLink, signInWithApple, startProviderSignIn } from "../auth";
+import { appleSignInAvailable, requestMagicLink, signInWithApple, signInWithPasscode, startProviderSignIn } from "../auth";
 import { getConfig } from "../config";
 import { match, navigate } from "../router";
 import { Wordmark } from "../shell";
@@ -95,6 +95,7 @@ export function SignIn(props: {
           <button className="actor-underline" onClick={() => setState("idle")}>
             Use a different email
           </button>
+          <PasscodeSignIn email={email.trim().toLowerCase()} next={props.next} />
         </div>
       </main>
     );
@@ -153,5 +154,46 @@ export function SignIn(props: {
       <FormError error={error} />
       <p className="actor-foot">No password to remember. We'll send a link that signs you in.</p>
     </main>
+  );
+}
+
+/** For App Store and Google Play reviewers, who can't receive the email: see signInWithPasscode. */
+function PasscodeSignIn(props: { email: string; next: string }) {
+  const [open, setOpen] = useState(false);
+  const [passcode, setPasscode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  if (!open)
+    return (
+      <button className="actor-underline small muted" onClick={() => setOpen(true)}>
+        Have a review passcode?
+      </button>
+    );
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(undefined);
+    try {
+      await signInWithPasscode(props.email, passcode.trim());
+      navigate(props.next, true);
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="actor-auth-form">
+      <label className="field">
+        Review passcode
+        <input value={passcode} autoComplete="off" autoCapitalize="none" onChange={(e) => setPasscode(e.target.value)} />
+      </label>
+      <FormError error={error} />
+      <button type="submit" className="btn btn-primary btn-block" disabled={busy || !passcode.trim()}>
+        {busy ? "Signing in..." : "Sign in"}
+      </button>
+    </form>
   );
 }
