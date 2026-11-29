@@ -61,6 +61,7 @@ jobs:
           FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
           FACEBOOK_APP_SECRET_NAME: ${{ vars.FACEBOOK_APP_SECRET_NAME }}
           ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '5' }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
@@ -76,6 +77,7 @@ jobs:
           -c facebookAppId="$FACEBOOK_APP_ID"
           -c facebookAppSecretName="$FACEBOOK_APP_SECRET_NAME"
           -c alertEmail="$ALERT_EMAIL"
+          -c contactEmail="$CONTACT_EMAIL"
           -c monthlyBudgetUsd="$MONTHLY_BUDGET_USD"
           -c appleTeamId="$APPLE_TEAM_ID"
           -c androidCertSha256="$ANDROID_CERT_SHA256"

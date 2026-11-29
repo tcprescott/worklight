@@ -88,6 +88,13 @@
   height: 1px;
   background: var(--rule);
 }
+.actor-consent {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
 .actor-foot {
   margin-top: auto;
   font-size: 13px;
@@ -1486,4 +1493,9 @@ button.actor-level {
   border: 1px solid var(--rule);
   border-radius: 8px;
   line-height: 1.4;
+}
+
+/* Account: links to /terms and /privacy under the cards. */
+.legal-links {
+  text-align: center;
 }

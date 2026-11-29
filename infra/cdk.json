@@ -12,6 +12,7 @@
     "facebookAppId": "",
     "facebookAppSecretName": "",
     "alertEmail": "",
+    "contactEmail": "",
     "monthlyBudgetUsd": 5,
     "appleTeamId": "",
     "androidCertSha256": "",

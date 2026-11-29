@@ -73,6 +73,9 @@ class Settings:
     facebook: FacebookSignIn | None = None
     # Gets an email when spend passes 80% of the budget, or is forecast to pass 100%.
     alert_email: str | None = None
+    # Shown on the privacy policy and terms (/privacy, /terms) as the address for privacy and support
+    # questions, e.g. privacy@<your domain>. The pages say "not set yet" until it is.
+    contact_email: str | None = None
     monthly_budget_usd: float = 5
     # Built web app (web/dist). Skipped when the folder doesn't exist, e.g. in tests.
     web_dist_path: Path | None = None
@@ -589,6 +592,7 @@ class PlacesPleaseStack(Stack):
                             "hostedUiUrl": hosted_ui.base_url() if hosted_ui else None,
                             "googleEnabled": bool(s.google),
                             "facebookEnabled": bool(s.facebook),
+                            "contactEmail": s.contact_email,
                         },
                     ),
                 ],
