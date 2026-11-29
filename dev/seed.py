@@ -20,7 +20,7 @@ from places_please.models import (
     User,
     WeeklyConflict,
 )
-from places_please.services import schedule
+from places_please.services import features, schedule
 from places_please.services.base import Ctx, user_for_email
 
 # (name, part or title, role, department, status) where status is invited, joined or ready.
@@ -136,7 +136,12 @@ def seed(ctx: Ctx) -> None:
     store = ctx.store
     now = now_iso()
     jordan = user_for_email(ctx, "jordan@example.org", "Jordan Reyes")
-    theater = Theater(theater_id="maplewood", name="Maplewood Players", plan="free", created_at=now)
+    # Every optional feature is switched on, so the sample company shows all the seeded data. Integrations
+    # stays at its default (off).
+    on = {n: True for n, t in features.toggles().items() if t.group == "feature"}
+    theater = Theater(
+        theater_id="maplewood", name="Maplewood Players", plan="free", created_at=now, features=on
+    )
     store.create_theater(theater, jordan.user_id, "Artistic director")
     for name, title in (("Helen Ortiz", "Board president"), ("Raj Mehta", "Treasurer")):
         store.put_admin(theater.theater_id, user_for_email(ctx, email_for(name), name).user_id, title)

@@ -8,6 +8,9 @@ from places_please.rest import UserDep
 from places_please.services import notebook
 from places_please.services.base import Ctx
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "blocking"
+
 # Private notes: the app only, not /api/v1 company keys.
 PUBLIC_API = False
 

@@ -39,6 +39,8 @@ class Theater(Model):
     name: str
     plan: Plan
     created_at: str
+    # Feature switches the company's admins changed from their defaults (see services/features.py).
+    features: dict[str, bool] = {}
 
 
 class RehearsalSlot(Model):
@@ -787,6 +789,8 @@ class MyShow(Model):
 class MyTheater(Model):
     theater: Theater
     role: TheaterRole
+    # The company's switched-on features (see services/features.py).
+    features: list[str] = []
 
 
 class MyKeeper(Model):
@@ -805,6 +809,8 @@ class Me(Model):
     theaters: list[MyTheater]
     shows: list[MyShow]
     keeps: list[MyKeeper] = []
+    # Whether any company I'm in has Integrations switched on (API keys, the Claude connection).
+    integrations: bool = False
 
 
 class ShowView(Model):
@@ -818,6 +824,8 @@ class ShowView(Model):
     access: list[str] = []
     # For people who manage the show's people: the kinds of access they can tick for someone.
     access_options: list["AccessOption"] | None = None
+    # The company's switched-on features (see services/features.py).
+    features: list[str] = []
 
 
 class AccessOption(Model):
@@ -897,6 +905,21 @@ class TheaterView(Model):
     theater: Theater
     admins: list[Admin]
     shows: list[ShowSummary]
+    # The company's switched-on features (see services/features.py).
+    features: list[str] = []
+
+
+class FeatureSwitch(Model):
+    """One optional feature's switch, as the company's Features page shows it."""
+
+    name: str
+    label: str
+    hint: str
+    group: Literal["feature", "advanced"]
+    default: bool
+    on: bool
+    # False when the company's plan doesn't include it (it stays off until the plan changes).
+    available: bool = True
 
 
 # ---- Safety info ---------------------------------------------------------------------------------

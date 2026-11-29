@@ -26,6 +26,7 @@ from places_please.records.blocking import (
     StagePiece,
 )
 from places_please.roles import ShowAction
+from places_please.services import features
 from places_please.services.base import (
     Conflict,
     Ctx,
@@ -586,3 +587,15 @@ def handle_suggestion(ctx: Ctx, user: User, show_id: str, note_id: str, body: Ha
     )
     ctx.store.put(note)
     return HandleResult(note=note, beat=beat)
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="blocking",
+        label="Blocking",
+        hint="Blocking notes by scene, and each actor's own notebook.",
+        default=False,
+        order=40,
+    )
+)

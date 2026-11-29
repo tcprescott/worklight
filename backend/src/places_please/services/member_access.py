@@ -26,6 +26,8 @@ class AccessGrant:
     # Extra check on who may turn it on or off, beyond being able to manage people.
     may_change: Callable[[Ctx, ShowAccess, User], bool] | None = None
     forbidden: str = "You can't change this access"
+    # The company feature switch it belongs to (see services/features.py); hidden while that is off.
+    feature: str | None = None
 
     def fits(self, role: ShowRole) -> bool:
         return self.roles is None or role in self.roles
@@ -48,11 +50,12 @@ def grants() -> dict[str, AccessGrant]:
     return _GRANTS
 
 
-def options() -> list[AccessOption]:
+def options(enabled: list[str] | None = None) -> list[AccessOption]:
+    """The ticks for the People edit dialog; pass the company's switched-on features to leave out the rest."""
     return [
         AccessOption(name=g.name, label=g.label, hint=g.hint, roles=list(g.roles) if g.roles else None)
         for g in grants().values()
-        if g.in_member_dialog
+        if g.in_member_dialog and (enabled is None or g.feature is None or g.feature in enabled)
     ]
 
 

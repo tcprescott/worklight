@@ -24,7 +24,7 @@ from places_please.models import (
 )
 from places_please.records import strike as strike_records
 from places_please.records.strike import StrikeTask
-from places_please.services import member_access
+from places_please.services import features, member_access
 from places_please.services.base import (
     Conflict,
     Ctx,
@@ -54,11 +54,14 @@ Cents = Annotated[int, Field(ge=0, le=MAX_CENTS)]
 
 COSTUMES = member_access.register(
     member_access.AccessGrant(
-        name="costumes", label="Costume access", hint="Manages costumes and sees the cast's measurements"
+        name="costumes",
+        label="Costume access",
+        hint="Manages costumes and sees the cast's measurements",
+        feature="wardrobe",
     )
 )
 PROPS = member_access.register(
-    member_access.AccessGrant(name="props", label="Props access", hint="Manages props")
+    member_access.AccessGrant(name="props", label="Props access", hint="Manages props", feature="wardrobe")
 )
 
 
@@ -698,3 +701,15 @@ def mark_group_returned(ctx: Ctx, show_id: str, key: str) -> None:
         _free_stock(ctx, item)
     if done:
         ctx.store.put_show_items(done)
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="wardrobe",
+        label="Costumes and props",
+        hint="Costume and prop tracking for each show, measurements, and the company stock.",
+        default=False,
+        order=30,
+    )
+)

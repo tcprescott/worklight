@@ -5,6 +5,9 @@ import strawberry
 from places_please.gql import GInfo, build
 from places_please.services import linenotes as linenotes_service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "line_notes"
+
 
 @strawberry.type
 class LineNote:

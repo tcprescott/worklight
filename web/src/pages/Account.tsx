@@ -79,7 +79,7 @@ export function Account() {
               <CalendarLinks />
             </div>,
           ],
-        ])}
+        ], me.integrations ? ["integrations"] : [])}
       </main>
       {toast}
     </CompanyShell>

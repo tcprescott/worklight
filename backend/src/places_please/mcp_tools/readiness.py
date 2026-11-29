@@ -3,6 +3,9 @@
 from places_please.mcp_tools import Tools, out
 from places_please.services import readiness as service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "readiness"
+
 
 def register(t: Tools) -> None:
     ctx, who, scoped, write = t.ctx, t.who, t.scoped, t.write

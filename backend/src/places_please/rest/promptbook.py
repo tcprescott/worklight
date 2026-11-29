@@ -7,6 +7,9 @@ from places_please.rest import UserDep
 from places_please.services import promptbook
 from places_please.services.base import Ctx
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "prompt_book"
+
 # Staff and crew tooling; keep it off /api/v1 until someone asks for it there.
 PUBLIC_API = False
 

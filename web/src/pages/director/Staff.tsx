@@ -140,8 +140,8 @@ function StaffPage(props: { view: TheaterView; reload: () => Promise<void>; setV
             </section>
           ))}
 
-          {isAdmin && <KeepersCard theaterId={theaterId} showToast={showToast} />}
-          {isAdmin && <ApiKeysCard theaterId={theaterId} admins={view.admins} showToast={showToast} />}
+          {isAdmin && view.features.includes("wardrobe") && <KeepersCard theaterId={theaterId} showToast={showToast} />}
+          {isAdmin && view.features.includes("integrations") && <ApiKeysCard theaterId={theaterId} admins={view.admins} showToast={showToast} />}
         </div>
         {active.length === 0 && (
           <p className="co-hint" style={{ marginTop: 16 }}>

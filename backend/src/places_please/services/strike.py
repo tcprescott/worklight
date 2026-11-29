@@ -11,6 +11,7 @@ from places_please.ids import new_id, now_iso
 from places_please.models import CallContent, Model, Show, User
 from places_please.records import strike as strike_records
 from places_please.records.strike import StrikeTask, StrikeTemplateTask
+from places_please.services import features
 from places_please.services.base import (
     Ctx,
     Forbidden,
@@ -303,3 +304,15 @@ def put_template(ctx: Ctx, user: User, theater_id: str, body: PutTemplateBody) -
         ],
     )
     return get_template(ctx, user, theater_id)
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="strike",
+        label="Strike checklist",
+        hint="The company strike list, copied into each show and assigned to crew.",
+        default=False,
+        order=80,
+    )
+)

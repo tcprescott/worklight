@@ -8,6 +8,9 @@ from places_please.services import measurements, stock, wardrobe
 from places_please.services.base import Ctx, readable_show
 from places_please.services.photo_uploads import Photo, save_photo
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "wardrobe"
+
 # A picture is sent as the raw request body: image/jpeg, image/png or image/webp, at most 4 MB.
 PICTURE = {
     "requestBody": {

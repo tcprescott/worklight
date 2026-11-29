@@ -4,6 +4,7 @@ from places_please import clock
 from places_please.ids import new_id, now_iso
 from places_please.mailer import admin_added_email
 from places_please.models import Admin, Member, Model, ShowSummary, Theater, TheaterView, User
+from places_please.services import features
 from places_please.services.base import (
     Ctx,
     Email,
@@ -86,7 +87,12 @@ def get_theater(ctx: Ctx, user: User, theater_id: str) -> TheaterView:
                 ),
             )
         )
-    return TheaterView(theater=theater, admins=_admins(ctx, theater_id), shows=summaries)
+    return TheaterView(
+        theater=theater,
+        admins=_admins(ctx, theater_id),
+        shows=summaries,
+        features=features.enabled(theater),
+    )
 
 
 class AddAdminBody(Model):

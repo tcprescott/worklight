@@ -5,6 +5,9 @@ import strawberry
 from places_please.gql import GInfo, build
 from places_please.services import readiness as service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "readiness"
+
 
 @strawberry.type
 class ReadinessItem:

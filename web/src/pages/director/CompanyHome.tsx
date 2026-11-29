@@ -309,7 +309,8 @@ function Home(props: { view: TheaterView; reload: () => Promise<void>; setView: 
 
         <aside>
           <AdminsPanel admins={view.admins} meId={me.user.userId} theaterId={theaterId} />
-          {withSlots("companyPanels", { theaterId }, [])}
+          <FeaturesPanel theaterId={theaterId} on={view.features.length} />
+          {withSlots("companyPanels", { theaterId }, [], view.features)}
         </aside>
       </main>
       {archiving && (
@@ -327,6 +328,20 @@ function Home(props: { view: TheaterView; reload: () => Promise<void>; setView: 
       )}
       {toast}
     </CompanyShell>
+  );
+}
+
+function FeaturesPanel(props: { theaterId: string; on: number }) {
+  return (
+    <section className="co-panel" aria-label="Features">
+      <h2 className="co-panel-title">Features</h2>
+      <span className="co-panel-sub">
+        Pick the extras your company uses, like auditions, costumes or the strike checklist. {props.on} switched on.
+      </span>
+      <Link to={`/c/${props.theaterId}/features`} className="btn btn-dashed">
+        Choose features
+      </Link>
+    </section>
   );
 }
 

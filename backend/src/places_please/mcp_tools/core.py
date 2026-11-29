@@ -5,6 +5,7 @@ from places_please.services import accounts as accounts_service
 from places_please.services import breakdown as breakdown_service
 from places_please.services import callboard as callboard_service
 from places_please.services import conflicts as conflicts_service
+from places_please.services import features
 from places_please.services import schedule as schedule_service
 from places_please.services import shows as shows_service
 from places_please.services import theaters as theaters_service
@@ -17,7 +18,11 @@ def register(t: Tools) -> None:
     def list_shows() -> str:
         p = who()
         if p.personal:
-            return out(accounts_service.get_me(ctx, p.user).shows)
+            # Only shows whose company has Integrations switched on.
+            mine = accounts_service.get_me(ctx, p.user).shows
+            theaters = ctx.store.get_theaters(s.show.theater_id for s in mine)
+            on = {t.theater_id for t in theaters if features.is_on(t, "integrations")}
+            return out([s for s in mine if s.show.theater_id in on])
         return out(theaters_service.get_theater(ctx, p.user, str(p.key.theater_id)).shows)
 
     @t.tool(

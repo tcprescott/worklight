@@ -47,6 +47,11 @@ export interface PublicPage {
 }
 
 export interface Feature {
+  /**
+   * The company feature switch this needs on (a name from GET /theaters/{id}/features, e.g. "strike").
+   * While it's off, none of the feature's pages, tabs, cards or panels show. Leave out for core features.
+   */
+  switch?: string;
   /** Pages outside sign-in, matched before anything else. */
   publicPages?: PublicPage[];
   showPages?: ShowPage[];
@@ -67,9 +72,16 @@ export const features: Feature[] = Object.keys(modules)
   .sort()
   .map((k) => modules[k]!.default);
 
-export function showPage(page: string): ShowPage | undefined {
+/** Whether a feature is on, given the company's switched-on features (undefined: don't filter). */
+export function isOn(f: Feature, enabled: readonly string[] | undefined): boolean {
+  return !f.switch || !enabled || enabled.includes(f.switch);
+}
+
+/** A feature's show page, and whether its company has that feature switched on. */
+export function showPage(page: string, enabled: readonly string[]): { page: ShowPage; on: boolean } | undefined {
   for (const f of features)
-    for (const p of f.showPages ?? []) if (p.page === page || (Array.isArray(p.page) && p.page.includes(page))) return p;
+    for (const p of f.showPages ?? [])
+      if (p.page === page || (Array.isArray(p.page) && p.page.includes(page))) return { page: p, on: isOn(f, enabled) };
   return undefined;
 }
 
@@ -82,12 +94,18 @@ export function publicPage(path: string): ReactNode | undefined {
   return undefined;
 }
 
-export function companyPage(page: string): CompanyPage | undefined {
-  return features.flatMap((f) => f.companyPages ?? []).find((p) => p.page === page);
+/** A feature's company page. Pass the company's switched-on features if known. */
+export function companyPage(page: string, enabled?: readonly string[]): { page: CompanyPage; on: boolean } | undefined {
+  for (const f of features)
+    for (const p of f.companyPages ?? []) if (p.page === page) return { page: p, on: isOn(f, enabled) };
+  return undefined;
 }
 
 export function featureTabs(view: ShowView): StaffTab[] {
-  return features.flatMap((f) => f.staffTabs ?? []).filter((t) => !t.visible || t.visible(view));
+  return features
+    .filter((f) => isOn(f, view.features))
+    .flatMap((f) => f.staffTabs ?? [])
+    .filter((t) => !t.visible || t.visible(view));
 }
 
 type SlotName = "companyPanels" | "accountCards" | "showHome" | "myCalls";
@@ -95,10 +113,17 @@ type SlotProps<K extends SlotName> = NonNullable<Feature[K]>[number] extends Slo
 
 /**
  * Lays out a page's own sections and its features' sections together, by order. Pass the page's own
- * as [order, node] pairs.
+ * as [order, node] pairs, and the company's switched-on features so switched-off ones stay out.
  */
-export function withSlots<K extends SlotName>(name: K, props: SlotProps<K>, own: [number, ReactNode][]): ReactNode[] {
-  const theirs = features.flatMap((f) => (f[name] ?? []) as Slot<SlotProps<K>>[]).map((s) => [s.order, s.render(props)] as [number, ReactNode]);
+export function withSlots<K extends SlotName>(
+  name: K,
+  props: SlotProps<K>,
+  own: [number, ReactNode][],
+  enabled: readonly string[] | undefined,
+): ReactNode[] {
+  const theirs = features
+    .filter((f) => isOn(f, enabled))
+    .flatMap((f) => (f[name] ?? []) as Slot<SlotProps<K>>[]).map((s) => [s.order, s.render(props)] as [number, ReactNode]);
   return [...own, ...theirs]
     .sort((a, b) => a[0] - b[0])
     .map(([, node], i) => createElement(Fragment, { key: i }, node));

@@ -7,6 +7,9 @@ from places_please.rest import UserDep
 from places_please.services import linenotes
 from places_please.services.base import Ctx
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "line_notes"
+
 
 def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
     r = APIRouter(prefix=base)

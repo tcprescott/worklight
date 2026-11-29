@@ -8,6 +8,9 @@ from places_please.rest import UserDep
 from places_please.services import strike
 from places_please.services.base import Ctx
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "strike"
+
 
 def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
     r = APIRouter(prefix=base)

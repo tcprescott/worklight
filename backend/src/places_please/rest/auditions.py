@@ -10,6 +10,9 @@ from places_please.services.auditions import AuditionerView as Person
 from places_please.services.auditions import SignupPage as Page
 from places_please.services.base import Ctx
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "auditions"
+
 # Auditioners' details are for show staff in the app only, not the API-key API.
 PUBLIC_API = False
 

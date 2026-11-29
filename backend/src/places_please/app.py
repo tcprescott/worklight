@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from places_please import rest, usage
 from places_please.models import User
+from places_please.services import features
 from places_please.services.accounts import user_from_claims
 from places_please.services.apikeys import principal_for
 from places_please.services.base import Ctx, Forbidden, ServiceError
@@ -119,10 +120,26 @@ def create_app(ctx: Ctx) -> FastAPI:
         request.state.usage_user = user.user_id
         return user
 
+    def feature_gate(name: str) -> Any:
+        """Refuses a feature's routes while the show's or company's switch for it is off."""
+
+        def gate(request: Request) -> None:
+            params = request.path_params
+            if "show_id" in params:
+                features.require_show(ctx, params["show_id"], name)
+            elif "theater_id" in params:
+                features.require_theater(ctx, params["theater_id"], name)
+
+        return Depends(gate)
+
+    def gated(module: Any) -> list[Any]:
+        name = getattr(module, "FEATURE", None)
+        return [feature_gate(name)] if name else []
+
     # Each feature's routes come from its own module in places_please.rest.
     modules = rest.modules()
     for module in modules:
-        app.include_router(module.router(ctx, current_user))
+        app.include_router(module.router(ctx, current_user), dependencies=gated(module))
         for extra in getattr(module, "extra_routers", lambda *_: [])(ctx, current_user):
             app.include_router(extra)
 
@@ -136,7 +153,7 @@ def create_app(ctx: Ctx) -> FastAPI:
         if "show_id" in params:
             principal.show(ctx, params["show_id"])
         elif "theater_id" in params:
-            principal.theater(params["theater_id"])
+            principal.theater(ctx, params["theater_id"])
         else:
             raise Forbidden("That route is only for people signed in to the app")
         if request.method not in ("GET", "HEAD"):
@@ -146,7 +163,11 @@ def create_app(ctx: Ctx) -> FastAPI:
 
     for module in modules:
         if getattr(module, "PUBLIC_API", True):
-            app.include_router(module.router(ctx, key_user, base="/api/v1"), include_in_schema=False)
+            app.include_router(
+                module.router(ctx, key_user, base="/api/v1"),
+                include_in_schema=False,
+                dependencies=gated(module),
+            )
 
     from starlette.routing import Route
 

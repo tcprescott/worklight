@@ -30,6 +30,7 @@ from places_please.models import (
     User,
 )
 from places_please.roles import ShowAction
+from places_please.services import features
 from places_please.services.base import (
     Ctx,
     Invalid,
@@ -670,3 +671,15 @@ def _register() -> None:
 
 
 _register()
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="readiness",
+        label="Readiness",
+        hint="Milestones and per-rehearsal goals that show how ready the show is.",
+        default=False,
+        order=70,
+    )
+)

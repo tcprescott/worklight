@@ -17,6 +17,7 @@ dev = [
 testpaths = ["backend/tests", "infra/tests"]
 # Mangum 0.22 calls asyncio.get_event_loop(), which warns on Python 3.13 but works.
 filterwarnings = ["ignore:There is no current event loop:DeprecationWarning:mangum"]
+markers = ["feature_defaults: run with the real per-company feature defaults instead of every feature on"]
 
 [tool.ruff]
 line-length = 110

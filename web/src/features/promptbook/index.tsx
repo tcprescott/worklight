@@ -4,6 +4,7 @@ import { CallingPage } from "./Calling";
 import { PromptBookPage } from "./PromptBook";
 
 const promptBook: Feature = {
+  switch: "prompt_book",
   // Staff edit the cue sheet and call the show; crew (board ops, rail, deck) read it.
   showPages: [
     {

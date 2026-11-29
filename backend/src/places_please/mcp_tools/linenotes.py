@@ -8,6 +8,9 @@ from places_please.mcp_tools import Tools, out
 from places_please.services import linenotes as linenotes_service
 from places_please.services.base import ServiceError
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "line_notes"
+
 
 def register(t: Tools) -> None:
     ctx, who, scoped, write = t.ctx, t.who, t.scoped, t.write

@@ -7,6 +7,9 @@ import strawberry
 from places_please.gql import GInfo, build
 from places_please.services import strike as strike_service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "strike"
+
 
 @strawberry.type
 class StrikeAssignee:

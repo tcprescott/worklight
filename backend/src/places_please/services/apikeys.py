@@ -11,6 +11,7 @@ from typing import Annotated
 from places_please import clock
 from places_please.ids import new_id, new_token, now_iso, sha256
 from places_please.models import ApiKey, ApiKeyRecord, ApiKeyScope, Model, Show, User
+from places_please.services import features
 from places_please.services.base import (
     Ctx,
     Forbidden,
@@ -114,19 +115,21 @@ class KeyPrincipal:
             raise Forbidden("This API key can only read. Make a read and write key to change things.")
 
     def show(self, ctx: Ctx, show_id: str) -> Show:
-        """The show, if reachable: in the key's company, or (a signed-in app) one its person is in."""
+        """The show, if reachable: in the key's company, or (a signed-in app) one its person is in, and
+        its company has Integrations switched on."""
         show = ctx.store.get_show(show_id)
         if self.personal:
             if not show or show_access(ctx, show_id, self.user).role is None:
                 raise NotFound("Show not found")
-            return show
-        if not show or show.theater_id != self.key.theater_id:
+        elif not show or show.theater_id != self.key.theater_id:
             raise NotFound("Show not found")
+        features.require_theater(ctx, show.theater_id, "integrations")
         return show
 
-    def theater(self, theater_id: str) -> None:
+    def theater(self, ctx: Ctx, theater_id: str) -> None:
         if self.personal or theater_id != self.key.theater_id:
             raise NotFound("Company not found")
+        features.require_theater(ctx, theater_id, "integrations")
 
 
 def principal_for(ctx: Ctx, authorization: str | None) -> KeyPrincipal:
@@ -153,6 +156,9 @@ def principal_for(ctx: Ctx, authorization: str | None) -> KeyPrincipal:
     # A company key stops working if the admin who made it is no longer an admin.
     if record.kind == "company" and not ctx.store.is_theater_admin(str(record.theater_id), user.user_id):
         raise Unauthorized("That API key's owner is no longer a company admin. Make a new key.")
+    # A company key only works while its company has Integrations switched on.
+    if record.kind == "company":
+        features.require_theater(ctx, str(record.theater_id), "integrations")
     now = int(clock.now().timestamp())
     minute = now // 60
     if ctx.store.count_request(record.key_id, minute, expires_at=(minute + 2) * 60) > RATE_LIMIT:
@@ -161,3 +167,16 @@ def principal_for(ctx: Ctx, authorization: str | None) -> KeyPrincipal:
         # Recorded at most about hourly, to keep writes down.
         ctx.store.touch_api_key(record, now_iso())
     return KeyPrincipal(key=record, user=user)
+
+
+# Integrations: API keys, the Claude connection (MCP), GraphQL and /api/v1. Off unless an admin turns it on.
+FEATURE = features.register(
+    features.Toggle(
+        name="integrations",
+        label="Integrations",
+        hint="API keys, GraphQL and connecting Claude or other apps. For companies with someone technical.",
+        default=False,
+        group="advanced",
+        order=10,
+    )
+)

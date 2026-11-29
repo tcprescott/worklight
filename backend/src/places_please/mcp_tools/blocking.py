@@ -6,6 +6,9 @@ from places_please.mcp_tools import Tools, out
 from places_please.services import blocking as blocking_service
 from places_please.services import notebook as notebook_service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "blocking"
+
 
 def register(t: Tools) -> None:
     ctx, who, scoped, write = t.ctx, t.who, t.scoped, t.write

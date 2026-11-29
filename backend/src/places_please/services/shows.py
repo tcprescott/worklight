@@ -18,7 +18,7 @@ from places_please.models import (
     ShowView,
     User,
 )
-from places_please.services import member_access
+from places_please.services import features, member_access
 from places_please.services.base import (
     Conflict,
     Ctx,
@@ -151,6 +151,7 @@ def create_show(ctx: Ctx, user: User, theater_id: str, body: CreateShowBody) -> 
 def get_show(ctx: Ctx, user: User, show_id: str) -> ShowView:
     access = readable_show(ctx, show_id, user)
     theater = ctx.store.get_theater(access.show.theater_id)
+    enabled = features.enabled(theater) if theater else []
     assert access.role is not None
     return ShowView(
         show=access.show,
@@ -159,7 +160,8 @@ def get_show(ctx: Ctx, user: User, show_id: str) -> ShowView:
         title=access.membership.title if access.membership else "Company admin",
         via_admin=access.via_admin,
         access=access.membership.access if access.membership else [],
-        access_options=member_access.options() if access.can("members:invite") else None,
+        access_options=member_access.options(enabled) if access.can("members:invite") else None,
+        features=enabled,
     )
 
 

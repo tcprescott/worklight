@@ -2,6 +2,7 @@ from typing import Annotated, Any
 
 from places_please import keys
 from places_please.models import Me, Model, MyKeeper, MyShow, MyTheater, NotifyPrefs, User
+from places_please.services import features
 from places_please.services.base import Ctx, Unauthorized, text, user_for_email
 
 
@@ -27,7 +28,7 @@ def get_me(ctx: Ctx, user: User) -> Me:
     keeps = []
     for theater_id in kept_ids:
         keeper = store.get_keeper(theater_id, user.user_id)
-        if keeper and theater_id in theaters:
+        if keeper and theater_id in theaters and features.is_on(theaters[theater_id], "wardrobe"):
             keeps.append(
                 MyKeeper(
                     theater_id=theater_id,
@@ -52,9 +53,14 @@ def get_me(ctx: Ctx, user: User) -> Me:
     my_shows.sort(key=lambda s: s.show.start_date)
     return Me(
         user=user,
-        theaters=[MyTheater(theater=theaters[t], role="admin") for t in admin_ids if t in theaters],
+        theaters=[
+            MyTheater(theater=theaters[t], role="admin", features=features.enabled(theaters[t]))
+            for t in admin_ids
+            if t in theaters
+        ],
         shows=my_shows,
         keeps=keeps,
+        integrations=any(features.is_on(t, "integrations") for t in theaters.values()),
     )
 
 
