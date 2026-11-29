@@ -1,6 +1,6 @@
 """Domain records and API shapes. Fields are camelCase on the wire and in DynamoDB."""
 
-from typing import Annotated, Any, ClassVar, Literal
+from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
@@ -997,132 +997,6 @@ class MemberMedical(Model):
     medical: MedicalNotes | None = None
 
 
-# ---- Blocking ------------------------------------------------------------------------------------
-
-# Positions on the stage diagram are percentages: x 0 = stage right edge ... 100 = stage left edge as the
-# house sees it (left to right on screen), y 0 = upstage ... 100 = downstage, with the house below.
-StageCoord = Annotated[float, Field(ge=0, le=100)]
-
-
-class StageMark(Model):
-    """Where one character stands at the end of a beat."""
-
-    char_id: str
-    x: StageCoord
-    y: StageCoord
-
-
-class StageArrow(Model):
-    """A cross drawn on the diagram, usually from a character's last mark to the new one."""
-
-    char_id: str | None = None
-    x1: StageCoord
-    y1: StageCoord
-    x2: StageCoord
-    y2: StageCoord
-
-
-class StagePiece(Model):
-    """A set piece or furniture on the diagram (a bench, a door), as a labelled box."""
-
-    label: str = Field(min_length=1, max_length=30)
-    x: StageCoord
-    y: StageCoord
-    w: StageCoord
-    h: StageCoord
-
-
-class BlockingBeat(Model):
-    """One moment of movement in a scene: where in the script, the written blocking, and a stage picture.
-
-    The whole company can read it. Only staff change it; a change keeps the text it replaced, so people
-    who looked before see what moved."""
-
-    SHOW_PREFIX = "BEAT#"
-
-    beat_id: str
-    show_id: str
-    scene_id: str
-    order: int
-    # Script page as printed, e.g. "31" or "31a".
-    page: str | None = None
-    # The line it happens on.
-    cue: str | None = None
-    # The blocking in stage shorthand, e.g. "HER X SL to bank, sits".
-    text: str
-    marks: list[StageMark] = []
-    arrows: list[StageArrow] = []
-    pieces: list[StagePiece] = []
-    photo_ids: list[str] = []
-    # Set when the text, cue or stage picture changes after the beat was first written.
-    changed_at: str | None = None
-    changed_by: str | None = None
-    prev_text: str | None = None
-    prev_cue: str | None = None
-    created_by: str
-    created_at: str
-    updated_at: str
-
-
-class BlockingSeen(Model):
-    """When a person last opened one scene's blocking, so changes since then can be flagged."""
-
-    SHOW_PREFIX = "BEATSEEN#"
-
-    show_id: str
-    scene_id: str
-    user_id: str
-    at: str
-
-
-class MyBlockingNote(Model):
-    """A person's own blocking note on a scene (or one beat of it). Private until they send it to staff."""
-
-    SHOW_PREFIX = "MYBLOCK#"
-
-    note_id: str
-    show_id: str
-    user_id: str
-    scene_id: str
-    beat_id: str | None = None
-    page: str | None = None
-    text: str
-    # Sent to stage management as a suggestion; staff then add it to the blocking or set it aside.
-    sent_at: str | None = None
-    handled_at: str | None = None
-    handled_by: str | None = None
-    # "added" or "dismissed".
-    handled_as: str | None = None
-    created_at: str
-    updated_at: str
-
-
-# ---- Personal notebook ---------------------------------------------------------------------------
-
-# A line the person keeps missing, or anything else from rehearsal they want to remember.
-PersonalNoteKind = Literal["line", "rehearsal"]
-
-
-class PersonalNote(Model):
-    """A note a cast or crew member keeps for themselves. Nobody else ever sees it."""
-
-    SHOW_PREFIX = "MYNOTE#"
-
-    note_id: str
-    show_id: str
-    user_id: str
-    # The rehearsal it's from.
-    date: str
-    kind: PersonalNoteKind
-    page: str | None = None
-    scene_id: str | None = None
-    script_text: str | None = None
-    said_text: str | None = None
-    comment: str | None = None
-    created_at: str
-    updated_at: str
-
-
 # ---- Auditions -----------------------------------------------------------------------------------
 # Kept in their own partition (PK AUDITION#<showId>, see audition_store.py), not under the show, so
 # auditioners' details never load with the show and expire on their own after it closes.
@@ -1343,32 +1217,4 @@ class Cue(Model):
     shift_id: str | None = None
     position: float
     created_at: str
-    updated_at: str
-
-
-# ---- Places calls ---------------------------------------------------------------------------------
-
-PlacesMark = Literal["half", "fifteen", "five", "places"]
-
-
-class PlacesCallSent(Model):
-    mark: PlacesMark
-    sent_at: str
-    sent_by: str
-    # How many people it went to, and how many of them have a phone that got it.
-    called: int = 0
-    reached: int = 0
-
-
-class PlacesNight(Model):
-    """One performance night's curtain time, the calls stage management sent, and who they nudged."""
-
-    SHOW_PREFIX = "PLACES#"
-
-    show_id: str
-    date: str
-    curtain: str | None = None
-    calls: list[PlacesCallSent] = []
-    # user id -> when stage management last sent them "We don't have you signed in".
-    nudged: dict[str, str] = {}
     updated_at: str

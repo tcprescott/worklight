@@ -2,7 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 
-from places_please.models import PersonalNote, User
+from places_please.models import User
+from places_please.records.notebook import PersonalNote
 from places_please.rest import UserDep
 from places_please.services import notebook
 from places_please.services.base import Ctx

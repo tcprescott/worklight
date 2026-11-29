@@ -3,7 +3,8 @@
 import time
 
 from places_please.ids import now_iso
-from places_please.models import BlockingSeen, StageArrow, StageMark, StagePiece, User
+from places_please.models import User
+from places_please.records.blocking import BlockingSeen, StageArrow, StageMark, StagePiece
 from places_please.services import blocking, notebook
 from places_please.services.base import Ctx
 
@@ -59,8 +60,8 @@ def seed(ctx: Ctx, director: User, users: dict[str, User]) -> None:
         [StageArrow(char_id=chars["Demetrius"], x1=96, y1=60, x2=4, y2=64)],
     )
     # Maya has looked since; then the director moved her to the other side, and now she sits.
-    ctx.store.put_blocking_seen(
-        [BlockingSeen(show_id="midsummer", scene_id=scene, user_id=maya.user_id, at=now_iso())]
+    ctx.store.put(
+        *[BlockingSeen(show_id="midsummer", scene_id=scene, user_id=maya.user_id, at=now_iso())]
     )
     time.sleep(0.01)
     blocking.update_beat(

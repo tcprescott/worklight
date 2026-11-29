@@ -15,8 +15,6 @@ from places_please.models import (
     ApiKey,
     ApiKeyRecord,
     Appearance,
-    BlockingBeat,
-    BlockingSeen,
     Call,
     Character,
     CheckIn,
@@ -32,14 +30,11 @@ from places_please.models import (
     Measurements,
     Membership,
     Model,
-    MyBlockingNote,
     Notice,
     NoticeRead,
     OAuthClient,
     OAuthCode,
     OAuthToken,
-    PersonalNote,
-    PlacesNight,
     PushDevice,
     Report,
     Scene,
@@ -975,47 +970,6 @@ class DynamoStore:
             return True
         except self.db.exceptions.ConditionalCheckFailedException:
             return False
-
-    # ---- blocking and the personal notebook ---------------------------------------------------
-    # Read through load_show (part.of(BlockingBeat) and so on); these only write.
-
-    def put_blocking_beats(self, beats: list[BlockingBeat]) -> None:
-        self._batch_put([(keys.blocking_beat(b.show_id, b.beat_id), "blockingBeat", b) for b in beats])
-
-    def delete_blocking_beat(self, show_id: str, beat_id: str) -> None:
-        self._delete(keys.blocking_beat(show_id, beat_id))
-
-    def put_blocking_seen(self, seen: list[BlockingSeen]) -> None:
-        self._batch_put(
-            [(keys.blocking_seen(s.show_id, s.user_id, s.scene_id), "blockingSeen", s) for s in seen]
-        )
-
-    def put_my_blocking_note(self, note: MyBlockingNote) -> None:
-        self._put_item(
-            keys.my_blocking_note(note.show_id, note.user_id, note.note_id), "myBlockingNote", note
-        )
-
-    def delete_my_blocking_note(self, show_id: str, user_id: str, note_id: str) -> None:
-        self._delete(keys.my_blocking_note(show_id, user_id, note_id))
-
-    def put_personal_note(self, note: PersonalNote) -> None:
-        self._put_item(keys.personal_note(note.show_id, note.user_id, note.note_id), "personalNote", note)
-
-    def delete_personal_note(self, show_id: str, user_id: str, note_id: str) -> None:
-        self._delete(keys.personal_note(show_id, user_id, note_id))
-
-    # ---- places calls -------------------------------------------------------------------------
-
-    def get_places_night(self, show_id: str, date: str) -> PlacesNight | None:
-        item = self._get(keys.places_night(show_id, date))
-        return PlacesNight.model_validate(item) if item else None
-
-    def list_places_nights(self, show_id: str) -> list[PlacesNight]:
-        items = self._query_all(keys.show_pointer(show_id)["PK"], "PLACES#")
-        return sorted((PlacesNight.model_validate(i) for i in items), key=lambda n: n.date)
-
-    def put_places_night(self, night: PlacesNight) -> None:
-        self._put_item(keys.places_night(night.show_id, night.date), "placesNight", night)
 
 
 # The app and Lambdas depend on this name; tests run it against moto's DynamoDB.

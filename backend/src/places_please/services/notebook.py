@@ -8,15 +8,9 @@ ever uses line notes.
 from typing import Literal
 
 from places_please.ids import new_id, now_iso
-from places_please.models import (
-    LineNote,
-    LineNoteRead,
-    LineNoteSet,
-    Model,
-    PersonalNote,
-    PersonalNoteKind,
-    User,
-)
+from places_please.models import LineNote, LineNoteRead, LineNoteSet, Model, User
+from places_please.records import notebook as notebook_records
+from places_please.records.notebook import PersonalNote, PersonalNoteKind
 from places_please.services.base import (
     Ctx,
     Invalid,
@@ -191,7 +185,7 @@ def add_note(ctx: Ctx, user: User, show_id: str, body: PersonalNoteBody) -> Pers
         updated_at=stamp,
     )
     _check(part, note)
-    ctx.store.put_personal_note(note)
+    ctx.store.put(note)
     return note
 
 
@@ -216,11 +210,11 @@ def update_note(
             del update[k]
     note = note.model_copy(update={**update, "updated_at": now_iso()})
     _check(part, note)
-    ctx.store.put_personal_note(note)
+    ctx.store.put(note)
     return note
 
 
 def delete_note(ctx: Ctx, user: User, show_id: str, note_id: str) -> None:
     readable_show(ctx, show_id, user).require_open()
     _mine(ctx.store.load_show(show_id), user, note_id)
-    ctx.store.delete_personal_note(show_id, user.user_id, note_id)
+    ctx.store.delete(notebook_records.note_key(show_id, user.user_id, note_id))
