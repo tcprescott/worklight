@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import boto3
 from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
 
-from places_please import keys
+from places_please import keys, records
 from places_please.ids import now_iso
 from places_please.models import (
     Act,
@@ -42,8 +42,6 @@ from places_please.models import (
     ShowDepartments,
     ShowItem,
     StockItem,
-    StrikeTask,
-    StrikeTemplateTask,
     Theater,
     User,
     WeeklyConflict,
@@ -136,6 +134,7 @@ def _show_models() -> dict[str, type[Model]]:
     """Every model kept under a show, by its sort key prefix (subclasses of subclasses too).
 
     Only the class that sets SHOW_PREFIX itself counts, not views that subclass it."""
+    records.load_all()
     found: dict[str, type[Model]] = {}
     pending: list[type[Model]] = [Model]
     while pending:
@@ -232,6 +231,28 @@ class DynamoStore:
             {k: v for k, v in item.items() if k not in _KEY_ATTRS}
             for item in self._query_raw(pk, sk_prefix, index)
         ]
+
+    # ---- feature records (see records/) ------------------------------------------------------
+
+    def get[M: Model](self, model: type[M], key: keys.Key) -> M | None:
+        item = self._get(key)
+        return model.model_validate(item) if item else None
+
+    def query[M: Model](self, model: type[M], pk: str, sk_prefix: str, index: str | None = None) -> list[M]:
+        return [model.model_validate(i) for i in self._query_all(pk, sk_prefix, index)]
+
+    def put(self, *items: Model) -> None:
+        """Writes records that say where they go (ENTITY and db_key()), batched when there are several."""
+        if len(items) == 1:
+            self._put_item(items[0].db_key(), items[0].ENTITY, items[0])
+        elif items:
+            self._batch_put([(r.db_key(), r.ENTITY, r) for r in items])
+
+    def delete(self, *key_list: keys.Key) -> None:
+        if len(key_list) == 1:
+            self._delete(key_list[0])
+        elif key_list:
+            self._batch_delete(list(key_list))
 
     # ---- users --------------------------------------------------------------------------------
 
@@ -775,36 +796,6 @@ class DynamoStore:
 
     def delete_report(self, show_id: str, report_id: str) -> None:
         self._delete(keys.report(show_id, report_id))
-
-    # ---- strike -------------------------------------------------------------------------------
-
-    def list_strike_tasks(self, show_id: str) -> list[StrikeTask]:
-        items = self._query_all(keys.show_pointer(show_id)["PK"], keys.STRIKE_PREFIX)
-        return sorted((StrikeTask.model_validate(i) for i in items), key=lambda t: t.order)
-
-    def put_strike_task(self, task: StrikeTask) -> None:
-        self._put_item(keys.strike_task(task.show_id, task.task_id), "strikeTask", task)
-
-    def put_strike_tasks(self, tasks: list[StrikeTask]) -> None:
-        self._batch_put([(keys.strike_task(t.show_id, t.task_id), "strikeTask", t) for t in tasks])
-
-    def delete_strike_task(self, show_id: str, task_id: str) -> None:
-        self._delete(keys.strike_task(show_id, task_id))
-
-    def list_strike_template(self, theater_id: str) -> list[StrikeTemplateTask]:
-        items = self._query_all(keys.theater(theater_id)["PK"], keys.STRIKE_PREFIX)
-        return sorted((StrikeTemplateTask.model_validate(i) for i in items), key=lambda t: t.order)
-
-    def replace_strike_template(self, theater_id: str, tasks: list[StrikeTemplateTask]) -> None:
-        """Swaps the whole template: new lines are written first, then the old ones removed."""
-        old = self.list_strike_template(theater_id)
-        self._batch_put(
-            [(keys.strike_template_task(theater_id, t.task_id), "strikeTemplateTask", t) for t in tasks]
-        )
-        keep = {t.task_id for t in tasks}
-        self._batch_delete(
-            [keys.strike_template_task(theater_id, t.task_id) for t in old if t.task_id not in keep]
-        )
 
     # ---- costumes and props -------------------------------------------------------------------
 

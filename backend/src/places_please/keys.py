@@ -1,5 +1,7 @@
 """Single-table key layout. See the spec's data model section.
 
+The core rows are listed here. A feature's own rows are listed in its file under records/.
+
 THEATER#<id>   META              theater
 THEATER#<id>   SHOW#<showId>     show                (GSI1: SHOWS#ACTIVE / SHOW#<showId> until archived)
 THEATER#<id>   ADMIN#<userId>    theater admin       (GSI1: USER#<userId> / THEATER#<id>)
@@ -13,7 +15,6 @@ SHOW#<showId>  CALL#<date>#<callId>       a rehearsal call (working copy + publi
 SHOW#<showId>  CHECKIN#<date>#<userId>    tech week and performance attendance
 SHOW#<showId>  NOTICE#<noticeId>          callboard notice
 SHOW#<showId>  READ#<noticeId>#<userId>   who has read a notice
-SHOW#<showId>  STRIKE#<taskId>            strike checklist task
 SHOW#<showId>  NOTESET#<setId>            line notes from one run
 SHOW#<showId>  LINENOTE#<setId>#<noteId>  one line note for one actor
 SHOW#<showId>  NOTEREAD#<setId>#<userId>  when an actor opened their notes from a set
@@ -32,7 +33,6 @@ INVITE#<token> META              pending invite (TTL)
 MAGIC#<email>  META              pending magic-link code hash (TTL)
 FEED#<token>   META              calendar feed token -> userId
 THEATER#<id>   APIKEY#<keyId>    API key (no secret)
-THEATER#<id>   STRIKE#<taskId>   company strike template task
 USER#<id>      APIKEY#<keyId>    app signed in as this person (no secret)
 APIKEY#<hash>  META              secret hash -> theaterId or userId, keyId
 OAUTHCLIENT#<id>  META            app that registered to sign people in
@@ -62,7 +62,6 @@ CHECKIN_PREFIX = "CHECKIN#"
 NOTICE_PREFIX = "NOTICE#"
 APIKEY_PREFIX = "APIKEY#"
 READ_PREFIX = "READ#"
-STRIKE_PREFIX = "STRIKE#"
 NOTESET_PREFIX = "NOTESET#"
 LINENOTE_PREFIX = "LINENOTE#"
 NOTEREAD_PREFIX = "NOTEREAD#"
@@ -158,10 +157,6 @@ def notice_read(show_id: str, notice_id: str, user_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"READ#{notice_id}#{user_id}"}
 
 
-def strike_task(show_id: str, task_id: str) -> Key:
-    return {"PK": f"SHOW#{show_id}", "SK": f"STRIKE#{task_id}"}
-
-
 def line_note_set(show_id: str, set_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"NOTESET#{set_id}"}
 
@@ -172,10 +167,6 @@ def line_note(show_id: str, set_id: str, note_id: str) -> Key:
 
 def line_note_read(show_id: str, set_id: str, user_id: str) -> Key:
     return {"PK": f"SHOW#{show_id}", "SK": f"NOTEREAD#{set_id}#{user_id}"}
-
-
-def strike_template_task(theater_id: str, task_id: str) -> Key:
-    return {"PK": f"THEATER#{theater_id}", "SK": f"STRIKE#{task_id}"}
 
 
 def show_item(show_id: str, item_id: str) -> Key:

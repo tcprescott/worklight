@@ -20,9 +20,10 @@ from places_please.models import (
     Model,
     Show,
     ShowItem,
-    StrikeTask,
     User,
 )
+from places_please.records import strike as strike_records
+from places_please.records.strike import StrikeTask
 from places_please.services import member_access
 from places_please.services.base import (
     Conflict,
@@ -669,10 +670,10 @@ def sync_return_tasks(ctx: Ctx, show: Show) -> None:
                 )
             )
     if puts:
-        ctx.store.put_strike_tasks(puts)
+        ctx.store.put(*puts)
     for key, task in existing.items():
         if key not in groups and not task.done_at:
-            ctx.store.delete_strike_task(show.show_id, task.task_id)
+            ctx.store.delete(strike_records.task_key(show.show_id, task.task_id))
 
 
 def return_items_for(part: ShowPartition) -> dict[str, list[str]]:

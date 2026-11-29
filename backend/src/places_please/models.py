@@ -22,6 +22,12 @@ class Model(BaseModel):
     # Records kept under a show (PK SHOW#<showId>) set the sort key prefix they're stored with, and
     # store.load_show then hands them out with part.of(TheModel): no shared list to add to.
     SHOW_PREFIX: ClassVar[str | None] = None
+    # A record a feature stores with the store's generic get/put/delete/query (see records/): the
+    # "entity" attribute it's written with, and its key.
+    ENTITY: ClassVar[str] = ""
+
+    def db_key(self) -> dict[str, str]:
+        raise NotImplementedError(f"{type(self).__name__} doesn't say where it's stored")
 
     def to_item(self) -> dict[str, object]:
         """The record as stored in DynamoDB (and sent to the browser): camelCase, no empty fields."""
@@ -381,41 +387,6 @@ class CheckIn(Model):
     # Staff tapped "Got it" on the report.
     seen_by: str | None = None
     seen_at: str | None = None
-    updated_at: str
-
-
-# ---- Strike ---------------------------------------------------------------------------------------
-
-
-class StrikeTemplateTask(Model):
-    """One line of a company's standard strike list. Each show starts its checklist from a copy."""
-
-    task_id: str
-    theater_id: str
-    # Grouping on the checklist, e.g. "Set", "Props", "Lights & sound".
-    area: str
-    text: str
-    order: int
-
-
-class StrikeTask(Model):
-    """One job on a show's strike checklist, done by the named people (crew or staff)."""
-
-    SHOW_PREFIX = "STRIKE#"
-
-    task_id: str
-    show_id: str
-    area: str
-    text: str
-    order: int
-    note: str | None = None
-    assignee_ids: list[str] = []
-    done_at: str | None = None
-    done_by: str | None = None
-    # Set on the tasks Places, Please keeps for returning costumes and props: "restock" for company stock, or
-    # "lender:<name>" for everything rented or borrowed from one place. Ticking it off marks those returned.
-    return_key: str | None = None
-    created_at: str
     updated_at: str
 
 
