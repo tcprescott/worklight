@@ -34,6 +34,7 @@ Without them the apps still run: push says it isn't switched on, and sign-in lin
 | Android back button: closes a dialog, then goes back, then leaves the app | `lib/nativeShell.ts` |
 | Links to other sites open in the in-app browser; links to our own site open in the app | `lib/nativeShell.ts` |
 | A light haptic tap on main buttons and tabs | `lib/nativeShell.ts` |
+| Add to calendar puts a call straight into the phone's calendar (one permission prompt; the system's new-event sheet if declined) | `lib/nativeCalendar.ts` |
 | Optional app lock (Face ID, Touch ID, fingerprint or passcode), per phone, under Account | `lib/appLock.ts` |
 | Read-only offline copy of the pages the person opened | `lib/offline.ts` |
 | Push through Firebase Cloud Messaging | `lib/nativePush.ts`, `backend/.../fcm.py` |
@@ -100,7 +101,9 @@ encrypted in transit, and people can delete it (Delete my account):
 | Product interaction | Screens and key actions (usage telemetry, can be turned off under Account) | Analytics |
 | Device ID | The push token, only when notifications are on | App functionality |
 
-No third-party analytics or ad SDKs are in the apps. Firebase is used only for push messages (no Analytics).
+The apps also ask to add events to the phone's calendar (Add to calendar). On iOS 17 and later that's add-only;
+Android's permission includes reading, but the app never reads calendar events, and nothing from the calendar
+leaves the phone, so it isn't "collected" data for either form. No third-party analytics or ad SDKs are in the apps. Firebase is used only for push messages (no Analytics).
 
 **App Store.** Create the app in App Store Connect with the bundle ID above. Answer export compliance as "uses
 only standard encryption" (HTTPS); `ITSAppUsesNonExemptEncryption` is set to false in `Info.plist` so you aren't
