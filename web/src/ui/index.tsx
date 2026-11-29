@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { dayOfMonth, shortWeekday } from "../lib/dates";
 import { initials } from "../lib/people";
+import { useOffline } from "../lib/offline";
 
 export { Icon, type IconName } from "./icons";
 
@@ -124,4 +125,29 @@ export function FormError(props: { error?: string }) {
       {props.error}
     </p>
   ) : null;
+}
+
+/** "Offline. Showing what was saved at 7:42 PM." across the top while the apps show their saved copy. */
+export function OfflineBanner() {
+  const { offline, lastUpdated } = useOffline();
+  if (!offline) return null;
+  return (
+    <div className="offline-banner" role="status">
+      <span>
+        <strong>Offline.</strong>{" "}
+        {lastUpdated ? `Showing what was saved ${savedWhen(lastUpdated)}. ` : ""}
+        Changes are off until you're back online.
+      </span>
+      <button type="button" className="offline-retry" onClick={() => location.reload()}>
+        Retry
+      </button>
+    </div>
+  );
+}
+
+function savedWhen(at: number): string {
+  const d = new Date(at);
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === new Date().toDateString()) return `at ${time}`;
+  return `${d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })} at ${time}`;
 }

@@ -8,6 +8,7 @@ import { startAppLinks } from "./lib/appLinks";
 import { startNativePush } from "./lib/nativePush";
 import { registerServiceWorker } from "./lib/push";
 import { startTelemetry } from "./lib/telemetry";
+import { OfflineBanner } from "./ui";
 
 startTelemetry();
 
@@ -17,6 +18,7 @@ Promise.all([loadConfig(), restoreSession()])
   .then(() => {
     root.render(
       <StrictMode>
+        <OfflineBanner />
         <App />
       </StrictMode>,
     );

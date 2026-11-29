@@ -4,6 +4,7 @@ import { FirebaseMessaging } from "@capacitor-firebase/messaging";
 import { AppleSignIn, SignInScope } from "@capawesome/capacitor-apple-sign-in";
 import { getConfig } from "./config";
 import { APP_URL_SCHEME, isIos, isNative, siteUrl } from "./lib/native";
+import { clearOfflineCopy } from "./lib/offline";
 
 interface Session {
   idToken: string;
@@ -65,6 +66,7 @@ function saveSession(idToken: string, refreshToken: string, expiresInSeconds: nu
 
 export function signOut() {
   writeStored(null);
+  void clearOfflineCopy();
   // In the apps, drop this phone's push token so the next person to sign in doesn't get these notifications.
   if (isNative()) void FirebaseMessaging.deleteToken().catch(() => undefined);
 }
@@ -379,7 +381,11 @@ export async function getIdToken(forceRefresh = false): Promise<string | undefin
       if (!result) throw new Error("No tokens");
       saveSession(result.IdToken, result.RefreshToken ?? session.refreshToken, result.ExpiresIn);
       return result.IdToken;
-    } catch {
+    } catch (err) {
+      // Only Cognito refusing the refresh token signs the person out. No connection (or a Wi-Fi sign-in page
+      // answering instead) hands back the expired token, so the request fails as offline and the apps show
+      // their saved copy.
+      if (!(err instanceof CognitoError)) return session.idToken;
       signOut();
       return undefined;
     } finally {

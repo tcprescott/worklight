@@ -110,6 +110,10 @@ FCM is free. To set it up:
    `aws ssm put-parameter --type SecureString --name /PlacesPlease-<stage>/fcm-service-account --value file://key.json`.
    Lambdas pick it up on their next cold start. Delete the downloaded key file afterwards.
 
+Offline, the apps show the last copy of each page the person opened (saved on the phone in IndexedDB, per
+person), with a banner saying when it was saved, and refuse changes until they're back online. Signing out clears
+the copy. The website doesn't save one. See `web/src/lib/offline.ts`.
+
 `npm run native:assets` regenerates the app icons and splash screens from `web/public/brand/`.
 
 ## Deploy

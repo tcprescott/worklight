@@ -1,4 +1,7 @@
-import { siteUrl } from "./lib/native";
+import { isNative, siteUrl } from "./lib/native";
+
+// The apps keep the last config so they can open (and show their offline copy) with no connection.
+const SAVED_CONFIG = "places-please.config";
 
 export interface AppConfig {
   region: string;
@@ -17,9 +20,18 @@ let config: AppConfig | undefined;
 
 /** Written by the CDK deploy next to index.html, so one build works for any stack. */
 export async function loadConfig(): Promise<AppConfig> {
-  const res = await fetch(siteUrl("/config.json"), { cache: "no-store" });
+  let res: Response;
+  try {
+    res = await fetch(siteUrl("/config.json"), { cache: "no-store" });
+  } catch (err) {
+    const saved = isNative() ? localStorage.getItem(SAVED_CONFIG) : null;
+    if (!saved) throw err;
+    config = JSON.parse(saved) as AppConfig;
+    return config;
+  }
   if (!res.ok) throw new Error("Missing /config.json. Deploy the stack, or copy public/config.example.json for local dev.");
   config = (await res.json()) as AppConfig;
+  if (isNative()) localStorage.setItem(SAVED_CONFIG, JSON.stringify(config));
   return config;
 }
 
