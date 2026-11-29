@@ -2,9 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from places_please.models import Admin, Me, Show, Theater, TheaterView, User
+from places_please.models import Admin, FeatureSwitch, Me, Show, Theater, TheaterView, User
 from places_please.rest import UserDep
-from places_please.services import accounts
+from places_please.services import accounts, features
 from places_please.services import shows as show_service
 from places_please.services import theaters as service
 from places_please.services.base import Ctx
@@ -29,6 +29,15 @@ def router(ctx: Ctx, current_user: UserDep, base: str = "/api") -> APIRouter:
     @r.get("/theaters/{theater_id}", response_model=TheaterView, response_model_exclude_none=True)
     def get_theater(theater_id: str, user: CurrentUser) -> TheaterView:
         return service.get_theater(ctx, user, theater_id)
+
+    @r.get("/theaters/{theater_id}/features", response_model=list[FeatureSwitch])
+    def get_features(theater_id: str, user: CurrentUser) -> list[FeatureSwitch]:
+        return features.get_switches(ctx, user, theater_id)
+
+    @r.patch("/theaters/{theater_id}/features", response_model=list[FeatureSwitch])
+    def set_features(theater_id: str, user: CurrentUser, body: dict[str, bool]) -> list[FeatureSwitch]:
+        """Turns optional features on or off for the company, e.g. {"strike": true}."""
+        return features.set_switches(ctx, user, theater_id, body)
 
     @r.post("/theaters/{theater_id}/admins", response_model=list[Admin], response_model_exclude_none=True)
     def add_admin(theater_id: str, user: CurrentUser, body: service.AddAdminBody) -> list[Admin]:

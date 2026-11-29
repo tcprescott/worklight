@@ -15,6 +15,7 @@ from pydantic import Field
 from places_please.ids import new_id, now_iso
 from places_please.models import Cue, CueDept, Model, User
 from places_please.roles import ShowAction
+from places_please.services import features
 from places_please.services.base import (
     Ctx,
     Forbidden,
@@ -377,3 +378,15 @@ def import_cues(ctx: Ctx, user: User, show_id: str, body: ImportCuesBody) -> Imp
     for c in new:
         ctx.store.put_show_record(c, c.cue_id)
     return ImportResult(added=len(new), skipped=skipped[:50])
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="prompt_book",
+        label="Prompt book",
+        hint="The stage manager's cue list, with standbys and go's.",
+        default=False,
+        order=50,
+    )
+)

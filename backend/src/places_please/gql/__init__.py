@@ -1,7 +1,8 @@
 """GraphQL types and fields, one module per feature.
 
 Each module here may define a strawberry `Query` and/or `Mutation` class. They are found on their own and
-merged into the schema (see `root_types`), so a new feature adds a file and edits nothing shared."""
+merged into the schema (see `root_types`), so a new feature adds a file and edits nothing shared. A module
+that sets `FEATURE = "<switch>"` has its fields refused for shows whose company has that switch off."""
 
 import importlib
 import pkgutil
@@ -40,10 +41,31 @@ class GqlContext(BaseContext):
 GInfo = Info[GqlContext, None]
 
 
+def _modules() -> list[Any]:
+    names = sorted(i.name for i in pkgutil.iter_modules(__path__) if not i.name.startswith("_"))
+    return [importlib.import_module(f"{__name__}.{n}") for n in sorted(names, key=lambda n: n != "core")]
+
+
+def gated_fields() -> dict[str, str]:
+    """Top-level Query and Mutation fields (GraphQL names) of modules that set FEATURE, with that switch."""
+    found: dict[str, str] = {}
+    for m in _modules():
+        feature = getattr(m, "FEATURE", None)
+        for cls in (getattr(m, "Query", None), getattr(m, "Mutation", None)):
+            if feature and cls is not None:
+                for f in cls.__strawberry_definition__.fields:
+                    found[f.graphql_name or _camel(f.python_name)] = feature
+    return found
+
+
+def _camel(name: str) -> str:
+    head, *rest = name.split("_")
+    return head + "".join(w.title() for w in rest)
+
+
 def root_types() -> tuple[type, type]:
     """The schema's Query and Mutation, merged from every module (core first)."""
-    names = sorted(i.name for i in pkgutil.iter_modules(__path__) if not i.name.startswith("_"))
-    modules = [importlib.import_module(f"{__name__}.{n}") for n in sorted(names, key=lambda n: n != "core")]
+    modules = _modules()
     queries = tuple(m.Query for m in modules if hasattr(m, "Query"))
     mutations = tuple(m.Mutation for m in modules if hasattr(m, "Mutation"))
     return merge_types("Query", queries), merge_types("Mutation", mutations)

@@ -476,6 +476,13 @@ class DynamoStore:
         item = self._get(keys.theater(theater_id))
         return Theater.model_validate(item) if item else None
 
+    def set_theater_features(self, theater_id: str, features: dict[str, bool]) -> None:
+        theater = self.get_theater(theater_id)
+        if theater:
+            self._put_item(
+                keys.theater(theater_id), "theater", theater.model_copy(update={"features": features})
+            )
+
     def get_theaters(self, theater_ids: Iterable[str]) -> list[Theater]:
         refs = [keys.theater(t) for t in dict.fromkeys(theater_ids)]
         return [Theater.model_validate(i) for i in self._batch_get(refs)]

@@ -10,7 +10,8 @@ import strawberry
 from fastapi import Request
 from strawberry.fastapi import GraphQLRouter
 
-from places_please.gql import GqlContext, root_types
+from places_please.gql import GqlContext, gated_fields, root_types
+from places_please.services import features
 from places_please.services.apikeys import principal_for
 from places_please.services.base import Ctx, ServiceError
 
@@ -29,8 +30,22 @@ class _ServiceErrors(strawberry.extensions.SchemaExtension):
                     error.extensions = {"status": original.status}
 
 
+_GATED = gated_fields()
+
+
+class _FeatureSwitches(strawberry.extensions.SchemaExtension):
+    """A feature module's top-level fields are refused while the show's company has that feature off."""
+
+    def resolve(self, _next: Any, root: Any, info: Any, *args: Any, **kwargs: Any) -> Any:
+        if info.path.prev is None and (feature := _GATED.get(info.field_name)):
+            show_id = kwargs.get("showId", kwargs.get("show_id"))
+            if show_id is not None:
+                features.require_show(info.context.ctx, str(show_id), feature)
+        return _next(root, info, *args, **kwargs)
+
+
 Query, Mutation = root_types()
-schema = strawberry.Schema(query=Query, mutation=Mutation, extensions=[_ServiceErrors])
+schema = strawberry.Schema(query=Query, mutation=Mutation, extensions=[_ServiceErrors, _FeatureSwitches])
 
 
 def graphql_router(ctx: Ctx) -> GraphQLRouter[GqlContext, None]:

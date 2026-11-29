@@ -5,6 +5,9 @@ import strawberry
 from places_please.gql import GInfo, build
 from places_please.services import wardrobe as wardrobe_service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "wardrobe"
+
 
 @strawberry.type
 class WardrobeItem:

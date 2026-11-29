@@ -30,7 +30,7 @@ from places_please.models import (
 )
 from places_please.push import PushMessage
 from places_please.services import departments as dept_service
-from places_please.services import schedule
+from places_please.services import features, schedule
 from places_please.services.base import (
     Ctx,
     Forbidden,
@@ -627,3 +627,15 @@ def publish_notes(ctx: Ctx, user: User, show_id: str, call_id: str) -> MeetingPu
     return MeetingPublishResult(
         meeting=_detail(ctx, part, call, rec, access, user), recipients=len(recipients)
     )
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="meetings",
+        label="Production meetings",
+        hint="Production meeting agendas and notes by department.",
+        default=False,
+        order=60,
+    )
+)

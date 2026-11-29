@@ -3,6 +3,9 @@
 from places_please.mcp_tools import Tools, out
 from places_please.services import meetings as meeting_service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "meetings"
+
 
 def register(t: Tools) -> None:
     ctx, who, scoped = t.ctx, t.who, t.scoped

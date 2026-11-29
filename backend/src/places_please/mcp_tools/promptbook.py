@@ -4,6 +4,9 @@ from places_please.mcp_tools import Tools, out
 from places_please.models import CueDept
 from places_please.services import promptbook as service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "prompt_book"
+
 
 def register(t: Tools) -> None:
     ctx, who, scoped, write = t.ctx, t.who, t.scoped, t.write

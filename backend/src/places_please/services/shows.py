@@ -18,7 +18,7 @@ from places_please.models import (
     ShowView,
     User,
 )
-from places_please.services import member_access
+from places_please.services import features, member_access
 from places_please.services.base import (
     Conflict,
     Ctx,
@@ -160,6 +160,7 @@ def get_show(ctx: Ctx, user: User, show_id: str) -> ShowView:
         via_admin=access.via_admin,
         access=access.membership.access if access.membership else [],
         access_options=member_access.options() if access.can("members:invite") else None,
+        features=features.enabled(theater) if theater else [],
     )
 
 

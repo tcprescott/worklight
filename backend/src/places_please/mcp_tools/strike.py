@@ -5,6 +5,9 @@ from typing import Any
 from places_please.mcp_tools import Tools, out
 from places_please.services import strike as strike_service
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "strike"
+
 
 def register(t: Tools) -> None:
     ctx, who, scoped, write = t.ctx, t.who, t.scoped, t.write

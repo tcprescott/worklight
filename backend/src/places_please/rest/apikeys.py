@@ -7,6 +7,9 @@ from places_please.rest import UserDep
 from places_please.services import apikeys as service
 from places_please.services.base import Ctx
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "integrations"
+
 # Managing keys (and signed-in apps) is only for people in the app, never for a key itself.
 PUBLIC_API = False
 

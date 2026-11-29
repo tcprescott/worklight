@@ -35,6 +35,7 @@ from places_please.models import (
     User,
 )
 from places_please.roles import ShowAction
+from places_please.services import features
 from places_please.services.base import (
     Conflict,
     Ctx,
@@ -387,7 +388,8 @@ def _check_slot(
 def _by_link(ctx: Ctx, token: str) -> tuple[Show, AuditionSetup, list[AuditionSlot], list[Auditioner]]:
     show_id = _db(ctx).show_for_link(token)
     show = ctx.store.get_show(show_id) if show_id else None
-    if not show:
+    # A company that switched auditions off has closed its sign-up form too.
+    if not show or not features.show_on(ctx, show, FEATURE):
         raise NotFound("This audition link isn't working. Ask the theater for a new one.")
     setup, slots, people, _ = _db(ctx).load(show.show_id)
     if not setup or setup.link_token != token:
@@ -445,7 +447,7 @@ def _by_edit(
 ) -> tuple[Show, AuditionSetup, list[AuditionSlot], list[Auditioner], Auditioner]:
     found = _db(ctx).person_for_edit(sha256(edit_token))
     show = ctx.store.get_show(found.show_id) if found else None
-    if not found or not show:
+    if not found or not show or not features.show_on(ctx, show, FEATURE):
         raise NotFound("This link isn't working any more")
     setup, slots, people, _ = _db(ctx).load(show.show_id)
     if not setup:
@@ -928,3 +930,15 @@ def _thanks_email(to: str, show: Show, p: Auditioner) -> Email:
     )
     html = _plain(f"Thank you, {p.name.split()[0]}", escape(line))
     return Email(to=to, subject=f"{show.name}: thank you for auditioning", text=line, html=html)
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="auditions",
+        label="Auditions",
+        hint="Audition sign-up form, time slots, callbacks and casting.",
+        default=True,
+        order=10,
+    )
+)

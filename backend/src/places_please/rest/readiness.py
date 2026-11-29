@@ -7,6 +7,9 @@ from places_please.rest import UserDep
 from places_please.services import readiness
 from places_please.services.base import Ctx
 
+# Refused while the company has this switched off (see services/features.py).
+FEATURE = "readiness"
+
 # Staff tooling for now; keep it off /api/v1 until someone asks for it there.
 PUBLIC_API = False
 

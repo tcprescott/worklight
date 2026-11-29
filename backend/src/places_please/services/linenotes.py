@@ -24,7 +24,7 @@ from places_please.models import (
     User,
 )
 from places_please.push import PushMessage
-from places_please.services import member_access
+from places_please.services import features, member_access
 from places_please.services.base import (
     Conflict,
     Ctx,
@@ -524,3 +524,15 @@ def release_set(ctx: Ctx, user: User, show_id: str, set_id: str) -> ReleaseResul
         )
         deliver(ctx, person, "notices", email, message)
     return ReleaseResult(set=note_set, actor_count=len(counts))
+
+
+# This feature's per-company switch (see services/features.py).
+FEATURE = features.register(
+    features.Toggle(
+        name="line_notes",
+        label="Line notes",
+        hint="Notes to actors on dropped or paraphrased lines during rehearsal.",
+        default=True,
+        order=20,
+    )
+)
