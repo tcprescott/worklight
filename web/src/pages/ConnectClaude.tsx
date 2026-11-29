@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { siteOrigin } from "../lib/native";
 import type { ApiKey } from "../types";
 import { FormError, Loading } from "../ui";
 import { useAsync } from "../useAsync";
@@ -36,7 +37,7 @@ export function ConnectClaude(props: { onSaved: (message: string) => void }) {
       </div>
       <div className="field">
         Connector address
-        <code className="actor-readonly">{window.location.origin}/mcp</code>
+        <code className="actor-readonly">{siteOrigin()}/mcp</code>
         <span className="hint">In Claude, add a custom connector with this address. It will ask you to sign in to Places, Please.</span>
       </div>
 

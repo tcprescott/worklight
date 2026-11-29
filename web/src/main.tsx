@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import { App } from "./App";
+import { restoreSession } from "./auth";
 import { loadConfig } from "./config";
 import { registerServiceWorker } from "./lib/push";
 import { startTelemetry } from "./lib/telemetry";
@@ -10,7 +11,7 @@ startTelemetry();
 
 const root = createRoot(document.getElementById("root")!);
 
-loadConfig()
+Promise.all([loadConfig(), restoreSession()])
   .then(() =>
     root.render(
       <StrictMode>

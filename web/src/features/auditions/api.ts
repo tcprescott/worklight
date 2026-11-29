@@ -1,5 +1,6 @@
 import type { components } from "../../api-types";
 import { ApiError, e, request, show } from "../../http";
+import { siteUrl } from "../../lib/native";
 
 type S = components["schemas"];
 export type AuditionBoard = S["AuditionBoard"];
@@ -26,7 +27,7 @@ const base = (showId: string) => `${show(showId)}/auditions`;
 
 /** Calls that need no sign-in: the public form and an auditioner's own link. */
 async function open<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/api/public${path}`, {
+  const res = await fetch(siteUrl(`/api/public${path}`), {
     method,
     headers: body !== undefined ? { "content-type": "application/json" } : {},
     body: body !== undefined ? JSON.stringify(body) : undefined,

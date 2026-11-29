@@ -2,7 +2,7 @@ import aws_cdk as cdk
 import pytest
 from aws_cdk.assertions import Match, Template
 
-from places_please_infra.stack import GoogleSignIn, PlacesPleaseStack, Settings
+from places_please_infra.stack import APP_ORIGINS, GoogleSignIn, PlacesPleaseStack, Settings
 
 
 def synth(**overrides: object) -> Template:
@@ -105,6 +105,7 @@ def test_serves_the_site_and_api_from_one_cloudfront_distribution(template: Temp
                         Match.object_like({"PathPattern": "/mcp"}),
                         Match.object_like({"PathPattern": "/.well-known/*"}),
                         Match.object_like({"PathPattern": "/oauth/*"}),
+                        Match.object_like({"PathPattern": "/config.json"}),
                     ]
                 }
             )
@@ -199,3 +200,35 @@ def test_keeps_photos_in_a_private_bucket_the_api_can_use(template: Template) ->
             "Environment": {"Variables": Match.object_like({"PHOTO_BUCKET": Match.any_value()})},
         },
     )
+
+
+def test_allows_only_the_native_app_origins_to_call_the_api(template: Template) -> None:
+    assert APP_ORIGINS == ("capacitor://localhost", "https://localhost")
+    apis = template.find_resources("AWS::ApiGatewayV2::Api")
+    (api,) = apis.values()
+    cors = api["Properties"]["CorsConfiguration"]
+    assert cors["AllowOrigins"] == ["capacitor://localhost", "https://localhost"]
+    assert "authorization" in cors["AllowHeaders"]
+    assert set(cors["AllowMethods"]) == {"GET", "POST", "PUT", "PATCH", "DELETE"}
+    # Bearer tokens only: no cookies, and nothing open to every origin.
+    assert not cors.get("AllowCredentials")
+    for values in (cors["AllowOrigins"], cors["AllowHeaders"], cors["AllowMethods"]):
+        assert "*" not in values
+
+
+def test_lets_the_native_apps_read_config_json_and_nothing_else_of_the_site(template: Template) -> None:
+    policies = template.find_resources("AWS::CloudFront::ResponseHeadersPolicy")
+    (policy,) = policies.values()
+    cors = policy["Properties"]["ResponseHeadersPolicyConfig"]["CorsConfig"]
+    assert cors["AccessControlAllowOrigins"]["Items"] == ["capacitor://localhost", "https://localhost"]
+    assert cors["AccessControlAllowMethods"]["Items"] == ["GET", "HEAD"]
+    assert cors["AccessControlAllowCredentials"] is False
+    (policy_id,) = policies.keys()
+    config = template.to_json()["Resources"]
+    (dist,) = (r for r in config.values() if r["Type"] == "AWS::CloudFront::Distribution")
+    behaviors = dist["Properties"]["DistributionConfig"]["CacheBehaviors"]
+    with_cors = [
+        b["PathPattern"] for b in behaviors if b.get("ResponseHeadersPolicyId") == {"Ref": policy_id}
+    ]
+    assert with_cors == ["/config.json"]
+    assert "ResponseHeadersPolicyId" not in dist["Properties"]["DistributionConfig"]["DefaultCacheBehavior"]

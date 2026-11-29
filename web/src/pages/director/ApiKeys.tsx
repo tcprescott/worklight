@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { api } from "../../api";
+import { siteOrigin } from "../../lib/native";
 import { useIsPhone } from "../../lib/useMedia";
 import type { Admin, ApiKey, ApiKeyScope } from "../../types";
 import { Dialog, FormError, Loading, Sheet } from "../../ui";
@@ -46,7 +47,7 @@ export function ApiKeysCard(props: { theaterId: string; admins: Admin[]; showToa
   const { data, error, reload, setData } = useAsync(() => api.apiKeys(props.theaterId), [props.theaterId]);
   const [creating, setCreating] = useState(false);
   const [revoking, setRevoking] = useState<ApiKey>();
-  const origin = window.location.origin;
+  const origin = siteOrigin();
   const nameOf = (userId: string) => {
     const a = props.admins.find((x) => x.userId === userId);
     return a ? a.name || a.email : "A former admin";
@@ -85,7 +86,7 @@ export function ApiKeysCard(props: { theaterId: string; admins: Admin[]; showToa
       </dl>
       <span className="ak-howto">
         Send the key as <code>Authorization: Bearer pp_…</code>. Up to 120 requests a minute per key. REST routes are listed in the{" "}
-        <a href="/api/openapi.json" target="_blank" rel="noreferrer">
+        <a href={`${origin}/api/openapi.json`} target="_blank" rel="noreferrer">
           OpenAPI schema
         </a>
         .

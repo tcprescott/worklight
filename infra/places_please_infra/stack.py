@@ -31,6 +31,11 @@ from constructs import Construct
 
 from places_please_infra.bundling import BACKEND, UvBundling, backend_hash
 
+# Where the iOS and Android apps (Capacitor) serve the web app from. The apps call the API and read
+# config.json across origins, so these two, and only these, are allowed by CORS. The website itself is
+# same-origin and needs none.
+APP_ORIGINS = ("capacitor://localhost", "https://localhost")
+
 
 @dataclass(frozen=True)
 class GoogleSignIn:
@@ -117,7 +122,25 @@ class PlacesPleaseStack(Stack):
             removal_policy=RemovalPolicy.RETAIN,
         )
 
-        http_api = apigw.HttpApi(self, "Api", create_default_stage=True)
+        http_api = apigw.HttpApi(
+            self,
+            "Api",
+            create_default_stage=True,
+            # API Gateway answers the apps' preflight requests itself (before the Cognito authorizer) and adds
+            # the CORS headers to every response. Bearer tokens, not cookies, so no credentials.
+            cors_preflight=apigw.CorsPreflightOptions(
+                allow_origins=list(APP_ORIGINS),
+                allow_methods=[
+                    apigw.CorsHttpMethod.GET,
+                    apigw.CorsHttpMethod.POST,
+                    apigw.CorsHttpMethod.PUT,
+                    apigw.CorsHttpMethod.PATCH,
+                    apigw.CorsHttpMethod.DELETE,
+                ],
+                allow_headers=["authorization", "content-type"],
+                max_age=Duration.hours(1),
+            ),
+        )
 
         # Client-side routes such as /join/abc load the app shell. Done per request on the site's behavior
         # rather than with distribution-wide error pages, which would turn API 403s and 404s into the app.
@@ -140,13 +163,27 @@ class PlacesPleaseStack(Stack):
             cache_policy=cloudfront.CachePolicy.CACHING_DISABLED,
             origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
         )
+        site_origin = origins.S3BucketOrigin.with_origin_access_control(site_bucket)
+        # The apps read config.json (the stack's Cognito settings) from the site, so it alone of the site's
+        # files carries CORS headers for them.
+        app_config_cors = cloudfront.ResponseHeadersPolicy(
+            self,
+            "AppConfigCors",
+            cors_behavior=cloudfront.ResponseHeadersCorsBehavior(
+                access_control_allow_origins=list(APP_ORIGINS),
+                access_control_allow_methods=["GET", "HEAD"],
+                access_control_allow_headers=["content-type"],
+                access_control_allow_credentials=False,
+                origin_override=True,
+            ),
+        )
         distribution = cloudfront.Distribution(
             self,
             "Site",
             default_root_object="index.html",
             price_class=cloudfront.PriceClass.PRICE_CLASS_100,
             default_behavior=cloudfront.BehaviorOptions(
-                origin=origins.S3BucketOrigin.with_origin_access_control(site_bucket),
+                origin=site_origin,
                 function_associations=[
                     cloudfront.FunctionAssociation(
                         function=spa_routes, event_type=cloudfront.FunctionEventType.VIEWER_REQUEST
@@ -156,13 +193,19 @@ class PlacesPleaseStack(Stack):
                 cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
             ),
             additional_behaviors={
-                # Same origin as the site, so the browser needs no CORS.
+                # Same origin as the site, so the website needs no CORS (the apps get it from API Gateway).
                 "/api/*": api_behavior,
                 # The MCP endpoint lives at the root so assistants can be given https://<site>/mcp.
                 "/mcp": api_behavior,
                 # Apps such as Claude sign people in through these (OAuth discovery, registration, tokens).
                 "/.well-known/*": api_behavior,
                 "/oauth/*": api_behavior,
+                "/config.json": cloudfront.BehaviorOptions(
+                    origin=site_origin,
+                    viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+                    cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
+                    response_headers_policy=app_config_cors,
+                ),
             },
         )
 

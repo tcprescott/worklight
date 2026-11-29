@@ -63,6 +63,24 @@ To run the web app locally against a deployed stack, copy `web/public/config.exa
 cd web && VITE_API_PROXY=https://<SiteUrl from the stack outputs> npm run dev
 ```
 
+### iOS and Android apps
+
+`web/ios` and `web/android` wrap the same web app with [Capacitor](https://capacitorjs.com). The apps are served
+from `capacitor://localhost` (iOS) and `https://localhost` (Android), so they call a deployed stack by its full
+URL, given at build time:
+
+```sh
+cd web
+VITE_SITE_URL=https://<SiteUrl from the stack outputs> npm run build:native   # or put it in web/.env.native
+npx cap open ios        # Xcode 16+, on a Mac
+npx cap open android    # Android Studio
+```
+
+The website build doesn't use `VITE_SITE_URL`: it stays same-origin. The stack allows exactly those two app origins
+by CORS (on the API and on `config.json`). In the apps, the sign-in is kept in the iOS Keychain or Android Keystore
+rather than in the WebView. `npm run native:assets` regenerates the app icons and splash screens from
+`web/public/brand/`.
+
 ## Deploy
 
 The CDK CLI runs through `npx`; the stack itself is Python. Synth bundles the backend with uv (arm64 wheels), so
