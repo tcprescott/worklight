@@ -78,6 +78,11 @@ const SECTIONS: LegalSection[] = [
             Your company has legally licensed the rights to produce each show it runs in Places, Please, and has paid,
             or will pay, the royalties and fees that license requires.
           </li>
+          <li>
+            Any script material you upload (such as script pages, lines, lyrics or scores in line notes, the prompt
+            book or elsewhere) is made available only to people who hold licensed copies of that script under your
+            production's license.
+          </li>
           <li>You'll invite only people who are part of your production, and give access only to people who need it.</li>
           <li>
             You have permission, and any consent the law requires (including a parent's or guardian's for minors), for
