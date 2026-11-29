@@ -17,6 +17,15 @@ export interface ShowPage {
   render: (props: ShowPageProps) => ReactNode;
 }
 
+/** The nav's groups, in display order. */
+export const STAFF_GROUPS = [
+  { id: "rehearsals", label: "Rehearsals" },
+  { id: "company", label: "Company" },
+  { id: "production", label: "Production" },
+  { id: "shownight", label: "Show night" },
+] as const;
+export type StaffGroup = (typeof STAFF_GROUPS)[number]["id"];
+
 export interface StaffTab {
   /** Also the page segment, and what StaffShell's `current` names. */
   id: string;
@@ -24,6 +33,8 @@ export interface StaffTab {
   icon: IconName;
   /** Position among the tabs: Schedule 10, Breakdown 20, People 30; features fill in around them. */
   order: number;
+  /** Where it sits in the grouped nav (desktop menus, the phone's More sheet). */
+  group: StaffGroup;
   visible?: (view: ShowView) => boolean;
 }
 

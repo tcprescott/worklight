@@ -2,12 +2,13 @@ import { callboardApi } from "./features/callboard/api";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { signOut } from "./auth";
-import { featureTabs, type StaffTab as FeatureTab } from "./features/registry";
+import { featureTabs, STAFF_GROUPS, type StaffGroup, type StaffTab as FeatureTab } from "./features/registry";
+import { todayIso } from "./lib/dates";
 import { useIsPhone } from "./lib/useMedia";
 import { Link, navigate } from "./router";
 import { useSession } from "./session";
 import type { ShowView } from "./types";
-import { Avatar, Icon, type IconName } from "./ui";
+import { Avatar, Icon, Sheet, type IconName } from "./ui";
 
 export function Wordmark(props: { to?: string }) {
   return (
@@ -94,24 +95,140 @@ interface Tab {
   label: string;
   icon: IconName;
   path: string;
+  group: StaffGroup;
 }
 
-/** Core tabs, then each feature's, by order. Settings lives in the account menu. */
+/** Core tabs, then each feature's, by order. Settings lives in the account menu and the nav. */
 export function staffTabs(view: ShowView): Tab[] {
   const core: FeatureTab[] = [
-    { id: "schedule", label: "Schedule", icon: "calendar", order: 10 },
-    { id: "breakdown", label: "Breakdown", icon: "lines", order: 20 },
-    { id: "people", label: "People", icon: "people", order: 30 },
+    { id: "schedule", label: "Schedule", icon: "calendar", group: "rehearsals", order: 10 },
+    { id: "breakdown", label: "Breakdown", icon: "grid", group: "rehearsals", order: 20 },
+    { id: "people", label: "People", icon: "people", group: "company", order: 30 },
   ];
   return [...core, ...featureTabs(view)]
     .sort((a, b) => a.order - b.order)
-    .map((t) => ({ id: t.id, label: t.label, icon: t.icon, path: `/shows/${view.show.showId}/${t.id}` }));
+    .map((t) => ({ id: t.id, label: t.label, icon: t.icon, group: t.group, path: `/shows/${view.show.showId}/${t.id}` }));
+}
+
+/** "tech" from the first day of tech (or opening night) until the show is archived; "rehearsal" before. */
+export function showPhase(view: ShowView): "rehearsal" | "tech" {
+  const from = view.show.techStart ?? view.show.openingDate;
+  return view.show.status === "active" && from && todayIso() >= from ? "tech" : "rehearsal";
+}
+
+// The four tabs the bar keeps for each phase, in order of preference. If one is switched off or not
+// in season, the next one on the list (then any other tab) takes its place.
+const PRIMARY: Record<ReturnType<typeof showPhase>, StaffTab[]> = {
+  rehearsal: ["schedule", "people", "callboard", "reports", "breakdown"],
+  tech: ["attendance", "callboard", "reports", "safety", "schedule", "people"],
+};
+const PRIMARY_COUNT = 4;
+
+/** Splits the tabs into the ones always on the bar and the rest, which go in More (or group menus). */
+export function splitTabs(view: ShowView): { primary: Tab[]; rest: Tab[] } {
+  const tabs = staffTabs(view);
+  // Five or fewer fit a phone as they are, so there's nothing to tuck away.
+  if (tabs.length <= PRIMARY_COUNT + 1) return { primary: tabs, rest: [] };
+  const byId = new Map(tabs.map((t) => [t.id, t]));
+  const picked = PRIMARY[showPhase(view)].filter((id) => byId.has(id)).slice(0, PRIMARY_COUNT);
+  for (const t of tabs) if (picked.length < PRIMARY_COUNT && !picked.includes(t.id)) picked.push(t.id);
+  return { primary: picked.map((id) => byId.get(id)!), rest: tabs.filter((t) => !picked.includes(t.id)) };
+}
+
+function grouped(tabs: Tab[]) {
+  return STAFF_GROUPS.map((g) => ({ ...g, tabs: tabs.filter((t) => t.group === g.id) })).filter((g) => g.tabs.length);
+}
+
+/** A closes-on-Escape, closes-on-click-outside popover for the desktop group menus. */
+function usePopover() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | FocusEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("focusin", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("focusin", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return { open, setOpen, ref };
+}
+
+function GroupMenu(props: { label: string; tabs: Tab[]; current: StaffTab }) {
+  const { open, setOpen, ref } = usePopover();
+  const here = props.tabs.find((t) => t.id === props.current);
+  return (
+    <div className="menu nav-group" ref={ref}>
+      <button type="button" className="nav-group-btn" aria-expanded={open} aria-current={here ? "page" : undefined} onClick={() => setOpen(!open)}>
+        {props.label}
+        <Icon name="chevron" size={14} strokeWidth={2.5} />
+      </button>
+      {open && (
+        <div className="menu-pop nav-group-pop">
+          {props.tabs.map((t) => (
+            <Link key={t.id} to={t.path} current={t.id === props.current}>
+              <Icon name={t.icon} size={18} />
+              {t.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Phone: everything that isn't on the bar, by group, plus show settings. */
+function MoreSheet(props: { view: ShowView; rest: Tab[]; current: StaffTab; onClose: () => void }) {
+  const phase = showPhase(props.view);
+  return (
+    <Sheet title="More" onClose={props.onClose}>
+      <nav className="more-nav" aria-label="More pages">
+        {grouped(props.rest).map((g) => (
+          <section key={g.id}>
+            <h3 className="more-group">{g.label}</h3>
+            {g.tabs.map((t) => (
+              <Link key={t.id} to={t.path} current={t.id === props.current}>
+                <Icon name={t.icon} size={20} />
+                {t.label}
+              </Link>
+            ))}
+          </section>
+        ))}
+        <section>
+          <h3 className="more-group">Show</h3>
+          <Link to={`/shows/${props.view.show.showId}/settings`} current={props.current === "settings"}>
+            <Icon name="gear" size={20} />
+            Show settings
+          </Link>
+        </section>
+      </nav>
+      <p className="small muted">
+        {phase === "tech"
+          ? "During tech and performances the bar holds Attendance, Callboard, Reports and Safety."
+          : "From the first day of tech, Attendance and Safety move onto the bar."}
+      </p>
+      <button type="button" className="btn btn-block" onClick={props.onClose}>
+        Close
+      </button>
+    </Sheet>
+  );
 }
 
 /** Director and staff pages: top nav on web, top bar plus bottom tabs on phone. */
 export function StaffShell(props: { view: ShowView; current: StaffTab; children: ReactNode }) {
   const phone = useIsPhone();
-  const tabs = staffTabs(props.view);
+  const [more, setMore] = useState(false);
+  const { primary, rest } = splitTabs(props.view);
+  const inMore = props.current === "settings" || rest.some((t) => t.id === props.current);
   const archived = props.view.show.status === "archived";
   const banner = archived ? (
     <div className="archived-bar">This show is archived. Everything is read-only.</div>
@@ -127,13 +244,20 @@ export function StaffShell(props: { view: ShowView; current: StaffTab; children:
         {banner}
         {props.children}
         <nav className="tabs" aria-label="Show">
-          {tabs.map((t) => (
+          {primary.map((t) => (
             <Link key={t.id} to={t.path} current={t.id === props.current}>
               <Icon name={t.icon} />
               {t.label}
             </Link>
           ))}
+          {rest.length > 0 && (
+            <button type="button" aria-haspopup="dialog" aria-expanded={more} aria-current={inMore ? "page" : undefined} onClick={() => setMore(true)}>
+              <Icon name="more" />
+              More
+            </button>
+          )}
         </nav>
+        {more && <MoreSheet view={props.view} rest={rest} current={props.current} onClose={() => setMore(false)} />}
       </div>
     );
   }
@@ -144,11 +268,23 @@ export function StaffShell(props: { view: ShowView; current: StaffTab; children:
           <Wordmark />
           <span className="topbar-context">{props.view.show.name}</span>
           <nav className="topnav" aria-label="Show">
-            {tabs.map((t) => (
+            {primary.map((t) => (
               <Link key={t.id} to={t.path} current={t.id === props.current}>
                 {t.label}
               </Link>
             ))}
+            {grouped(rest).map((g) =>
+              g.tabs.length === 1 ? (
+                <Link key={g.id} to={g.tabs[0]!.path} current={g.tabs[0]!.id === props.current}>
+                  {g.tabs[0]!.label}
+                </Link>
+              ) : (
+                <GroupMenu key={g.id} label={g.label} tabs={g.tabs} current={props.current} />
+              ),
+            )}
+            <Link to={`/shows/${props.view.show.showId}/settings`} current={props.current === "settings"} aria-label="Show settings">
+              <Icon name="gear" size={18} />
+            </Link>
           </nav>
           <AccountMenu showId={props.view.show.showId} isStaff />
         </div>

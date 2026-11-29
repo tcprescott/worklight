@@ -54,7 +54,10 @@ Make `web/src/features/<feature>/index.tsx` default-export a `Feature` (see `web
 - `switch`: the company feature switch it needs on (see above). Leave out for core features.
 
 - `showPages`: pages at `/shows/{showId}/<page>`, with who may open them (staff only by default).
-- `staffTabs`: tabs in the staff shell, placed by `order` (Schedule 10, Breakdown 20, People 30).
+- `staffTabs`: pages in the staff nav. Give each a `group` (`rehearsals`, `company`, `production` or `shownight`), an
+  `order` within it (Schedule 10, Breakdown 20, People 30), and an icon no other tab uses. A new tab doesn't add to
+  the phone's tab bar: the bar keeps four tabs chosen by the show's phase (`PRIMARY` in `web/src/shell.tsx`), and
+  everything else is listed by group in More on phones and in group menus on desktop.
 - `companyPages` and `companyPanels`: pages at `/c/{theaterId}/<page>` and panels on company home.
 - `accountCards`, `showHome` and `myCalls`: cards placed by `order` among those pages' own sections.
 

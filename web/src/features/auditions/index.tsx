@@ -14,6 +14,6 @@ const auditions: Feature = {
     { path: "/audition/{token}", render: (p) => <PublicSignup token={p.token!} /> },
   ],
   showPages: [{ page: "auditions", render: (p) => <AuditionsPage {...p} /> }],
-  staffTabs: [{ id: "auditions", label: "Auditions", icon: "star", order: 5, visible: auditionSeason }],
+  staffTabs: [{ id: "auditions", label: "Auditions", icon: "star", group: "production", order: 85, visible: auditionSeason }],
 };
 export default auditions;

@@ -15,7 +15,7 @@ const wardrobe: Feature = {
     },
     { page: "measurements", allowed: () => true, render: (p) => <MeasurementForm {...p} /> },
   ],
-  staffTabs: [{ id: "costumes", label: "Costumes", icon: "hanger", order: 60 }],
+  staffTabs: [{ id: "costumes", label: "Costumes", icon: "hanger", group: "production", order: 60 }],
   companyPages: [{ page: "stock", render: (theaterId) => <StockPage theaterId={theaterId} /> }],
   companyPanels: [
     {
