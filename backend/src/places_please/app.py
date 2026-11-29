@@ -5,6 +5,7 @@ feature and permission check.
 """
 
 import logging
+import time
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Request
@@ -12,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from places_please import rest
+from places_please import rest, usage
 from places_please.models import User
 from places_please.services.accounts import user_from_claims
 from places_please.services.apikeys import principal_for
@@ -97,8 +98,26 @@ def create_app(ctx: Ctx) -> FastAPI:
         response.headers.setdefault("cache-control", "no-store")
         return response
 
-    def current_user(claims: Annotated[dict[str, Any], Depends(get_claims)]) -> User:
-        return user_from_claims(ctx, claims)
+    @app.middleware("http")
+    async def usage_log(request: Request, call_next: Any) -> Any:
+        # Usage telemetry: one record per API call (places_please.usage).
+        # The user dependencies note who called.
+        if request.url.path == "/api/events":
+            return await call_next(request)
+        request.state.usage_user = None
+        started, status = time.perf_counter(), 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            return response
+        finally:
+            ms = (time.perf_counter() - started) * 1000
+            usage.log_request(request.scope, status, ms, request.state.usage_user)
+
+    def current_user(request: Request, claims: Annotated[dict[str, Any], Depends(get_claims)]) -> User:
+        user = user_from_claims(ctx, claims)
+        request.state.usage_user = user.user_id
+        return user
 
     # Each feature's routes come from its own module in places_please.rest.
     modules = rest.modules()
@@ -122,6 +141,7 @@ def create_app(ctx: Ctx) -> FastAPI:
             raise Forbidden("That route is only for people signed in to the app")
         if request.method not in ("GET", "HEAD"):
             principal.require_write()
+        request.state.usage_user = principal.user.user_id
         return principal.user
 
     for module in modules:

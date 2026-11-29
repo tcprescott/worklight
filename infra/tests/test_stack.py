@@ -79,7 +79,19 @@ def test_runs_python_arm64_functions_with_short_log_retention(template: Template
         "places_please.handlers.auth.verify_auth_challenge",
         "places_please.handlers.jobs.reminders",
     ]
-    template.all_resources_properties("AWS::Logs::LogGroup", {"RetentionInDays": 7})
+    groups = template.find_resources("AWS::Logs::LogGroup")
+    retention = sorted(g["Properties"]["RetentionInDays"] for g in groups.values())
+    # The API's group also holds usage telemetry, kept 90 days; the rest keep a week.
+    assert retention == [7, 7, 7, 7, 7, 90]
+
+
+def test_saves_usage_queries_over_the_api_log_group(template: Template) -> None:
+    queries = template.find_resources("AWS::Logs::QueryDefinition")
+    names = sorted(q["Properties"]["Name"] for q in queries.values())
+    assert "Places, Please usage/Test/Screens by role" in names
+    assert len(names) == 8
+    for q in queries.values():
+        assert len(q["Properties"]["LogGroupNames"]) == 1
 
 
 def test_serves_the_site_and_api_from_one_cloudfront_distribution(template: Template) -> None:
