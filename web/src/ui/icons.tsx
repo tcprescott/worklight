@@ -52,6 +52,50 @@ const PATHS = {
   ),
   ruler: <path d="M3 15L15 3l6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2" />,
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  clipboard: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V2.5h6V4M9 13l2 2 4-4" />
+    </>
+  ),
+  marks: (
+    <>
+      <circle cx="7" cy="15" r="2.5" />
+      <circle cx="17" cy="8" r="2.5" />
+      <path d="M9 13.5l5.5-4M3 21h18" />
+    </>
+  ),
+  gauge: <path d="M4 18a8 8 0 1116 0M12 18l4-6" />,
+  doc: <path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7" />,
+  cue: (
+    <>
+      <circle cx="12" cy="9" r="5" />
+      <path d="M12 14v7M9 21h6" />
+    </>
+  ),
+  table: (
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <circle cx="8" cy="12" r="0.8" />
+      <circle cx="12" cy="12" r="0.8" />
+      <circle cx="16" cy="12" r="0.8" />
+    </>
+  ),
+  chevron: <path d="M6 9l6 6 6-6" />,
+  grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+    </>
+  ),
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof PATHS;

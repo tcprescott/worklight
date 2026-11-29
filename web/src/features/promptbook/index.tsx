@@ -13,7 +13,7 @@ const promptBook: Feature = {
       render: (p) => (p.sub === "call" ? <CallingPage {...p} /> : <PromptBookPage {...p} />),
     },
   ],
-  staffTabs: [{ id: "cues", label: "Cues", icon: "lines", order: 75 }],
+  staffTabs: [{ id: "cues", label: "Cues", icon: "cue", group: "production", order: 75 }],
   showHome: [
     {
       order: 30,

@@ -7,7 +7,7 @@ const meetings: Feature = {
   switch: "meetings",
   // Staff run every meeting; staff and crew who are invited read theirs. Cast never see them.
   showPages: [{ page: "meetings", allowed: (view) => team(view), render: (p) => <MeetingsPage {...p} /> }],
-  staffTabs: [{ id: "meetings", label: "Meetings", icon: "people", order: 47 }],
+  staffTabs: [{ id: "meetings", label: "Meetings", icon: "table", group: "company", order: 47 }],
   myCalls: [{ order: 17, render: ({ showId }) => <MeetingsCard showId={showId} /> }],
 };
 export default meetings;
