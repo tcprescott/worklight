@@ -368,6 +368,8 @@ class PlacesPleaseStack(Stack):
         define_challenge = fn("DefineAuthChallengeFunction", "auth.define_auth_challenge", sends_email=False)
         create_challenge = fn("CreateAuthChallengeFunction", "auth.create_auth_challenge", sends_email=True)
         verify_challenge = fn("VerifyAuthChallengeFunction", "auth.verify_auth_challenge", sends_email=False)
+        # Sign in with Apple tokens from the iOS app are made out to its bundle ID.
+        verify_challenge.add_environment("APPLE_AUDIENCE", APP_ID)
 
         # Hourly: the day-before call reminders. One Query for live shows, then one per show for its calls.
         reminders_fn = fn("RemindersFunction", "jobs.reminders", sends_email=True, timeout=120)

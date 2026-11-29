@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { requestMagicLink, startGoogleSignIn } from "../auth";
+import { appleSignInAvailable, requestMagicLink, signInWithApple, startGoogleSignIn } from "../auth";
 import { getConfig } from "../config";
-import { match } from "../router";
+import { match, navigate } from "../router";
 import { Wordmark } from "../shell";
 import type { InvitePreview } from "../types";
 import { FormError } from "../ui";
@@ -32,6 +32,7 @@ export function SignIn(props: {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "throttled">("idle");
   const [error, setError] = useState<string>();
   const { googleEnabled } = getConfig();
+  const apple = appleSignInAvailable();
 
   useEffect(() => {
     if (props.invite) return;
@@ -60,6 +61,15 @@ export function SignIn(props: {
     } catch (err) {
       setError((err as Error).message);
       setState("idle");
+    }
+  }
+
+  async function continueWithApple() {
+    setError(undefined);
+    try {
+      if (await signInWithApple()) navigate(props.next, true);
+    } catch (err) {
+      setError((err as Error).message);
     }
   }
 
@@ -123,13 +133,17 @@ export function SignIn(props: {
           {state === "sending" ? "Sending..." : "Email me a sign-in link"}
         </button>
       </form>
+      {(apple || googleEnabled) && <div className="actor-or">or</div>}
+      {apple && (
+        // \uF8FF is the Apple logo in Apple's system font, which is the font this button uses on iOS.
+        <button className="btn actor-btn-xl actor-btn-apple" onClick={() => void continueWithApple()}>
+          {"\uF8FF"} Continue with Apple
+        </button>
+      )}
       {googleEnabled && (
-        <>
-          <div className="actor-or">or</div>
-          <button className="btn actor-btn-xl" onClick={() => void startGoogleSignIn(props.next)}>
-            Continue with Google
-          </button>
-        </>
+        <button className="btn actor-btn-xl" onClick={() => void startGoogleSignIn(props.next)}>
+          Continue with Google
+        </button>
       )}
       <FormError error={error} />
       <p className="actor-foot">No password to remember. We'll send a link that signs you in.</p>

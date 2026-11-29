@@ -7,5 +7,10 @@
 	<array>
 		<string>applinks:$(APP_LINK_HOST)</string>
 	</array>
+	<!-- Sign in with Apple (the sheet on the sign-in page). Also enable it on the App ID in the developer account. -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>

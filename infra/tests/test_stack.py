@@ -3,6 +3,7 @@ import pytest
 from aws_cdk.assertions import Match, Template
 
 from places_please_infra.stack import (
+    APP_ID,
     APP_ORIGINS,
     GoogleSignIn,
     PlacesPleaseStack,
@@ -297,4 +298,14 @@ def test_google_sign_in_can_return_to_the_apps() -> None:
     google.has_resource_properties(
         "AWS::Cognito::UserPoolClient",
         {"CallbackURLs": Match.array_with(["placesplease://auth/callback"])},
+    )
+
+
+def test_checks_sign_in_with_apple_tokens_are_for_the_app(template: Template) -> None:
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": "places_please.handlers.auth.verify_auth_challenge",
+            "Environment": {"Variables": Match.object_like({"APPLE_AUDIENCE": APP_ID})},
+        },
     )

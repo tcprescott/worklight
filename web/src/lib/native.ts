@@ -12,6 +12,11 @@ export function isNative(): boolean {
   return Capacitor.isNativePlatform();
 }
 
+/** The iPhone and iPad app (Sign in with Apple is offered there only). */
+export function isIos(): boolean {
+  return Capacitor.getPlatform() === "ios";
+}
+
 /**
  * The deployed site the apps talk to, such as https://places-please.example. Set at build time with
  * VITE_SITE_URL (see `npm run build:native`). Unused on the web, where the site is the page's own origin.

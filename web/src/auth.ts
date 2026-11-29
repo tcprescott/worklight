@@ -1,7 +1,8 @@
 import { KeychainAccess, SecureStorage } from "@aparajita/capacitor-secure-storage";
 import { Browser } from "@capacitor/browser";
+import { AppleSignIn, SignInScope } from "@capawesome/capacitor-apple-sign-in";
 import { getConfig } from "./config";
-import { APP_URL_SCHEME, isNative, siteUrl } from "./lib/native";
+import { APP_URL_SCHEME, isIos, isNative, siteUrl } from "./lib/native";
 
 interface Session {
   idToken: string;
@@ -213,14 +214,73 @@ export async function signInWithInvite(email: string, token: string): Promise<vo
   }
 }
 
+/** Whether to offer Sign in with Apple: in the iOS app, where Apple's own sheet is available. */
+export function appleSignInAvailable(): boolean {
+  return isIos();
+}
+
+const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+/**
+ * Signs in with Apple's own sheet (Face ID, no email round trip). Apple returns an identity token naming the
+ * person's email, which may be a private relay address if they chose Hide My Email; that address is then
+ * their account, like any other. The token is checked by the sign-in Lambda (apple_sign_in.py), and only
+ * counts together with the nonce picked here, whose hash Apple copies into it.
+ * Resolves false if the person closed the sheet.
+ */
+export async function signInWithApple(): Promise<boolean> {
+  const nonce = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+  let idToken: string;
+  try {
+    ({ idToken } = await AppleSignIn.signIn({
+      scopes: [SignInScope.Email],
+      nonce: hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce))),
+    }));
+  } catch (err) {
+    // 1001 is ASAuthorizationError.canceled: they closed the sheet.
+    if ((err as { code?: string }).code === "1001") return false;
+    throw new Error("Sign in with Apple didn't finish. Try again, or use your email.");
+  }
+  const email = jwtClaims<{ email?: string }>(idToken)?.email?.trim().toLowerCase();
+  if (!email) throw new Error("Apple didn't share an email address, so we can't sign you in this way.");
+  if (getConfig().devAuth) {
+    saveSession(devToken(email), "dev", 30 * 24 * 3600);
+    return true;
+  }
+  await ensureUser(email);
+  const first = await startCustomAuth(email);
+  try {
+    const res = await cognito<ChallengeResponse>("RespondToAuthChallenge", {
+      ClientId: getConfig().userPoolClientId,
+      ChallengeName: "CUSTOM_CHALLENGE",
+      Session: first.Session,
+      ChallengeResponses: { USERNAME: email, ANSWER: idToken },
+      ClientMetadata: { mode: "apple", nonce },
+    });
+    const result = res.AuthenticationResult;
+    if (!result?.RefreshToken) throw new Error("rejected");
+    saveSession(result.IdToken, result.RefreshToken, result.ExpiresIn);
+    return true;
+  } catch {
+    throw new Error("Sign in with Apple didn't work this time. Try again, or use your email.");
+  }
+}
+
+function jwtClaims<T>(token: string): T | undefined {
+  try {
+    return JSON.parse(atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/"))) as T;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The signed-in email, read from the ID token (or the dev token). */
 export function signedInEmail(): string | undefined {
   const token = readSession()?.idToken;
   if (!token) return undefined;
   try {
     if (token.startsWith("dev.")) return atob(token.slice(4));
-    const payload = JSON.parse(atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/"))) as { email?: string };
-    return payload.email;
+    return jwtClaims<{ email?: string }>(token)?.email;
   } catch {
     return undefined;
   }
